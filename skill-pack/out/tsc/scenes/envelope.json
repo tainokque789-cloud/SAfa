@@ -1,0 +1,22 @@
+{
+    "_doc": "Envelope único de TODAS as cenas Sculta (metros, Z-up). Lido por src/styles/tokens.ts, scripts/calibrate.mjs e scripts/check-bbox.mjs. Mudar aqui muda o palco inteiro — e o audit reprova.",
+    "min": [
+        -5,
+        -3.5,
+        -0.4
+    ],
+    "max": [
+        5,
+        3.5,
+        5
+    ],
+    "reference": {
+        "part": "rodape",
+        "widthM": 10,
+        "description": "Rodapé neon sobre a parede, base exatamente em z=0. É a régua que calibrate.mjs mede no still front."
+    },
+    "allowedIntersections": [
+        "vao<->olho_esq",
+        "vao<->olho_dir"
+    ]
+}

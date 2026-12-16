@@ -1,0 +1,545 @@
+---
+name: tiktok-stickman-sculta
+description: >
+  Produz mini-histórias verticais para TikTok a partir do roteiro do usuário,
+  com personagens stickman estilizados (identidade visual fixa: roupa, cor,
+  cabelo, acessórios, expression sheet) compostos sobre cenários 3D
+  determinísticos construídos no Sculta, animados no Remotion com edição
+  rítmica, legenda segura e narração que prende. Use quando o pedido for
+  "transforma esse roteiro/história em vídeo", "faz um TikTok animado",
+  "adaptar para Reels/Shorts", "cena 3D + personagem 2D", ou quando o usuário
+  pedir continuação/variação de um episódio já produzido por esta skill.
+license: MIT
+---
+
+# TikTok Stickman + Sculta — mini-histórias que prendem
+
+Skill de produção **completa**: entra um roteiro (curto, informal, sem marcação
+de tempo), sai um vídeo vertical de 15–45 s com stickmen expressivos dentro de
+cenários 3D reais, verificado por provas determinísticas antes de qualquer
+render final.
+
+O que esta skill **garante** (e prova com comando, não com opinião):
+
+| Garantia | Como é provada |
+|---|---|
+| Personagem não muda de roupa/cor/cabelo entre cenas | `cast.ts` é a única fonte de identidade; `audit-code.mjs` (A8) reprova ficha incompleta ou `characterId` fantasma |
+| Pé do stickman no chão do cenário 3D | `calibrate.mjs` mede o render; `check-layout.mjs` (L1) reprova pé fora de `STAGE.floorY` |
+| Oclusão correta atrás/à frente de objetos 3D | patches de oclusão recortados do próprio still; `check-layout.mjs` (L3) exige que a oclusão seja exercitada |
+| Cenário 3D sólido e sem z-fighting | `sculta eval --strict --scene --critique` + `check-bbox.mjs` (G1–G6) |
+| Legenda nunca invade a UI do TikTok | `CAPTION_BAND` + `SafeCaption` + audit (A6/A7) + layout (L5) |
+| Animação é função pura do frame (sem flicker) | audit (A1) proíbe `Math.random`, `Date.now`, `useEffect`, timers |
+| Nada foi "consertado" escondendo o erro | self-healing com teto de 3 ciclos + memória de falhas append-only |
+
+---
+
+## 1. Entrada: o roteiro do usuário
+
+Aceite **qualquer** formato: parágrafo solto, lista de falas, áudio transcrito,
+"era uma vez...". Não peça o roteiro de novo — extraia.
+
+### 1.1 Extração obrigatória (vai para `spec.md`)
+
+1. **Premissa em 1 frase** (o que muda do começo ao fim).
+2. **Cast**: quem aparece, quantos, como são. Um personagem por `CharacterConfig`.
+3. **Batidas**: gancho → desenvolvimento → virada → punchline → CTA.
+4. **Tom**: engraçado, suspense, doce, debochado, "true crime" leve, motivacional.
+5. **Duração alvo**: 15 s (5–6 beats), 30 s (9–11 beats) ou 45 s (13–16 beats).
+6. **Objetos/cenários citados** → viram props/cenas Sculta.
+7. **Falas literais** (se houver) → viram `narration` + `caption`.
+
+### 1.2 Perguntas de clarificação (raras, curtas, com recomendação)
+
+Pergunte **somente** se a ambiguidade muda a produção. Máximo 3 perguntas, cada
+uma com opções e uma recomendada. Nunca bloqueie: assuma a recomendada, marque
+`[ASSUMIDO]` no `spec.md` e siga. Exemplos:
+
+| Ambiguidade | Pergunta | Opções (recomendada em 1º) |
+|---|---|---|
+| Nº de personagens | "Quantos personagens falam?" | **2 (dupla gera conflito rápido)** / 1 / 3+ |
+| Final | "O final é punchline ou gancho para parte 2?" | **Punchline + CTA de parte 2** / final fechado / cliffhanger |
+| Tom | "Que tom você quer?" | **Deboche leve** / suspense / fofo / caótico |
+| Voz | "Narração em 3ª pessoa ou primeira?" | **3ª pessoa, presente** / 1ª pessoa / só diálogo |
+
+Formato de saída da pergunta (uma linha cada, sem parágrafos):
+
+```
+1) Personagens: [2 recomendado] 2 / 1 / 3+
+2) Final: [punchline + CTA] punchline / cliffhanger
+Assumindo as recomendadas se você não responder — sigo produzindo.
+```
+
+---
+
+## 2. Fluxo em 7 fases (SDD)
+
+Cada fase tem **artefato de saída**. Estado vive no artefato, não na conversa —
+é isso que torna a skill retomável e auditável.
+
+### F0 — Intake (`spec.md`)
+Rode o extrator de §1.1. Escreva `spec.md` (template:
+`assets/templates/spec.md`) com premissa, cast com fichas completas, beat sheet
+em linguagem natural, cenários, narração, critérios de aceite **testáveis**
+(ex.: "pé de REX em z=0 em todos os beats", "legenda ≤ 2 linhas").
+
+**Saída**: `spec.md` aprovado pelo usuário (ou `[ASSUMIDO]` marcado).
+
+### F1 — Plano técnico (`plan.md`)
+Arquitetura: quantas cenas Sculta, quais props, quais oclusores, mapa de câmera,
+paleta, mapa de beats em frames, estratégia de áudio. Template:
+`assets/templates/plan.md`. Inclua a **tabela de beats** (frame inicial/final,
+narração, legenda, câmera, cenário) — ela vira `src/timing.ts` quase direto.
+
+**Saída**: `plan.md` com a tabela de beats fechada.
+
+### F2 — Tarefas (`tasks.md`)
+Quebre em tarefas de ≤ 20 min, cada uma com **critério de verificação** e o
+comando que prova. Template: `assets/templates/tasks.md`. Ordem canônica:
+envelope → cena A → cena B → cast → timing → composição → áudio → provas.
+
+**Saída**: `tasks.md` com checkboxes e comandos.
+
+### F3 — Cenários 3D (Sculta)
+Escreva `scenes/<cena>.sculta` respeitando o **envelope** (§3.1). Valide:
+
+```bash
+npm run sculta:scene -- scenes/<cena>.sculta --calibrate   # primeira cena
+npm run sculta:scene -- scenes/<outra>.sculta
+npm run check:bbox                                          # G2: manifold + envelope + apoios
+```
+
+**Saída**: `public/models/<cena>.glb`, `out/sculta/<cena>-{front,iso}.png`,
+`out/sculta/<cena>-blueprint.svg`, `public/stills/<cena>-front.png` (alfa).
+
+### F4 — Calibração e stills
+```bash
+npm run calibrate           # mede o rodapé neon -> src/scene-calibration.json
+npm run key                 # alfa em public/stills
+npm run calibrate -- --verify out/sculta/<cena>-front.png
+```
+**Saída**: calibração medida (nunca digitada à mão) + prova de que todas as
+cenas têm o mesmo px/m.
+
+### F5 — Personagens e timing
+`src/characters/cast.ts` (fichas fixas) → `src/components/Stickman.tsx` (só lê a
+ficha) → `src/timing.ts` (beats) → `src/scenes/ProofTest15s.tsx` (composição).
+Regras de código em §4. **Saída**: `tsc --noEmit` limpo + `check:layout` limpo.
+
+### F6 — Voz, SFX e mixagem
+Narração por beat (`narration` + `emphasis`), SFX nos cues (`sfx`), trilha em
+`public/audio/`. Duração da locução ≤ 85% do beat (senão corte palavras, nunca
+acelere o áudio).
+
+**Saída**: `public/audio/*` + cues conferidos contra o beat map.
+
+### F7 — Provas e entrega
+```bash
+npm run proof           # G0..G9 (pula vídeo se não houver browser)
+```
+Só entregue com `out/proof/report.md` = APROVADO. Entregue junto:
+`out/video/proof.mp4` (ou o caminho do render final), 3 stills-chave, o
+`spec.md`, e a lista do que foi `[ASSUMIDO]`.
+
+---
+
+## 3. Pipeline técnico
+
+### 3.1 Envelope: o contrato que mantém 2D e 3D colados
+
+Toda cena Sculta usa **o mesmo envelope** (`scenes/envelope.json`):
+
+```
+x ∈ [-5, 5]   y ∈ [-3.5, 3.5]   z ∈ [-0.4, 5]     (metros, Z-up)
+```
+
+E toda cena inclui:
+
+* `chao` — chão com topo exatamente em **z = 0**;
+* `parede` — parede de 5 m (define o topo do envelope);
+* `rodape` — rodapé neon **em z = 0, com 10 m de largura, centrado** → é a
+  **régua** que `calibrate.mjs` mede no render.
+
+Por que o envelope é obrigatório: o renderer do Sculta **auto-enquadra** a cena.
+Se um prop sair do envelope, o enquadramento muda, o px/m muda, e o stickman
+passa a flutuar ou a deslizar. `check-bbox.mjs` (G2) reprova isso.
+
+### 3.2 Sculta: o essencial validado
+
+```sculta
+# atribuição SEM dois-pontos; operadores com pipe
+chao = box(10, 7, 0.4)
+  | mat("chao", color=(0.09, 0.10, 0.15), roughness=0.95)
+  | align_z0(-0.4)                 # base em z=-0.4 => topo em z=0
+
+porta = box(1.1, 0.14, 2.2)
+  | mat("porta", color=(0.56, 0.31, 0.16), roughness=0.55)
+  | bevel(vertical, 0.02)
+  | on(rodape)                     # apoia o que estiver embaixo
+  | align(x, min, 0.0)
+  | align(y, max, 3.0)
+```
+
+| Preciso | Escrevo |
+|---|---|
+| Caixa/cilindro/cone/esfera | `box(sx,sy,sz)` · `cyl(r,h)` · `cone(r0,r1,h)` · `sphere(r)` · `torus(R,r)` |
+| Tubo em qualquer direção | `tube([(x,y,z),...], r=0.07)` |
+| Apoiar em outra peça | `on(parte)` |
+| Alinhar borda/centro | `align(x|y|z, min|center|max, valor)` |
+| Giro em torno de **um eixo de mundo** | `rot(rx,ry,rz)` — **gira na origem**, ver gotcha ↓ |
+| Repetir prop | `inst(proto, at=[(x,y,z),...], name="...")` |
+| Peça temporária (não exporta) | nome com `_` na frente |
+
+Gotchas que já custaram retrabalho (detalhe em `references/failure-memory.md`):
+
+1. `rot()` gira **na origem do mundo**. Para abrir porta com dobradiça:
+   construa na origem → `move` para o eixo → `rot` → `move` para o lugar.
+2. `on(a)` deixa a peça **em cima** de `a`; para encostar na *face*, use `align`
+   com o eixo certo (parede em y → `align(y, max, face_y)`).
+3. Contato **flush** (encostar) ≠ **Intersecting** (atravessar). Atravessar
+   gera z-fighting e sombra errada; `--critique` lista os dois. Encaixes
+   intencionais vão em `allowedIntersections` (envelope.json).
+4. `--scene` é obrigatório no CLI: sem ele o Sculta exporta **só a última parte**.
+5. `text3d` sai fragmentado nos previews → não use para letreiro; texto é no
+   Remotion (`SafeCaption`/título).
+6. Ordem de export: `.glb` é **Y-up em metros** (conversão automática do Z-up).
+
+### 3.3 Calibração (nunca digite px/m à mão)
+
+```bash
+npm run calibrate
+# [calibrate] rodapé: 1760px / 10m -> 176.00 px/m
+# [calibrate] contraprova: espessura 20px (esperado 21.1px, erro 5.3%)
+# [calibrate] origem do mundo: (1024, 1439) px
+```
+
+Saída: `src/scene-calibration.json` (`scale`, `originX`, `originY`, `blankBox`).
+`blankBox` é o retângulo do envelope em px da imagem — é o que o `key-still`
+usa para cortar a etiqueta "FRONT" do renderer e manter fundo transparente.
+
+Contraprova embutida: a espessura do rodapé (0,12 m) precisa fechar com
+`0,12 × scale`. Se não fechar, **nada é escrito** (exit 1) — não há fallback.
+
+### 3.4 Mapeamento mundo → frame (`tokens.ts`)
+
+```ts
+STAGE = {ppm: 280, centerX: 0, floorY: 1250}
+
+worldToFrame(x, z)  // {x: 540 + x*280, y: 1250 - z*280}
+stageImageRect(cal) // k = ppm / cal.scale; posiciona o still
+```
+
+`ppm = 280` ⇒ stickman de 1,75 m = **490 px** (25% do frame: plano médio com
+cenário legível). Frame mostra `x ∈ [-1,93, +1,93]`: **personagem inteiro só
+cabe com |x| ≤ 1,6**. `check-layout.mjs` (L2) reprova quem sai.
+
+### 3.5 Composição 2D-em-3D (`Scene3D.tsx`)
+
+```
+1. halo de piso na linha z=0            (amarra o olho ao chão)
+2. still do Sculta (PNG com alfa)       (calibrado, mesmo ppm)
+3. stickmen com depth < occluder.depth  (atrás dos props)
+4. PATCHES de oclusão                   (recorte do MESMO still, por cima)
+5. stickmen na frente
+6. câmera (CameraRig) aplicada a TODAS as camadas com a mesma matriz
+```
+
+O patch de oclusão é a peça-chave: em vez de "esconder atrás de um retângulo
+desenhado", recortamos do still o retângulo do prop 3D (em coordenadas de mundo)
+e repintamos por cima. Borda, sombreamento e anti-aliasing vêm do render real.
+Declarado em `src/scenes/stage.ts`:
+
+```ts
+const COLUNA: Occluder = {id: 'coluna', x0: -1.41, x1: -0.99, z0: 0, z1: 5, depth: 0.9};
+```
+
+### 3.6 Stickman: identidade fixa, articulação livre
+
+`Stickman.tsx` é função pura de `(frame, poseT, pose, expression, config)`:
+esqueleto FK 2D (8 poses), expression sheet (10 expressões), 8 penteados,
+4 roupas, 5 acessórios, tudo lido de `CharacterConfig`. **Nunca** passe cor ou
+cabelo por prop avulsa: se o roteiro muda o figurino, cria-se **outra ficha**
+(ex.: `REX-PIJAMA`) e registra-se `[MUDANÇA DE FIGURINO: beat X]` no `spec.md`.
+
+### 3.7 Timing: o beat map é contrato
+
+`src/timing.ts` = fonte da verdade de ritmo. Invariantes (audit A3/A4):
+beats contíguos cobrindo `[0, DURATION)`, sem buraco/sobreposição, cada beat com
+`narration`, `caption`, `camera`, `actions`, `stage`, e palavras em `emphasis`.
+
+---
+
+## 4. Regras de código (o que o audit reprova)
+
+| ID | Regra |
+|---|---|
+| A1 | Proibido `Math.random`, `Date.now`, `new Date`, `performance.now`, `fetch`, `setTimeout`, `setInterval`, `useEffect`, `delayRender` em `src/`. Aleatoriedade só via `mulberry32`/`hash01` de `tokens.ts` |
+| A2 | Proibido URL remota / fonte web (render offline e determinístico) |
+| A3 | Beats contíguos, cobrindo o vídeo inteiro |
+| A4 | Beat completo + legenda ≤ 52 chars + palavras cabendo no tempo (~2,8 pal/s) |
+| A5 | `Composition` usa `DURATION_FRAMES`, `FPS`, `WIDTH`, `HEIGHT` |
+| A6 | `CAPTION_BAND`/`TITLE_BAND` fora das safe zones; formato 9:16 |
+| A7 | Cada linha de legenda cabe na largura segura (mesma conta do `SafeCaption`) |
+| A8 | `CAST` com paleta/heights completos; todo `characterId` existe |
+| A9 | Todo `staticFile()` existe em `public/` |
+| A10 | Calibração coerente (origem dentro da imagem, escala plausível) |
+| A11 | `remotion.config.ts` determinístico (yuv420p, sem renderer exótico) |
+| A12 | Cenas `.sculta` têm chão, partes nomeadas, material em cada parte |
+
+---
+
+## 5. Regras de TikTok (não negociáveis)
+
+### 5.1 Safe zones (1080×1920)
+
+| Área | Px | Regra |
+|---|---|---|
+| Topo (status + busca) | 0–200 | nada narrativo |
+| Direita (botões) | últimos 176 | nada de rosto/texto |
+| Baixo (legenda do post, @, som) | últimos 340 | nada de CTA/legenda |
+| Faixa de legenda | `CAPTION_BAND` (y 1390–1556) | só legenda |
+| Faixa de título | `TITLE_BAND` (y 224–760) | só gancho/título |
+
+Detalhes e exemplos visuais: `references/styles-guide.md` §4.
+
+### 5.2 Retenção
+
+* **Gancho em ≤ 1,2 s** (≤ 36 frames): imagem + primeira palavra no frame 0.
+  Nunca "oi gente, tudo bem".
+* Um **evento visual a cada 1,5–2,5 s**: corte, wipe, punch de câmera, troca de
+  expressão, objeto novo.
+* **Corte seco é ferramenta**, não descuido: use quando a fala vira; wipe só em
+  troca de cenário; shake só no susto.
+* Punchline ocupa o penúltimo beat, **CTA no último** (≤ 1,3 s).
+* Loop: última imagem deve "conversar" com a primeira (aqui: porta fechada).
+* Zero tempo morto: beat sem mudança visual por > 45 frames é reprovado no
+  `plan.md` (regra de ouro do avaliador).
+
+### 5.3 Som
+
+* Voz primeiro, música depois: voz em −6 LUFS integrado aprox., trilha
+  −18 a −14 LUFS, ducking de 3–4 dB sob a fala.
+* SFX pontuais e secos: batida na porta no beat do barulho, meow na punchline.
+* Silêncio de 2–4 frames antes da punchline aumenta o impacto (vale mais que
+  qualquer zoom).
+
+### 5.4 Texto na tela
+
+* Máx. 2 linhas, ≤ 26–30 caracteres por linha a 58 px (a conta está em
+  `CAPTION_CHARS_PER_LINE`).
+* Palavra ativa destacada (cor + 16% de escala) — karaokê aumenta retenção.
+* CAIXA ALTA só no gancho/CTA. Nunca legenda inteira em caixa alta.
+
+---
+
+## 6. Direção de narração
+
+1. **Escreva para o ouvido**: frases de 5–12 palavras, presente do indicativo.
+2. **Uma ideia por beat.** Se o beat precisa de duas ideias, são dois beats.
+3. **Ênfase explícita**: toda frase tem 1–2 palavras em `emphasis` — viram
+   destaque na legenda e instrução de TTS (pico de pitch/volume).
+4. **Pausas marcadas**: `...` = respiração curta (4–8 frames), `—` = corte
+   seco. O TTS respeita pontuação; o editor respeita o tempo.
+5. **Nunca acelere o áudio para caber**: corte palavras. ≥ 15% de excesso é
+   sinal de beat mal dimensionado.
+6. **Voz + legenda divergem de propósito**: a legenda encurta (leitura rápida),
+   a locução completa. Ambas saem do mesmo `Beat`.
+7. **Personagens têm voz**: REX = frases curtas e impulsivas; MIA = debochada,
+   uma palavra de julgamento; SOMBRA/gato = só som (meow), nunca fala.
+8. **Fechamento**: punchline + micro-CTA ("Parte 2? Comenta aí") em ≤ 1,3 s.
+
+---
+
+## 7. Verificação determinística (portões G0–G9)
+
+`bash scripts/render-proof.sh` roda tudo em ordem, **fail-fast**:
+
+| Gate | Comando | Reprova quando |
+|---|---|---|
+| G0 | `node -v`, `npx sculta-3d version` | falta dependência |
+| G1 | `tsc --noEmit` | qualquer erro de tipo |
+| G2 | `check-bbox.mjs` + `sculta-scene.sh` | malha aberta, prop fora do envelope, peça flutuando, interpenetração não permitida, exit 3 |
+| G3 | `calibrate.mjs` | régua não encontrada, escala incoerente, cenas com px/m diferente |
+| G4 | `key-still.mjs --all` | still sem geometria detectável |
+| G5 | `check-layout.mjs --sheet` | pé fora do chão, personagem fora do frame, legenda sobre os pés, oclusão nunca exercitada |
+| G6 | `audit-code.mjs` | qualquer A1–A12 |
+| G7 | `remotion still` (frames-chave) | frame quebrado, asset faltando |
+| G8 | `remotion render` + `ffprobe` | duração/formatos divergentes |
+| G9 | relatório | agrega tudo em `out/proof/report.md` |
+
+**Sem browser** (CI/sandbox): G7/G8 ficam `SKIP` — explicitamente no relatório,
+nunca "verde falso". A prova visual possível é `check-layout --sheet`
+(`out/proof/layout-frame-*.png`: still + caixas de personagem + oclusores +
+faixas de legenda/título + linha do chão).
+
+Hierarquia de evidência (do mais forte ao mais fraco):
+1. saída de comando determinístico (exit code + números);
+2. still de prova com anotações;
+3. inspeção visual do vídeo;
+4. opinião do modelo. **Opinião nunca aprova sozinha.**
+
+---
+
+## 8. Gerador vs. avaliador (separação obrigatória)
+
+| Papel | Faz | Não faz |
+|---|---|---|
+| **Gerador** | escreve `.sculta`, `timing.ts`, composição, narração | não aprova o próprio trabalho |
+| **Avaliador** | roda os gates, lê `out/proof/*`, lista falhas por ID (A#/L#/G#) | não edita código, não "ajusta" o check |
+
+Regras:
+* O avaliador reporta **fato + ID + comando** (`L2 beat "hook": rex em x=-1.5m
+  sai do frame`), nunca "ficou estranho".
+* O gerador corrige **a causa**, não o sintoma. Proibido afrouxar limite,
+  `--no-strict`, comentar check ou aumentar tolerância para "passar".
+* Um ciclo = **uma hipótese**. Evidência antes de editar; depois de editar,
+  rodar o gate correspondente — não o pipeline inteiro a cada tentativa.
+
+---
+
+## 9. Self-healing (teto de 3 ciclos por falha)
+
+```
+falha -> diagnóstico (1 hipótese) -> correção mínima -> re-verifica o gate
+      -> passou? segue : ciclo 2 -> ... -> ciclo 3
+      -> 3 ciclos sem passar: PARE, escreva o bloqueio em failure-memory.md,
+         reduza escopo (ex.: trocar prop por outro que já valida) e peça decisão
+```
+
+Checklist por tipo de falha:
+
+| Sintoma | Causa provável | Correção (não é ajuste de número) |
+|---|---|---|
+| Stickman flutuando | ppm/floorY divergentes entre still e tokens | rodar `calibrate`, nunca editar `floorY` "no olho" |
+| Personagem fora do quadro | beat com `x` além de ±1,6 m | reaproximar posições; câmera resolve o resto |
+| Flutuação só em 1 cena | prop fora do envelope mudou o enquadramento | voltar o prop para dentro do envelope |
+| Cabelo "sumindo" ao mudar pose | camada de cabelo desenhada fora do `Hair` (ou com `clipPath` dependente da pose) | desenhar cabelo relativo a `sk.head` |
+| Cena "rachada"/z-fighting | duas peças `Intersecting` | dar clearance ou unir com `add()` |
+| Legenda invadindo a UI | `CAPTION_BAND` errado ou `SafeCaption` posicionado fora | corrigir faixa; audit A6 pega |
+| Vídeo pisca/varia entre renders | `Math.random`/`Date`/`useEffect` ou concurrency > 1 | remover; audit A1 |
+| Corte "no meio da palavra" | beat curto demais para a locução | encurtar texto, não acelerar áudio |
+
+Depois de 3 ciclos: **escale**. Nunca entregue "quase".
+
+---
+
+## 10. Memória de falhas (append-only)
+
+Arquivo: `references/failure-memory.md`. **Só se adiciona**, nunca se reescreve
+nem se apaga (histórico é ativo). Formato:
+
+```md
+### 2026-12-16 — G2: prop fora do envelope quebrou a calibração
+- Sintoma: stickman 12% menor em `door-open` que em `door-closed`.
+- Causa raiz: `porta` abria para trás e alcançava y=4,64 (envelope máx 3,5).
+- Correção: girar -100° (para a câmera) em vez de +74°; envelope intacto.
+- Regra nova: **toda porta/portão abre para a câmera; validar bbox antes do still.**
+- Check: `npm run check:bbox` (G2) + `calibrate --verify`.
+```
+
+Regra de promoção: falha que ocorre **2 vezes** vira linha na tabela de
+gotchas (§3.2) e, se for de código, um check novo no `audit-code.mjs`.
+Falha que ocorre **3 vezes** vira proibição explícita no `styles-guide.md`.
+
+---
+
+## 11. Roteamento de contexto (eficiência)
+
+| Tarefa | Modelo/estilo | Por quê |
+|---|---|---|
+| Ler roteiro, decidir beats, arquitetar cenas, revisão crítica | raciocínio profundo | decisões irreversíveis e de gosto |
+| Editar `.sculta` peça por peça, ajustar números de beat | execução enxuta | mecânico, verificável por comando |
+| Rodar gates e colar saída | execução enxuta | determinístico |
+| Corrigir falha já diagnosticada | execução enxuta | hipótese única, escopo fechado |
+
+Regras de economia:
+* Estado **sempre** nos artefatos (`spec.md`, `plan.md`, `tasks.md`,
+  `timing.ts`, `failure-memory.md`) — não repita contexto na conversa.
+* Não cole arquivo inteiro no prompt do avaliador: cole a **saída do gate**.
+* Ferramenta de verificação roda **uma vez por ciclo**, não em loop.
+* Nunca re-renderize vídeo para testar layout: `check:layout` custa segundos.
+
+---
+
+## 12. Checklist de entrega
+
+- [ ] `spec.md` com cast completo + critérios de aceite testáveis
+- [ ] `plan.md` com tabela de beats (frames, câmera, cenário)
+- [ ] `tasks.md` 100% checado (ou bloqueio registrado)
+- [ ] `scenes/*.sculta` com envelope, `rodape` em z=0, `--strict` verde
+- [ ] `.glb` + still + iso + blueprint exportados
+- [ ] `src/scene-calibration.json` medido (não digitado)
+- [ ] `cast.ts` com identidade fixa; nenhuma cor avulsa em composição
+- [ ] `timing.ts` contíguo, com `emphasis` e `sfx`
+- [ ] `npm run proof` APROVADO (G7/G8 explícitos se SKIP)
+- [ ] Narração ≤ 85% do beat, SFX nos cues, mixagem conferida
+- [ ] `references/failure-memory.md` atualizado com o que apareceu
+- [ ] Entrega inclui: vídeo, 3 stills, `spec.md`, lista de `[ASSUMIDO]`
+
+---
+
+## 13. Comandos
+
+```bash
+npm install                 # Remotion + React + TS
+npm run typecheck           # G1
+npm run sculta:scene -- scenes/door-closed.sculta --calibrate   # G2 + calibração
+npm run check:bbox          # G2 numérico (manifold/envelope/apoios)
+npm run calibrate           # G3 (mede o rodapé)
+npm run key                 # G4 (alfa nos stills)
+npm run check:layout        # G5 + PNGs de prova em out/proof/
+npm run audit               # G6 (relatório em out/proof/audit.md)
+npm run proof               # G0..G9 + out/proof/report.md
+npm run studio              # preview interativo (precisa de browser)
+npm run render              # vídeo final em out/video/proof.mp4
+```
+
+Estrutura:
+
+```
+SKILL.md                     esta skill
+references/
+  styles-guide.md            design do stickman, 2D-sobre-3D, safe zones, ritmo
+  failure-memory.md          memória append-only de falhas e regras
+  verification.md            contrato dos gates e IDs de check
+assets/templates/
+  spec.md  plan.md  tasks.md templates SDD
+scenes/
+  envelope.json              envelope único (fonte da calibração)
+  door-closed.sculta         exemplo: ato 1
+  door-open.sculta           exemplo: reveal
+  room.sculta                exemplo: punchline
+src/
+  styles/tokens.ts           formato, safe zones, paleta, mapeamento mundo->frame
+  timing.ts                  beat map (contrato de ritmo)
+  characters/cast.ts         fichas fixas (identidade visual)
+  components/                Stickman, Scene3D, CameraRig, SafeCaption,
+                             FlowParticles, TechBackground, Wipe
+  scenes/stage.ts            catálogo de cenários + oclusores
+  scenes/ProofTest15s.tsx    composição de exemplo (15 s)
+scripts/
+  audit-code.mjs             avaliador de código (A1–A12)
+  check-bbox.mjs             avaliador de geometria (G1–G6)
+  check-layout.mjs           prova de layout sem browser (L1–L9) + sheets
+  calibrate.mjs              mede px/m e origem do still
+  key-still.mjs              alfa recortado por calibração
+  sculta-scene.sh            cena: eval strict -> glb -> stills -> alfa
+  render-proof.sh            porta única de aprovação (G0–G9)
+  lib/png.mjs, lib/measure.mjs
+examples/
+  roteiro-porta.md           roteiro de entrada (como o usuário manda)
+  spec.md plan.md tasks.md   exemplo preenchido ponta a ponta
+```
+
+---
+
+## 14. Anti-padrões (reprovado na hora)
+
+* Render final sem `out/proof/report.md` APROVADO.
+* Ajustar `floorY`/`ppm` "no olho" em vez de rodar `calibrate`.
+* Personagem com cor/cabelo trocado por prop avulsa.
+* Cena `.sculta` sem `rodape` ou com prop fora do envelope.
+* Legenda com 3 linhas, ou legenda invadindo a UI.
+* Vídeo com `Math.random`, `useEffect` ou timer.
+* "Fallback silencioso": trocar `--strict` por `--no-strict`, comentar check,
+  aumentar tolerância, pular gate e não registrar.
+* CTA longo, gancho lento, ou beat sem mudança visual por mais de 1,5 s.

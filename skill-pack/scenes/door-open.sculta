@@ -1,0 +1,111 @@
+# =============================================================================
+# door-open.sculta — mesmo envelope, porta ABERTA (ato do reveal)
+# Rode:  npm run sculta:scene -- scenes/door-open.sculta 
+#
+# ENVELOPE (scenes/envelope.json): x[-5,5] y[-3.5,3.5] z[-0.4,5].
+# `rodape` SEMPRE em z=0 e com 10 m — é a régua de calibrate.mjs.
+#
+# ESCALA DE ARTE: personagem 1,75 m = 490 px no frame (STAGE.ppm=280).
+# O frame mostra x em [-1,9, +1,9]: tudo que participa da história fica em ±1,7 m.
+# PORTAL: 2,2 m de altura (porta de verdade), 1,1 m de largura, centro x=0,55.
+# =============================================================================
+
+# --- ENVELOPE ---------------------------------------------------------------
+chao = box(10, 7, 0.4)
+  | mat("chao", color=(0.09, 0.10, 0.15), roughness=0.95)
+  | align_z0(-0.4)
+
+parede = box(10, 0.3, 5)
+  | mat("parede", color=(0.15, 0.17, 0.26), roughness=0.9)
+  | on(chao)
+  | align(y, max, 3.5)
+
+rodape = box(10, 0.12, 0.12)
+  | mat("neon", color=(0.10, 0.90, 0.95), roughness=0.3, emissive=(0.10, 0.80, 0.90))
+  | on(chao)
+  | align(y, max, 3.14)
+
+# --- PORTAL ABERTO ----------------------------------------------------------
+batente_e = box(0.2, 0.2, 2.4)
+  | mat("batente", color=(0.34, 0.25, 0.19), roughness=0.75)
+  | bevel(vertical, 0.02)
+  | on(rodape)
+  | align(x, min, -0.2)
+  | align(y, max, 3.2)
+
+batente_d = box(0.2, 0.2, 2.4)
+  | mat("batente", color=(0.34, 0.25, 0.19), roughness=0.75)
+  | bevel(vertical, 0.02)
+  | on(rodape)
+  | align(x, min, 1.1)
+  | align(y, max, 3.2)
+
+batente_topo = box(1.5, 0.2, 0.2)
+  | mat("batente", color=(0.34, 0.25, 0.19), roughness=0.75)
+  | bevel(all, 0.02)
+  | on(batente_e)
+  | align(x, min, -0.2)
+  | align(y, max, 3.2)
+
+# Vão escuro apoiado no rodapé: a soleira neon continua acesa por baixo.
+vao = box(1.1, 0.2, 2.2)
+  | mat("vao", color=(0.02, 0.02, 0.04), roughness=0.95)
+  | on(rodape)
+  | align(x, min, 0.0)
+  | align(y, max, 3.2)
+
+# Porta aberta 100° para a câmera: construída na origem, girada, transladada.
+porta = box(1.1, 0.14, 2.2)
+  | mat("porta", color=(0.56, 0.31, 0.16), roughness=0.55)
+  | bevel(vertical, 0.02)
+  | move(0.55, 0.07, 1.1)
+  | rot(0, 0, -100)
+  | move(0.0, 3.0, 0.12)
+
+puxador = box(0.07, 0.12, 0.22)
+  | mat("puxador", color=(0.95, 0.78, 0.20), roughness=0.2, metallic=0.9)
+  | move(0.95, -0.06, 1.05)
+  | rot(0, 0, -100)
+  | move(0.0, 3.0, 0.12)
+
+# Olhos no escuro (o "monstro" é o gato): embutidos no vão, emissivos.
+olho_esq = sphere(0.07)
+  | mat("olho", color=(1.0, 0.30, 0.35), roughness=0.2, emissive=(1.0, 0.15, 0.2))
+  | move(0.35, 3.08, 0.72)
+
+olho_dir = sphere(0.07)
+  | mat("olho", color=(1.0, 0.30, 0.35), roughness=0.2, emissive=(1.0, 0.15, 0.2))
+  | move(0.65, 3.08, 0.72)
+
+# --- SET DRESSING -----------------------------------------------------------
+caixa = box(0.95, 1.0, 0.9)
+  | mat("caixa", color=(0.40, 0.28, 0.16), roughness=0.85)
+  | bevel(all, 0.04)
+  | on(chao)
+  | align(x, center, -0.75)
+  | align(y, center, 1.9)
+
+caixa2 = box(0.7, 0.8, 0.7)
+  | mat("caixa2", color=(0.46, 0.33, 0.19), roughness=0.85)
+  | bevel(all, 0.03)
+  | on(caixa)
+  | align(x, center, -0.8)
+  | align(y, center, 1.9)
+
+tubo = tube([(-3.4, 3.13, 3.95), (1.2, 3.13, 3.95)], r=0.07)
+  | mat("tubo", color=(0.30, 0.34, 0.42), roughness=0.4, metallic=0.6)
+
+painel = box(0.7, 0.06, 0.9)
+  | mat("painel", color=(0.55, 0.72, 0.95), roughness=0.4, emissive=(0.30, 0.55, 0.90))
+  | align(y, max, 3.2)
+  | align(x, center, -1.25)
+  | align(z, max, 3.6)
+
+# OCLUIDOR: coluna perto da câmera (y=-2,2). Quem passa atrás é clipado pelos
+# pixels reais do render -> oclusão correta no compositor 2D-em-3D.
+coluna = box(0.42, 0.42, 5.0)
+  | mat("coluna", color=(0.24, 0.26, 0.36), roughness=0.8)
+  | bevel(vertical, 0.03)
+  | on(chao)
+  | align(x, center, -1.45)
+  | align(y, center, -2.2)

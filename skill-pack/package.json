@@ -1,0 +1,32 @@
+{
+  "name": "tiktok-stickman-sculta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Skill: mini-histórias TikTok com stickmen estilizados (Remotion) em cenários 3D determinísticos (Sculta).",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "audit": "node scripts/audit-code.mjs --report out/proof/audit.md",
+    "check:bbox": "node scripts/check-bbox.mjs",
+    "check:layout": "node scripts/check-layout.mjs --sheet",
+    "sculta:scene": "bash scripts/sculta-scene.sh",
+    "calibrate": "node scripts/calibrate.mjs",
+    "key": "node scripts/key-still.mjs --all",
+    "proof": "bash scripts/render-proof.sh",
+    "proof:quick": "bash scripts/render-proof.sh --quick",
+    "studio": "remotion studio src/index.ts",
+    "bundle": "remotion bundle src/index.ts --out-dir=out/bundle",
+    "still": "remotion still src/index.ts ProofTest15s out/stills/proof-frame-300.png --frame=300",
+    "render": "remotion render src/index.ts ProofTest15s out/video/proof.mp4 --codec=h264 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.0",
+    "@types/react": "^18.3.3",
+    "typescript": "^5.4.0"
+  }
+}
