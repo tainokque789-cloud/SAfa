@@ -49,15 +49,12 @@ const wantSheet = argv.includes('--sheet');
 // ---------------------------------------------------------------------------
 
 const TSC_OUT = join(ROOT, 'out/tsc');
+
+/**
+ * Compila src/ para CommonJS e importa o MESMO código que o Remotion usa.
+ * Sempre recompila (~3 s): garante que a prova reflete o estado atual do código.
+ */
 function ensureLib() {
-  const probe = join(TSC_OUT, 'src/styles/tokens.js');
-  if (
-    !existsSync(probe) ||
-    readFileSync(join(ROOT, 'src/styles/tokens.ts'), 'utf8').length !==
-      readFileSync(join(ROOT, 'src/styles/tokens.ts'), 'utf8').length // sempre recompila se mtime for maior
-  ) {
-    /* cai no build abaixo */
-  }
   execFileSync(
     'npx',
     ['tsc', '-p', 'tsconfig.json', '--module', 'commonjs', '--moduleResolution', 'node10', '--outDir', 'out/tsc', '--noEmit', 'false'],

@@ -252,7 +252,16 @@ Declarado em `src/scenes/stage.ts`:
 const COLUNA: Occluder = {id: 'coluna', x0: -1.41, x1: -0.99, z0: 0, z1: 5, depth: 0.9};
 ```
 
-### 3.6 Stickman: identidade fixa, articulação livre
+### 3.6 O `.glb` (quando e como usar)
+
+Todo cenário exporta `public/models/<cena>.glb` (glTF 2.0, Y-up, metros), mas a
+composição padrão usa o **still calibrado** — determinismo bit a bit e oclusão
+por patch de pixels. O `.glb` é entregável para engine/Blender e obrigatório se
+o plano pedir câmera 3D real (`@remotion/three`). Regras, código de referência,
+conversão Y-up/Z-up e os cuidados de determinismo estão em
+`references/glb-integration.md`.
+
+### 3.7 Stickman: identidade fixa, articulação livre
 
 `Stickman.tsx` é função pura de `(frame, poseT, pose, expression, config)`:
 esqueleto FK 2D (8 poses), expression sheet (10 expressões), 8 penteados,
@@ -260,7 +269,7 @@ esqueleto FK 2D (8 poses), expression sheet (10 expressões), 8 penteados,
 cabelo por prop avulsa: se o roteiro muda o figurino, cria-se **outra ficha**
 (ex.: `REX-PIJAMA`) e registra-se `[MUDANÇA DE FIGURINO: beat X]` no `spec.md`.
 
-### 3.7 Timing: o beat map é contrato
+### 3.8 Timing: o beat map é contrato
 
 `src/timing.ts` = fonte da verdade de ritmo. Invariantes (audit A3/A4):
 beats contíguos cobrindo `[0, DURATION)`, sem buraco/sobreposição, cada beat com
@@ -499,8 +508,9 @@ Estrutura:
 SKILL.md                     esta skill
 references/
   styles-guide.md            design do stickman, 2D-sobre-3D, safe zones, ritmo
-  failure-memory.md          memória append-only de falhas e regras
+  glb-integration.md         still calibrado vs. three.js; export e cuidados
   verification.md            contrato dos gates e IDs de check
+  failure-memory.md          memória append-only de falhas e regras
 assets/templates/
   spec.md  plan.md  tasks.md templates SDD
 scenes/
