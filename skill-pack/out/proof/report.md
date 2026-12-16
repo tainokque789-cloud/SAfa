@@ -1,6 +1,6 @@
 # Relatório de prova — TikTok Stickman + Sculta
 
-- Data: 2026-12-16T23:36:51Z
+- Data: 2026-12-16T23:37:44Z
 - Veredito: APROVADO
 - Node: v22.22.3 | Sculta: sculta 0.4.7
 
@@ -16,8 +16,8 @@
 | G5 | PASS | check-layout --sheet (pés, enquadramento, oclusão) |
 | G6 | PASS | audit-code (determinismo, beats, safe zones, cast) |
 | G2 | PASS | check-bbox (água-tight, envelope, apoios, contatos) |
-| G7 | SKIP | --quick: stills pulados |
-| G8 | SKIP | --quick: vídeo pulado |
+| G7 | SKIP | sem browser (Chrome do Remotion indisponível) — use a prova de layout em out/proof/ |
+| G8 | SKIP | sem browser — rode este script numa máquina com Chrome/ffmpeg para o vídeo |
 
 ## Artefatos
 

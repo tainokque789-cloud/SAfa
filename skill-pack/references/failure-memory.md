@@ -109,6 +109,17 @@ entra como proibição no `styles-guide.md`. Falha de código vira check novo no
   nunca vai para `public/`.**
 - Check: `npm run key` + `check:layout` (L8).
 
+### 2026-12-16 — G5/L7: olhos emissivos invisíveis no vão escuro
+- Sintoma: o "reveal" não mostrava nada — o vão estava preto e chapado.
+- Causa raiz: as esferas estavam **atrás** da face frontal do recesso (y=3,08
+  contra face em y=3,0). Na vista ortográfica `front`, quem está atrás da face
+  simplesmente não é desenhado.
+- Correção: trazer os emissores para **na frente** da face (y=2,94) e revisar no
+  sheet de layout.
+- Regra nova: **emissivo dentro de recesso precisa ficar à frente da face do
+  recesso; conferir no `--sheet`, não no .glb.**
+- Check: `npm run check:layout --sheet` (frame do reveal) + inspeção do PNG.
+
 ---
 
 ## Modelo para a próxima entrada
