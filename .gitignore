@@ -11,3 +11,6 @@ node_modules/
 **/deliverables/
 *.log
 .DS_Store
+
+# mídia do site de entrega (cópia dos MP4 de entrega — não versionar)
+**/site/media/

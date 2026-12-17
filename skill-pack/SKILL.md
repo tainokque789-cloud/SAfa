@@ -137,6 +137,8 @@ acelere o áudio).
 npm run browser         # garante Chrome p/ o Remotion (sem remotion.media)
 npm run proof           # G0..G10 + determinismo (G7b) + áudio (G9) + vídeo (G8) — 15 s
 npm run proof:cidade    # a mesma prova para o TikTok de 1 min (NaMinhaCidade)
+npm run proof:cozinha   # horror de 70 s (CozinhaDoUrso) — o vídeo do urso
+npm run site            # sobe o player do vídeo de entrega em :4173
 npm run proof:cidade    # o mesmo, para a história de 1 minuto
 ```
 Só entregue com `out/proof/report.md` = APROVADO. Entregue junto:
@@ -575,10 +577,13 @@ src/
                              FlowParticles, TechBackground, Wipe
   scenes/stage.ts            catálogo de cenários + oclusores
   stories/cidade.ts          beat map de 1 min ("Na minha cidade...")
+  stories/cozinha.ts         beat map de 70 s ("O Urso na Cozinha")
   scenes/StoryPlayer.tsx     motor de composição (uma história = um beat map)
   components/AudioTimeline.tsx  mixagem: trilha (ducking) + SFX + voz por beat
   scenes/ProofTest15s.tsx    história de exemplo (15 s)
   scenes/NaMinhaCidade.tsx   história de 1 min (60 s)
+  scenes/CozinhaDoUrso.tsx   horror de 70 s ("O Urso na Cozinha")
+  components/Bear.tsx        personagem original (pelúcia âmbar, olhos de botão)
 scripts/
   audit-code.mjs             avaliador de código (A1–A12)
   check-bbox.mjs             avaliador de geometria (G1–G6)
@@ -598,6 +603,40 @@ examples/
   roteiro-porta.md           roteiro de entrada (como o usuário manda)
   spec.md plan.md tasks.md   exemplo preenchido ponta a ponta
 ```
+
+---
+
+## 13.1 Personagens fora do stickman (e o limite de direito autoral)
+
+O motor aceita personagem próprio, desde que ele cumpra o mesmo contrato:
+
+1. componente em `src/components/` que é **função pura** de
+   `(frame, pose, mood, facing, heightPx)` — nada de estado, timer ou relógio;
+2. ficha em `src/characters/cast.ts` (`export const X: CharacterConfig`) com
+   `heightM` e paleta **iguais às cores desenhadas** — a prova de pixel S3/S4 lê
+   a paleta e falha se o componente divergir;
+3. vocabulário próprio (`bear: {pose, mood}` no `CharacterAction`) em vez de
+   reaproveitar `PoseName` — pose do stickman não é pose do urso;
+4. aspecto declarado em `ASPECT` (`check-layout`/`check-stills`) e `widthFactor`
+   no `StoryPlayer`, senão o gate mede a caixa errada;
+5. close-up que corta o personagem de propósito: `crop: true` no beat (o L2 é
+   rígido por default, corte tem de ser decisão assinada).
+
+**Direito autoral:** personagem de estúdio (Disney, Marvel, games...) não é
+reproduzível "fielmente" por encomenda — o design é protegido. O caminho é
+criar um personagem **original** com a mesma função dramática (o urso da
+cozinha é uma pelúcia âmbar de olhos de botão, sem camisa vermelha) e registrar
+a diferença no comentário do componente. Referência de imagem serve para
+*intenção* (tom, silhueta, clima), não para cópia pixel a pixel.
+
+## 13.2 Site de entrega (o player)
+
+`npm run site` sobe `scripts/serve-site.mjs` (Node puro, bind `0.0.0.0:4173`,
+com Range para o `<video>` buscar/retomar). O vídeo servido é a **entrega do
+G8**, copiada por `node scripts/publish-site.mjs` para `site/media/` (gitignored
+— MP4 é artefato, não código). O HTML é deliberadamente sem framework: uma
+`<video>` com `controls`, poster tirado do próprio arquivo e botão "tocar com
+som" (autoplay com áudio é bloqueado por padrão nos navegadores).
 
 ---
 

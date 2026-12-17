@@ -28,7 +28,7 @@ const FUR = '#b07f3c';
 const FUR_DARK = '#8d6329';
 const MUZZLE = '#c9a871';
 const NOSE = '#2a1c12';
-const APRON = '#3a332a';
+const APRON = '#4a4031';
 const HONEY = '#e8a33d';
 const PAW = '#5b4326'; // mão
 const FOOT = '#3a2a18'; // pata (é a cor de "sapato" da ficha do cast)
@@ -41,7 +41,8 @@ export const Bear: React.FC<BearProps> = ({frame, heightPx, pose = 'stand', mood
   // balanço de cabeça mínimo (ele quase não se mexe — é o que assusta)
   const tilt = Math.sin((frame / 140) * Math.PI * 2) * 2.2;
 
-  const crouch = pose === 'crouch' ? 46 : 0;
+  const squash = pose === 'crouch' ? 0.9 : 1;
+  const widen = pose === 'crouch' ? 1.05 : 1;
   const armReach = pose === 'reach' ? -58 : 0;
 
   // olhos: botão preto com brilho mel; no "dead" o brilho sobe (não pisca)
@@ -50,7 +51,8 @@ export const Bear: React.FC<BearProps> = ({frame, heightPx, pose = 'stand', mood
   // ele NUNCA pisca: o olho parado é o que dá o clima
   const mouth =
     mood === 'grin'
-      ? 'M 126 174 Q 150 206 178 172'
+      ? // largo demais para caber na cara: sorriso "errado", não fofo
+        'M 114 175 Q 150 192 186 175'
       : mood === 'sniff'
         ? 'M 134 182 Q 150 190 168 180'
         : mood === 'dead'
@@ -82,13 +84,14 @@ export const Bear: React.FC<BearProps> = ({frame, heightPx, pose = 'stand', mood
         {/* sombra de contato */}
         <ellipse cx={150} cy={424} rx={104} ry={9} fill="rgba(0,0,0,0.55)" />
 
-        <g transform={`translate(0 ${crouch})`}>
+        {/* squash ancorado na base: o pé fica exatamente no chão (S4) */}
+        <g transform={`translate(150 430) scale(${widen} ${squash}) translate(-150 -430)`}>
           {/* pernas */}
           <rect x={96} y={318} width={42} height={100} rx={20} fill={FUR_DARK} />
           <rect x={162} y={318} width={42} height={100} rx={20} fill={FUR_DARK} />
           {/* patas (cor de sapato: é o que a prova de pixel S4 procura no chão) */}
-          <ellipse cx={117} cy={418} rx={30} ry={14} fill={FOOT} />
-          <ellipse cx={183} cy={418} rx={30} ry={14} fill={FOOT} />
+          <ellipse cx={117} cy={416} rx={30} ry={14} fill={FOOT} />
+          <ellipse cx={183} cy={416} rx={30} ry={14} fill={FOOT} />
 
           {/* corpo: barriga grande, respira */}
           <g transform={`translate(150 250) scale(${1 + breath * 0.012} ${1 + breath * 0.018}) translate(-150 -250)`}>
@@ -104,11 +107,19 @@ export const Bear: React.FC<BearProps> = ({frame, heightPx, pose = 'stand', mood
               opacity={0.7}
             />
             {/* avental de estopa */}
-            <path d="M 108 214 L 192 214 L 186 336 L 114 336 Z" fill={APRON} opacity={0.95} />
-            <path d="M 108 214 L 192 214" stroke="#2c251b" strokeWidth={5} />
-            {/* manchas de mel no avental */}
-            <circle cx={132} cy={262} r={9} fill={HONEY} opacity={0.5} />
-            <circle cx={168} cy={300} r={13} fill={HONEY} opacity={0.35} />
+            {/* avental = peitilho + saia com barra curva (não é uma placa) */}
+            <path d="M 128 198 L 172 198 L 179 248 L 121 248 Z" fill={APRON} />
+            <path
+              d="M 117 246 L 183 246 L 190 352 Q 150 366 110 352 Z"
+              fill={APRON}
+            />
+            {/* alças no pescoço */}
+            <path d="M 128 198 L 122 182" stroke={APRON} strokeWidth={6} strokeLinecap="round" />
+            <path d="M 172 198 L 178 182" stroke={APRON} strokeWidth={6} strokeLinecap="round" />
+            {/* costura da barra + manchas de mel */}
+            <path d="M 113 348 Q 150 361 187 348" stroke="#2c251b" strokeWidth={2.4} fill="none" opacity={0.8} />
+            <circle cx={136} cy={272} r={8} fill={HONEY} opacity={0.35} />
+            <circle cx={170} cy={306} r={11} fill={HONEY} opacity={0.22} />
           </g>
 
           {/* braços */}

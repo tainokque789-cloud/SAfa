@@ -266,3 +266,19 @@ entra como proibição no `styles-guide.md`. Falha de código vira check novo no
 - Regra nova: **o espaço entre os pés e a legenda ≤ 60 px, e nada de banda de
   piso sem textura: todo chão visível tem perspectiva/vignette.**
 - Check: `node scripts/check-layout.mjs` (L4/L5) + still de G7 no terço inferior.
+
+### 2026-12-17 — G7/G9: história nova com personagem novo reprovou em 4 gates por metadado
+- Sintoma: "O Urso na Cozinha" compilava e renderizava, mas caía em S3 (personagem
+  invisível), S4 (sapato borrado) e A8/A9 (cast/áudio) antes de qualquer juízo
+  artístico.
+- Causa raiz: (1) paleta do CAST não era a cor REAL do componente; (2) S4 contava
+  qualquer pixel "cor de sapato" até 220 px acima do chão — borda de móvel e
+  mancha de luz entravam; (3) A8 lia `proportions: BASE_PROPS` como se fosse um
+  personagem do CAST; (4) A9 tentava abrir caminho com `${...}` como se fosse
+  literal.
+- Correção: paleta do urso = cores desenhadas; S4 exige região sólida (vizinho
+  horizontal igual) e janela de 90 px; A8 varre também `src/stories/*.ts`; A9
+  valida o DIRETÓRIO quando o caminho é dinâmico (o G9 valida beat a beat).
+- Regra nova: **personagem novo = ficha + aspecto + gates de pixel na MESMA
+  rodada; gate que mede cor tem de ler a cor que o componente desenha.**
+- Check: `node scripts/check-stills.mjs --story cozinha` + `node scripts/audit-code.mjs`.

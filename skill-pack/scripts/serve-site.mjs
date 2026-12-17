@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/**
+ * serve-site.mjs — servidor estático do site de entrega (o "player").
+ *
+ * Por que um servidor e não abrir o arquivo direto: o preview roda atrás de um
+ * proxy HTTPS, e `file://` não toca MP4 com seek. Aqui:
+ *   · bind em 0.0.0.0 (o preview acessa de fora do sandbox);
+ *   · suporte a Range (sem isso o <video> não busca/retoma);
+ *   · cache curto nos estáticos e sem cache no HTML (para ver o vídeo novo).
+ *
+ * Uso:
+ *   node scripts/serve-site.mjs            # http://0.0.0.0:4173
+ *   node scripts/serve-site.mjs --port 8080
+ */
+
+import {createServer} from 'node:http';
+import {createReadStream, statSync, existsSync} from 'node:fs';
+import {extname, join, normalize, resolve, dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = join(ROOT, 'site');
+
+const argv = process.argv.slice(2);
+const portArg = argv.indexOf('--port');
+const PORT = Number(portArg >= 0 ? argv[portArg + 1] : process.env.PORT || 4173);
+const HOST = '0.0.0.0';
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.json': 'application/json; charset=utf-8',
+  '.webp': 'image/webp',
+};
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+  let pathname = decodeURIComponent(url.pathname);
+  if (pathname === '/' || pathname === '') pathname = '/index.html';
+
+  // nada fora de site/
+  const file = normalize(join(SITE, pathname));
+  if (!file.startsWith(SITE)) {
+    res.writeHead(403).end('fora do site');
+    return;
+  }
+  if (!existsSync(file) || !statSync(file).isFile()) {
+    res.writeHead(404, {'content-type': 'text/plain; charset=utf-8'}).end(`não achei ${pathname}`);
+    return;
+  }
+
+  const size = statSync(file).size;
+  const ext = extname(file).toLowerCase();
+  const type = MIME[ext] ?? 'application/octet-stream';
+  const range = req.headers.range;
+
+  // Range: obrigatório para o player conseguir buscar o vídeo
+  if (range) {
+    const m = /bytes=(\d*)-(\d*)/.exec(range);
+    const start = m && m[1] ? Number(m[1]) : 0;
+    const end = m && m[2] ? Number(m[2]) : size - 1;
+    if (start >= size || end >= size || start > end) {
+      res.writeHead(416, {'content-range': `bytes */${size}`}).end();
+      return;
+    }
+    res.writeHead(206, {
+      'content-type': type,
+      'content-length': end - start + 1,
+      'content-range': `bytes ${start}-${end}/${size}`,
+      'accept-ranges': 'bytes',
+      'cache-control': 'no-cache',
+    });
+    createReadStream(file, {start, end}).pipe(res);
+    return;
+  }
+
+  res.writeHead(200, {
+    'content-type': type,
+    'content-length': size,
+    'accept-ranges': 'bytes',
+    'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=60',
+  });
+  createReadStream(file).pipe(res);
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`[site] player em http://${HOST}:${PORT} (servindo ${SITE})`);
+});

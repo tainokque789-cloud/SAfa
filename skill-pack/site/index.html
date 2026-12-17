@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>O Urso na Cozinha — 70 s</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07080d;
+        --card: #10121a;
+        --line: #232838;
+        --txt: #f2f4fb;
+        --dim: #9aa3bd;
+        --accent: #ffb347;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--bg); color: var(--txt); }
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 14px;
+        padding: 18px clamp(12px, 4vw, 40px) 24px;
+      }
+      header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      h1 { font-size: clamp(18px, 2.4vw, 26px); margin: 0; letter-spacing: -0.4px; }
+      .tag {
+        font-size: 12px; color: var(--accent); border: 1px solid rgba(255, 179, 71, 0.45);
+        padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.8px;
+      }
+      .meta { color: var(--dim); font-size: 13px; margin: 0; }
+      main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; place-items: center; }
+      .player {
+        position: relative;
+        width: min(100%, calc((100dvh - 210px) * 9 / 16));
+        aspect-ratio: 9 / 16;
+        background: #000;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--line);
+      }
+      video { width: 100%; height: 100%; display: block; background: #000; object-fit: cover; }
+      .hint { color: var(--dim); font-size: 13px; text-align: center; max-width: 56ch; }
+      footer { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      button, a.btn {
+        appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--txt);
+        padding: 10px 16px; border-radius: 12px; font-size: 14px; cursor: pointer; text-decoration: none;
+      }
+      button:hover, a.btn:hover { border-color: rgba(255, 179, 71, 0.6); }
+      .badge {
+        position: absolute; left: 12px; top: 12px; z-index: 2;
+        background: rgba(8, 10, 16, 0.72); border: 1px solid var(--line);
+        border-radius: 999px; padding: 6px 12px; font-size: 12px; color: var(--accent);
+        letter-spacing: 0.6px; text-transform: uppercase; backdrop-filter: blur(6px);
+      }
+      @media (max-width: 720px) { .player { width: 100%; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>O Urso na Cozinha</h1>
+      <span class="tag">70 s · 9:16</span>
+      <p class="meta">
+        1080 × 1920 · 30 fps · h264/yuv420p (bt709) · AAC 48 kHz — voz, trilha e SFX
+      </p>
+    </header>
+
+    <main>
+      <div class="player">
+        <span class="badge">não se mova</span>
+        <video
+          id="v"
+          src="media/cozinha.mp4"
+          poster="media/cozinha-poster.jpg"
+          controls
+          playsinline
+          preload="metadata"
+        ></video>
+      </div>
+      <p class="hint">
+        Com som: o vídeo tem narração, trilha e efeitos. Se o navegador bloquear o autoplay
+        com áudio, aperte o play (ou o botão de som do player).
+      </p>
+    </main>
+
+    <footer>
+      <button id="play" type="button">▶ Tocar com som</button>
+      <button id="restart" type="button">↺ Do começo</button>
+      <a class="btn" href="media/cozinha.mp4" download>⇩ Baixar o MP4</a>
+    </footer>
+
+    <script>
+      const v = document.getElementById('v');
+      document.getElementById('play').addEventListener('click', async () => {
+        v.muted = false;
+        v.volume = 1;
+        try {
+          await v.play();
+        } catch (e) {
+          // fallback: alguns navegadores só tocam mudo
+          v.muted = true;
+          await v.play();
+        }
+      });
+      document.getElementById('restart').addEventListener('click', async () => {
+        v.currentTime = 0;
+        v.muted = false;
+        await v.play().catch(() => {});
+      });
+    </script>
+  </body>
+</html>

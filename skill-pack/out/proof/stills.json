@@ -1,863 +1,285 @@
 {
-  "ok": false,
-  "story": "cidade",
+  "ok": true,
+  "story": "cozinha",
   "dir": "/home/user/SAfa/skill-pack/out/stills",
-  "glob": "cidade-*.png",
+  "glob": "cozinha-*.png",
   "results": [
     {
-      "file": "cidade-0.png",
+      "file": "cozinha-0.png",
       "frame": 0,
-      "ok": false,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1353 cores"
+        "S2 813 cores",
+        "S4 urso sapato 1339..1377",
+        "S5 neon y 1345..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 2464,
-          "brightPixels": 5568,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2744,
-          "brightPixels": 3134,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 53234,
+          "brightPixels": 9914,
+          "contrast": 162,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1353
+      "colorBuckets": 813
     },
     {
-      "file": "cidade-54.png",
-      "frame": 54,
-      "ok": false,
+      "file": "cozinha-150.png",
+      "frame": 150,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1602 cores"
+        "S2 897 cores",
+        "S4 urso sapato 1336..1377",
+        "S5 neon y 1342..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 2505,
-          "brightPixels": 5645,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2766,
-          "brightPixels": 3179,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 63074,
+          "brightPixels": 11819,
+          "contrast": 160,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1602
+      "colorBuckets": 897
     },
     {
-      "file": "cidade-108.png",
-      "frame": 108,
-      "ok": false,
+      "file": "cozinha-300.png",
+      "frame": 300,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1206 cores"
+        "S2 660 cores",
+        "S4 urso sapato 1335..1377",
+        "S5 neon y 1341..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 2477,
-          "brightPixels": 5545,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2690,
-          "brightPixels": 3081,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 66657,
+          "brightPixels": 12043,
+          "contrast": 156,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1206
+      "colorBuckets": 660
     },
     {
-      "file": "cidade-162.png",
-      "frame": 162,
-      "ok": false,
+      "file": "cozinha-445.png",
+      "frame": 445,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1369 cores"
+        "S2 828 cores",
+        "S4 urso sapato 1335..1377",
+        "S5 neon y 1341..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 2492,
-          "brightPixels": 5848,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2808,
-          "brightPixels": 3195,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 66541,
+          "brightPixels": 12040,
+          "contrast": 159,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1369
+      "colorBuckets": 828
     },
     {
-      "file": "cidade-216.png",
-      "frame": 216,
-      "ok": false,
+      "file": "cozinha-590.png",
+      "frame": 590,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1165 cores"
+        "S2 565 cores",
+        "S5 neon y 1344..1377"
       ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2419,
-          "brightPixels": 5569,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2423,
-          "brightPixels": 3290,
-          "contrast": 238,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1165
+      "characters": [],
+      "colorBuckets": 565
     },
     {
-      "file": "cidade-273.png",
-      "frame": 273,
-      "ok": false,
+      "file": "cozinha-740.png",
+      "frame": 740,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1408 cores"
+        "S2 634 cores",
+        "S5 neon y 1339..1377"
       ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2820,
-          "brightPixels": 6031,
-          "contrast": 235,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2609,
-          "brightPixels": 3554,
-          "contrast": 239,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1408
+      "characters": [],
+      "colorBuckets": 634
     },
     {
-      "file": "cidade-330.png",
-      "frame": 330,
-      "ok": false,
+      "file": "cozinha-890.png",
+      "frame": 890,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1177 cores"
+        "S2 805 cores",
+        "S4 urso sapato 1336..1377",
+        "S5 neon y 1343..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 2753,
-          "brightPixels": 6200,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2884,
-          "brightPixels": 3408,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 62411,
+          "brightPixels": 11345,
+          "contrast": 160,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1177
+      "colorBuckets": 805
     },
     {
-      "file": "cidade-381.png",
-      "frame": 381,
-      "ok": false,
+      "file": "cozinha-1055.png",
+      "frame": 1055,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1431 cores"
+        "S2 824 cores",
+        "S4 urso sapato 1329..1377",
+        "S5 neon y 1339..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 3402,
-          "brightPixels": 7010,
-          "contrast": 235,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2971,
-          "brightPixels": 3266,
-          "contrast": 239,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 85358,
+          "brightPixels": 15521,
+          "contrast": 158,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1431
+      "colorBuckets": 824
     },
     {
-      "file": "cidade-432.png",
-      "frame": 432,
-      "ok": false,
+      "file": "cozinha-1220.png",
+      "frame": 1220,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1240 cores"
+        "S2 752 cores",
+        "S4 urso sapato 1339..1372",
+        "S5 neon y 1341..1372"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 3000,
-          "brightPixels": 5518,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2793,
-          "brightPixels": 3876,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 50112,
+          "brightPixels": 9376,
+          "contrast": 162,
+          "shoeBottom": 1372
         }
       ],
-      "colorBuckets": 1240
+      "colorBuckets": 752
     },
     {
-      "file": "cidade-516.png",
-      "frame": 516,
-      "ok": false,
+      "file": "cozinha-1365.png",
+      "frame": 1365,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1397 cores"
+        "S2 963 cores",
+        "S4 urso sapato 1343..1377",
+        "S5 neon y 1345..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 3019,
-          "brightPixels": 6060,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2921,
-          "brightPixels": 3484,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 50359,
+          "brightPixels": 9367,
+          "contrast": 162,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1397
+      "colorBuckets": 963
     },
     {
-      "file": "cidade-600.png",
-      "frame": 600,
-      "ok": false,
+      "file": "cozinha-1510.png",
+      "frame": 1510,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1212 cores"
+        "S2 655 cores",
+        "S4 urso sapato 1333..1377",
+        "S5 neon y 1340..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 0,
-          "brightPixels": 0,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2832,
-          "brightPixels": 9214,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 81381,
+          "brightPixels": 13204,
+          "contrast": 159,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1212
+      "colorBuckets": 655
     },
     {
-      "file": "cidade-675.png",
-      "frame": 675,
-      "ok": false,
+      "file": "cozinha-1650.png",
+      "frame": 1650,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1435 cores"
+        "S2 656 cores",
+        "S4 urso sapato 1326..1377",
+        "S5 neon y 1339..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 2837,
-          "brightPixels": 7708,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2896,
-          "brightPixels": 9020,
-          "contrast": 239,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 109933,
+          "brightPixels": 17743,
+          "contrast": 156,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1435
+      "colorBuckets": 656
     },
     {
-      "file": "cidade-750.png",
-      "frame": 750,
-      "ok": false,
+      "file": "cozinha-1790.png",
+      "frame": 1790,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1222 cores"
+        "S2 803 cores",
+        "S4 urso sapato 1339..1377",
+        "S5 neon y 1345..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 2459,
-          "brightPixels": 7891,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2788,
-          "brightPixels": 6960,
-          "contrast": 238,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 53081,
+          "brightPixels": 10062,
+          "contrast": 162,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1222
+      "colorBuckets": 803
     },
     {
-      "file": "cidade-816.png",
-      "frame": 816,
-      "ok": false,
+      "file": "cozinha-1945.png",
+      "frame": 1945,
+      "ok": true,
       "checks": [
         "S1 ok",
-        "S2 1426 cores"
+        "S2 923 cores",
+        "S4 urso sapato 1335..1377",
+        "S5 neon y 1342..1377"
       ],
       "characters": [
         {
-          "id": "rex",
-          "topPixels": 2599,
-          "brightPixels": 7383,
-          "contrast": 227,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2796,
-          "brightPixels": 7543,
-          "contrast": 232,
-          "shoeBottom": -1
+          "id": "urso",
+          "topPixels": 65419,
+          "brightPixels": 12419,
+          "contrast": 159,
+          "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 1426
-    },
-    {
-      "file": "cidade-882.png",
-      "frame": 882,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1250 cores"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2738,
-          "brightPixels": 7053,
-          "contrast": 235,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2979,
-          "brightPixels": 7042,
-          "contrast": 239,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1250
-    },
-    {
-      "file": "cidade-951.png",
-      "frame": 951,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1417 cores"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 3069,
-          "brightPixels": 7683,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 3271,
-          "brightPixels": 7323,
-          "contrast": 239,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1417
-    },
-    {
-      "file": "cidade-1020.png",
-      "frame": 1020,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1425 cores"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2525,
-          "brightPixels": 7942,
-          "contrast": 236,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2808,
-          "brightPixels": 3747,
-          "contrast": 240,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1425
-    },
-    {
-      "file": "cidade-1110.png",
-      "frame": 1110,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1523 cores",
-        "S6 vão luma 31.0 (preto 0%) + 7110 px de olho aceso"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 0,
-          "brightPixels": 0,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 0,
-          "brightPixels": 1686,
-          "contrast": 238,
-          "shoeBottom": -1
-        }
-      ],
-      "revealWindow": {
-        "n": 127764,
-        "mean": 31,
-        "blackPct": 0,
-        "hot": 7110
-      },
-      "colorBuckets": 1523
-    },
-    {
-      "file": "cidade-1200.png",
-      "frame": 1200,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1418 cores",
-        "S6 vão luma 31.8 (preto 0%) + 7345 px de olho aceso"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 0,
-          "brightPixels": 0,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 0,
-          "brightPixels": 976,
-          "contrast": 238,
-          "shoeBottom": -1
-        }
-      ],
-      "revealWindow": {
-        "n": 127764,
-        "mean": 31.8,
-        "blackPct": 0,
-        "hot": 7345
-      },
-      "colorBuckets": 1418
-    },
-    {
-      "file": "cidade-1290.png",
-      "frame": 1290,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1550 cores",
-        "S3 sombra silhueta escura, 714 px claros no corpo (olhos/acento)",
-        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)",
-        "S6 vão luma 32.2 (preto 0%) + 7837 px de olho aceso"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 0,
-          "brightPixels": 0,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "sombra",
-          "topPixels": 560,
-          "brightPixels": 714,
-          "contrast": 19,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 0,
-          "brightPixels": 1046,
-          "contrast": 239,
-          "shoeBottom": -1
-        }
-      ],
-      "revealWindow": {
-        "n": 134880,
-        "mean": 32.2,
-        "blackPct": 0,
-        "hot": 7837
-      },
-      "colorBuckets": 1550
-    },
-    {
-      "file": "cidade-1380.png",
-      "frame": 1380,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1485 cores",
-        "S3 sombra silhueta escura, 357 px claros no corpo (olhos/acento)",
-        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)",
-        "S6 vão luma 45.7 (preto 0%) + 1419 px de olho aceso"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 3116,
-          "brightPixels": 9251,
-          "contrast": 235,
-          "shoeBottom": -1
-        },
-        {
-          "id": "sombra",
-          "topPixels": 4533,
-          "brightPixels": 357,
-          "contrast": 21,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 0,
-          "brightPixels": 6948,
-          "contrast": 241,
-          "shoeBottom": -1
-        }
-      ],
-      "revealWindow": {
-        "n": 171543,
-        "mean": 45.7,
-        "blackPct": 0,
-        "hot": 1419
-      },
-      "colorBuckets": 1485
-    },
-    {
-      "file": "cidade-1470.png",
-      "frame": 1470,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1641 cores",
-        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2734,
-          "brightPixels": 8800,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "sombra",
-          "topPixels": 3212,
-          "brightPixels": 0,
-          "contrast": 19,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2875,
-          "brightPixels": 3755,
-          "contrast": 239,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1641
-    },
-    {
-      "file": "cidade-1560.png",
-      "frame": 1560,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1410 cores",
-        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2480,
-          "brightPixels": 7401,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "sombra",
-          "topPixels": 1004,
-          "brightPixels": 0,
-          "contrast": 19,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2423,
-          "brightPixels": 3245,
-          "contrast": 238,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1410
-    },
-    {
-      "file": "cidade-1626.png",
-      "frame": 1626,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1582 cores",
-        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2481,
-          "brightPixels": 7665,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "sombra",
-          "topPixels": 1004,
-          "brightPixels": 0,
-          "contrast": 19,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2419,
-          "brightPixels": 3269,
-          "contrast": 238,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1582
-    },
-    {
-      "file": "cidade-1692.png",
-      "frame": 1692,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1500 cores",
-        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2461,
-          "brightPixels": 7814,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "sombra",
-          "topPixels": 1004,
-          "brightPixels": 0,
-          "contrast": 19,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2682,
-          "brightPixels": 3237,
-          "contrast": 238,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1500
-    },
-    {
-      "file": "cidade-1746.png",
-      "frame": 1746,
-      "ok": false,
-      "checks": [
-        "S1 ok",
-        "S2 1693 cores",
-        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)"
-      ],
-      "characters": [
-        {
-          "id": "rex",
-          "topPixels": 2460,
-          "brightPixels": 7664,
-          "contrast": 234,
-          "shoeBottom": -1
-        },
-        {
-          "id": "sombra",
-          "topPixels": 997,
-          "brightPixels": 0,
-          "contrast": 19,
-          "shoeBottom": -1
-        },
-        {
-          "id": "mia",
-          "topPixels": 2795,
-          "brightPixels": 3060,
-          "contrast": 238,
-          "shoeBottom": -1
-        }
-      ],
-      "colorBuckets": 1693
+      "colorBuckets": 923
     }
   ],
-  "problems": [
-    "cidade-0.png (frame 0): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-0.png (frame 0): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-0.png (frame 0): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-54.png (frame 54): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-54.png (frame 54): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-54.png (frame 54): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-108.png (frame 108): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-108.png (frame 108): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-108.png (frame 108): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-162.png (frame 162): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-162.png (frame 162): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-162.png (frame 162): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-216.png (frame 216): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-216.png (frame 216): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-216.png (frame 216): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-273.png (frame 273): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-273.png (frame 273): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-273.png (frame 273): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-330.png (frame 330): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-330.png (frame 330): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-330.png (frame 330): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-381.png (frame 381): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-381.png (frame 381): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-381.png (frame 381): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-432.png (frame 432): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-432.png (frame 432): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-432.png (frame 432): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-516.png (frame 516): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-516.png (frame 516): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-516.png (frame 516): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-600.png (frame 600): S3 rex quase invisível: 0 px da cor da roupa",
-    "cidade-600.png (frame 600): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-600.png (frame 600): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-600.png (frame 600): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-675.png (frame 675): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-675.png (frame 675): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-675.png (frame 675): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-750.png (frame 750): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-750.png (frame 750): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-750.png (frame 750): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-816.png (frame 816): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-816.png (frame 816): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-816.png (frame 816): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-882.png (frame 882): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-882.png (frame 882): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-882.png (frame 882): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-951.png (frame 951): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-951.png (frame 951): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-951.png (frame 951): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1020.png (frame 1020): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1020.png (frame 1020): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1020.png (frame 1020): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1110.png (frame 1110): S3 rex quase invisível: 0 px da cor da roupa",
-    "cidade-1110.png (frame 1110): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1110.png (frame 1110): S3 mia quase invisível: 0 px da cor da roupa",
-    "cidade-1110.png (frame 1110): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1110.png (frame 1110): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1200.png (frame 1200): S3 rex quase invisível: 0 px da cor da roupa",
-    "cidade-1200.png (frame 1200): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1200.png (frame 1200): S3 mia quase invisível: 0 px da cor da roupa",
-    "cidade-1200.png (frame 1200): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1200.png (frame 1200): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1290.png (frame 1290): S3 rex quase invisível: 0 px da cor da roupa",
-    "cidade-1290.png (frame 1290): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1290.png (frame 1290): S3 mia quase invisível: 0 px da cor da roupa",
-    "cidade-1290.png (frame 1290): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1290.png (frame 1290): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1380.png (frame 1380): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1380.png (frame 1380): S3 mia quase invisível: 0 px da cor da roupa",
-    "cidade-1380.png (frame 1380): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1380.png (frame 1380): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1470.png (frame 1470): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1470.png (frame 1470): S3 sombra invisível: silhueta sem contraste (19) e 0 px claros",
-    "cidade-1470.png (frame 1470): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1470.png (frame 1470): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1560.png (frame 1560): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1560.png (frame 1560): S3 sombra invisível: silhueta sem contraste (19) e 0 px claros",
-    "cidade-1560.png (frame 1560): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1560.png (frame 1560): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1626.png (frame 1626): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1626.png (frame 1626): S3 sombra invisível: silhueta sem contraste (19) e 0 px claros",
-    "cidade-1626.png (frame 1626): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1626.png (frame 1626): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1692.png (frame 1692): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1692.png (frame 1692): S3 sombra invisível: silhueta sem contraste (19) e 0 px claros",
-    "cidade-1692.png (frame 1692): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1692.png (frame 1692): S5 sem neon de rodapé na linha do piso — still do cenário errado?",
-    "cidade-1746.png (frame 1746): S4 rex sem sapato encontrado na faixa do chão",
-    "cidade-1746.png (frame 1746): S3 sombra invisível: silhueta sem contraste (19) e 0 px claros",
-    "cidade-1746.png (frame 1746): S4 mia sem sapato encontrado na faixa do chão",
-    "cidade-1746.png (frame 1746): S5 sem neon de rodapé na linha do piso — still do cenário errado?"
-  ]
+  "problems": []
 }

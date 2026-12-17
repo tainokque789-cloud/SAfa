@@ -1,26 +1,28 @@
 # Relatório de prova — TikTok Stickman + Sculta
 
-- Data: 2026-12-17T09:24:02Z
+- Data: 2026-12-17T10:29:12Z
 - Veredito: APROVADO
 - Node: v22.22.3 | Sculta: sculta 0.4.7
 - Browser: Chromium 158.0.8127.0 via scripts/setup-browser.mjs
-- História: cidade (NaMinhaCidade, 60.0 s)
+- História: cozinha (CozinhaDoUrso, 70.0 s)
 
 | Gate | Status | Detalhe |
 |------|--------|---------|
 | G0 | PASS | node v22.22.3, sculta 0.4.7 |
 | G1 | PASS | tsc --noEmit (zero erro) |
-| G2 | PASS | 3 cena(s), primária door-closed.sculta |
+| G2 | PASS | 4 cena(s), primária door-closed.sculta |
 | G3 | PASS | calibrate (px/m e origem medidos do render) |
+| G3 | PASS | calibrate --verify cozinha (mesmo envelope) |
 | G3 | PASS | calibrate --verify door-open (mesmo envelope) |
 | G3 | PASS | calibrate --verify room (mesmo envelope) |
 | G4 | PASS | key-still --all (alfa recortado no envelope) |
 | G5 | PASS | check-layout --sheet (pés, enquadramento, oclusão) |
 | G6 | PASS | audit-code (determinismo, beats, safe zones, cast) |
 | G2 | PASS | check-bbox (água-tight, envelope, apoios, contatos) |
-| G7 | PASS | 26 stills de NaMinhaCidade, prova de pixel ok (Chromium 158.0.8127.0) |
+| G9 | PASS | bed.mp3 60.024000s + 7 locuções em public/audio/vo/cozinha + SFX do beat map |
+| G7 | PASS | 14 stills de CozinhaDoUrso, prova de pixel ok (Chromium 158.0.8127.0) |
 | G7b | PASS | 10 frames (0-9) idênticos byte a byte em 2 renders independentes |
-| G8 | PASS | cidade-entrega.mp4 1080x1920 30/1fps 60.000000s h264/yuv420p/tv (17M) |
+| G8 | PASS | cozinha-entrega.mp4 1080x1920 30/1fps 70.016000s h264/yuv420p/tv+aac (15M) |
 
 ## Artefatos
 

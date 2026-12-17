@@ -23,7 +23,9 @@
     "render:cidade": "node scripts/run-remotion.mjs render src/index.ts NaMinhaCidade out/video/cidade.mp4 --codec=h264 --pixel-format=yuv420p",
     "finalize": "node scripts/finalize-video.mjs",
     "audio": "node scripts/make-audio.mjs",
-    "check:audio": "node scripts/check-audio.mjs"
+    "check:audio": "node scripts/check-audio.mjs",
+    "site": "node scripts/serve-site.mjs",
+    "proof:cozinha": "bash scripts/render-proof.sh --story cozinha"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",

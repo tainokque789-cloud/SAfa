@@ -8,7 +8,7 @@ no mesmo commit.
 
 ## 1. Portões do `render-proof.sh`
 
-`--story porta|cidade` escolhe a história (15 s / 1 min). Composição, frames de
+`--story porta|cidade|cozinha` escolhe a história (15 s / 1 min / 70 s). Composição, frames de
 prova e **duração esperada** são lidos do beat map compilado, não digitados.
 
 | Gate | Nome | Comando | Exit != 0 quando |
@@ -117,7 +117,8 @@ G7 sai com exit 0 mesmo se o PNG vier preto. Este script lê os pixels de
 | S5 | neon do rodapé cruza a linha do piso (ainda é o still certo) |
 | S6 | **vão da porta aberta**: luminância média entre 3 e 70, ≤ 55% de pixels pretos e ≥ 120 px de "olho aceso" (impede o reveal chapado) |
 
-`--story cidade` usa o beat map de 1 min (mesmos checks). Escreve
+`--story cidade` e `--story cozinha` usam o beat map da história (mesmos
+checks; o beat map é resolvido por `--story`, nunca fixo no código). Escreve
 `out/proof/stills.json`. A geometria esperada vem do **mesmo** código
 compilado que o render usa (`tokens`, `timing`, `stage`, `CameraRig`), nunca de
 números digitados.
