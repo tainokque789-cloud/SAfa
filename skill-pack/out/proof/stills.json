@@ -10,20 +10,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 813 cores",
+        "S2 816 cores",
         "S4 urso sapato 1339..1377",
         "S5 neon y 1345..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 53234,
-          "brightPixels": 9914,
+          "topPixels": 54636,
+          "brightPixels": 9523,
           "contrast": 162,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 813
+      "colorBuckets": 816
     },
     {
       "file": "cozinha-150.png",
@@ -31,20 +31,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 897 cores",
+        "S2 900 cores",
         "S4 urso sapato 1336..1377",
         "S5 neon y 1342..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 63074,
-          "brightPixels": 11819,
+          "topPixels": 64740,
+          "brightPixels": 11356,
           "contrast": 160,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 897
+      "colorBuckets": 900
     },
     {
       "file": "cozinha-300.png",
@@ -52,20 +52,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 660 cores",
+        "S2 668 cores",
         "S4 urso sapato 1335..1377",
         "S5 neon y 1341..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 66657,
-          "brightPixels": 12043,
+          "topPixels": 68403,
+          "brightPixels": 11395,
           "contrast": 156,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 660
+      "colorBuckets": 668
     },
     {
       "file": "cozinha-445.png",
@@ -73,20 +73,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 828 cores",
+        "S2 831 cores",
         "S4 urso sapato 1335..1377",
         "S5 neon y 1341..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 66541,
-          "brightPixels": 12040,
+          "topPixels": 68299,
+          "brightPixels": 11374,
           "contrast": 159,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 828
+      "colorBuckets": 831
     },
     {
       "file": "cozinha-590.png",
@@ -118,20 +118,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 805 cores",
+        "S2 809 cores",
         "S4 urso sapato 1336..1377",
         "S5 neon y 1343..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 62411,
-          "brightPixels": 11345,
+          "topPixels": 64146,
+          "brightPixels": 10751,
           "contrast": 160,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 805
+      "colorBuckets": 809
     },
     {
       "file": "cozinha-1055.png",
@@ -139,20 +139,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 824 cores",
+        "S2 827 cores",
         "S4 urso sapato 1329..1377",
         "S5 neon y 1339..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 85358,
-          "brightPixels": 15521,
+          "topPixels": 87682,
+          "brightPixels": 14739,
           "contrast": 158,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 824
+      "colorBuckets": 827
     },
     {
       "file": "cozinha-1220.png",
@@ -160,20 +160,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 752 cores",
+        "S2 757 cores",
         "S4 urso sapato 1339..1372",
         "S5 neon y 1341..1372"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 50112,
-          "brightPixels": 9376,
+          "topPixels": 51472,
+          "brightPixels": 9010,
           "contrast": 162,
           "shoeBottom": 1372
         }
       ],
-      "colorBuckets": 752
+      "colorBuckets": 757
     },
     {
       "file": "cozinha-1365.png",
@@ -181,20 +181,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 963 cores",
+        "S2 968 cores",
         "S4 urso sapato 1343..1377",
         "S5 neon y 1345..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 50359,
-          "brightPixels": 9367,
+          "topPixels": 51781,
+          "brightPixels": 8991,
           "contrast": 162,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 963
+      "colorBuckets": 968
     },
     {
       "file": "cozinha-1510.png",
@@ -202,20 +202,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 655 cores",
+        "S2 662 cores",
         "S4 urso sapato 1333..1377",
         "S5 neon y 1340..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 81381,
-          "brightPixels": 13204,
+          "topPixels": 80958,
+          "brightPixels": 12693,
           "contrast": 159,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 655
+      "colorBuckets": 662
     },
     {
       "file": "cozinha-1650.png",
@@ -223,20 +223,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 656 cores",
+        "S2 662 cores",
         "S4 urso sapato 1326..1377",
         "S5 neon y 1339..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 109933,
-          "brightPixels": 17743,
+          "topPixels": 109276,
+          "brightPixels": 17072,
           "contrast": 156,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 656
+      "colorBuckets": 662
     },
     {
       "file": "cozinha-1790.png",
@@ -244,20 +244,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 803 cores",
+        "S2 807 cores",
         "S4 urso sapato 1339..1377",
         "S5 neon y 1345..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 53081,
-          "brightPixels": 10062,
+          "topPixels": 54523,
+          "brightPixels": 9661,
           "contrast": 162,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 803
+      "colorBuckets": 807
     },
     {
       "file": "cozinha-1945.png",
@@ -265,20 +265,20 @@
       "ok": true,
       "checks": [
         "S1 ok",
-        "S2 923 cores",
+        "S2 927 cores",
         "S4 urso sapato 1335..1377",
         "S5 neon y 1342..1377"
       ],
       "characters": [
         {
           "id": "urso",
-          "topPixels": 65419,
-          "brightPixels": 12419,
+          "topPixels": 67102,
+          "brightPixels": 11943,
           "contrast": 159,
           "shoeBottom": 1377
         }
       ],
-      "colorBuckets": 923
+      "colorBuckets": 927
     }
   ],
   "problems": []

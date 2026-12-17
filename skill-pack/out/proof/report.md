@@ -1,6 +1,6 @@
 # Relatório de prova — TikTok Stickman + Sculta
 
-- Data: 2026-12-17T10:29:12Z
+- Data: 2026-12-17T10:45:29Z
 - Veredito: APROVADO
 - Node: v22.22.3 | Sculta: sculta 0.4.7
 - Browser: Chromium 158.0.8127.0 via scripts/setup-browser.mjs
