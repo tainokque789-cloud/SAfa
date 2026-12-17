@@ -100,7 +100,7 @@ const server = createServer((req, res) => {
     'content-type': type,
     'content-length': size,
     'accept-ranges': 'bytes',
-    'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=60',
+    'cache-control': ext === '.html' ? 'no-store' : 'public, max-age=60',
   });
   createReadStream(target).pipe(res);
 });
