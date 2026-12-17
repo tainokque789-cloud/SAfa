@@ -162,12 +162,19 @@ export function cameraAt(t) {
 // ──────────────────────────────────────────────────────────────────── o app
 export function start() {
   const canvas = $('c');
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true});
+  const params = new URLSearchParams(location.search);
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    // ?aa=0 desliga o MSAA — usado no render offline (software GL paga caro por amostra)
+    antialias: params.get('aa') !== '0',
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true,
+  });
   let pixelCap = 1.25;
   renderer.setPixelRatio(Math.min(devicePixelRatio, pixelCap));
   console.info('[casa] build', window.__BUILD ?? 'dev');
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.5;
 
   const world = buildHouse();
   const {scene} = world;
@@ -405,7 +412,7 @@ export function start() {
   function tick(dt) {
 
     if (state.mode === 'tour') {
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.5;
       if (state.playing) {
         state.t = Math.min(TOTAL, state.t + dt);
         if (state.t >= TOTAL) state.playing = false;
@@ -451,7 +458,7 @@ export function start() {
       barEl.style.width = '0%';
       timeEl.textContent = 'modelo';
     } else {
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.5;
       // andar
       const speed = (state.keys.has('shift') ? 3.1 : 1.5) * dt;
       let fwd = 0;
@@ -498,6 +505,7 @@ export function start() {
     const MZ = -6.9;
     const ref = world.bearReflection;
     ref.visible = state.mode !== 'bear' && camera.position.z < -4.2;
+    world.mirrorLamp.visible = ref.visible;
     if (ref.visible) {
       ref.position.set(camera.position.x, 0, 2 * MZ - camera.position.z);
       ref.rotation.set(0, Math.PI, 0);
@@ -547,6 +555,148 @@ export function start() {
   // ganchos de inspeção (headless não dispara rAF de forma confiável)
   window.__tick = (dt = 1 / 30) => tick(dt);
   window.__stats = () => ({...renderer.info.render, merge: world.mergeStats, pixelCap});
+
+  // ──────────────────────────────────────── RENDER OFFLINE (vídeo de entrega)
+  // O ffmpeg deste ambiente não tem fontconfig, então legenda queimada por
+  // drawtext não existe aqui. A legenda é desenhada em 2D por cima do quadro
+  // WebGL, na MESMA geometria/tempos da legenda da página — o vídeo e o
+  // preview mostram exatamente a mesma palavra no mesmo instante.
+  let ov = null; // canvas de composição (WebGL → 2D → legenda → jpeg)
+  let vig = null; // vinheta em cache (caro desenhar por quadro)
+  let typo = {W: 0, key: null, lines: null};
+
+  function offlineSetup(w, h) {
+    renderer.setPixelRatio(1);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h > 0.75 ? 52 : 68;
+    camera.updateProjectionMatrix();
+    if (!ov) ov = document.createElement('canvas');
+    ov.width = w;
+    ov.height = h;
+    // vinheta: um gradiente por tamanho, reaproveitado em todos os quadros
+    vig = document.createElement('canvas');
+    vig.width = w;
+    vig.height = h;
+    const g = vig.getContext('2d');
+    const rg = g.createRadialGradient(w / 2, h * 0.46, Math.min(w, h) * 0.16, w / 2, h * 0.5, Math.max(w, h) * 0.72);
+    rg.addColorStop(0, 'rgba(0,0,0,0)');
+    rg.addColorStop(0.62, 'rgba(0,0,0,0.16)');
+    rg.addColorStop(1, 'rgba(0,0,0,0.78)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, w, h);
+    typo = {W: 0, key: null, lines: null};
+    return {w, h};
+  }
+
+  /** Quebra a frase do beat em linhas, medindo de verdade a fonte. */
+  function layoutCaption(ctx, beat, W) {
+    const key = `${beat.id}@${W}`;
+    if (typo.key === key) return typo;
+    const size = Math.round(W * 0.0375);
+    const font = `600 ${size}px "DejaVu Sans", system-ui, sans-serif`;
+    ctx.font = font;
+    const maxW = W * 0.86;
+    const space = ctx.measureText(' ').width;
+    const lines = [];
+    let cur = {items: [], w: 0};
+    for (const wd of beat.words) {
+      const w = ctx.measureText(wd.word).width;
+      if (cur.items.length && cur.w + space + w > maxW) {
+        lines.push(cur);
+        cur = {items: [{wd, w}], w};
+      } else {
+        cur.w += (cur.items.length ? space : 0) + w;
+        cur.items.push({wd, w});
+      }
+    }
+    if (cur.items.length) lines.push(cur);
+    typo = {W, key, lines, size, font, space};
+    return typo;
+  }
+
+  function drawCaptions(ctx, t) {
+    const W = ctx.canvas.width;
+    const H = ctx.canvas.height;
+    let beat = null;
+    for (const x of TIMED) if (t >= x.start && t < x.end) { beat = x; break; }
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    if (beat && beat.title) {
+      // título entra crescendo, some quando a frase acaba
+      const inA = clamp((t - beat.start) / 0.4, 0, 1);
+      const outA = clamp((beat.end - t) / 0.35, 0, 1);
+      const a = Math.min(inA, outA);
+      if (a > 0.01) {
+        ctx.globalAlpha = a * 0.95;
+        ctx.font = `700 ${Math.round(W * 0.075)}px "DejaVu Sans", system-ui, sans-serif`;
+        ctx.letterSpacing = `${Math.round(W * 0.006)}px`;
+        ctx.fillStyle = '#f6f7fb';
+        ctx.shadowColor = 'rgba(0,0,0,0.95)';
+        ctx.shadowBlur = W * 0.05;
+        ctx.fillText(beat.title.toUpperCase(), W / 2, H * 0.235);
+      }
+    }
+
+    if (beat) {
+      // letterSpacing ZERO antes de medir: medir com o espaçamento do título
+      // inflava a caixa de cada palavra e abria buracos na linha
+      ctx.letterSpacing = '0px';
+      const L = layoutCaption(ctx, beat, W);
+      ctx.font = L.font;
+      const lineH = L.size * 1.36;
+      const bottom = H * 0.845;
+      const startY = bottom - (L.lines.length - 1) * lineH;
+      for (let li = 0; li < L.lines.length; li++) {
+        const line = L.lines[li];
+        let x = (W - line.w) / 2;
+        const y = startY + li * lineH;
+        for (const {wd, w} of line.items) {
+          const on = t >= wd.t0;
+          const now = t < wd.t1 + 0.25 && t >= wd.t0;
+          ctx.globalAlpha = on ? (now ? 1 : 0.95) : 0.42;
+          ctx.fillStyle = now ? '#ffb347' : '#f1f3f9';
+          ctx.shadowColor = 'rgba(0,0,0,0.95)';
+          ctx.shadowBlur = L.size * 0.55;
+          ctx.fillText(wd.word, x + w / 2, y);
+          x += w + L.space;
+        }
+      }
+    }
+
+    // fio de progresso, discreto, no pé do quadro
+    ctx.globalAlpha = 0.85;
+    ctx.shadowBlur = 0;
+    const barY = H * 0.972;
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(0, barY, W, Math.max(2, H * 0.0016));
+    ctx.fillStyle = '#ffb347';
+    ctx.fillRect(0, barY, W * clamp(t / TOTAL, 0, 1), Math.max(2, H * 0.0016));
+    ctx.restore();
+  }
+
+  /** Um quadro de vídeo, determinístico: mesmo t → mesmo pixel. */
+  window.__captureFrame = (t, opts = {}) => {
+    const w = opts.w ?? 1080;
+    const h = opts.h ?? 1920;
+    if (ov === null || ov.width !== w || ov.height !== h) offlineSetup(w, h);
+    if (state.mode !== 'tour') setMode('tour');
+    state.playing = false;
+    state.t = clamp(t, 0, TOTAL);
+    tick(0);
+    const ctx = ov.getContext('2d', {alpha: false});
+    ctx.drawImage(canvas, 0, 0, w, h);
+    ctx.drawImage(vig, 0, 0);
+    drawCaptions(ctx, state.t);
+    return ov.toDataURL('image/jpeg', opts.q ?? 0.95);
+  };
+  window.__captureAt = (t) => {
+    state.playing = false;
+    state.t = t;
+    tick(0);
+  };
 
   // primeira interação solta o áudio
   addEventListener('pointerdown', () => {

@@ -175,35 +175,50 @@ export function furBump(repeat = 6) {
 // ─────────────────────────────────────────────────────────────────── materiais
 export function makeMaterials() {
   const plaster = plasterTex();
+  const T = (mat, tileM) => {
+    // textura em escala de MUNDO: 1 tile a cada `tileM` metros (ver worldUV em
+    // house.js). Sem isso, uma parede de 18 m esticava o ruído do reboco em
+    // 9 m por tile e a parede virava uma cor chapada.
+    if (mat.map) {
+      mat.map.wrapS = mat.map.wrapT = THREE.RepeatWrapping;
+      mat.map.repeat.set(1, 1);
+    }
+    mat.userData = {...(mat.userData ?? {}), tileM};
+    return mat;
+  };
   return {
-    floorWood: new THREE.MeshStandardMaterial({map: woodTex(), roughness: 0.72, metalness: 0.04}),
-    floorTile: new THREE.MeshStandardMaterial({map: tileTex('#2f3a3f', '#1d2427', 3), roughness: 0.35, metalness: 0.12}),
-    floorBath: new THREE.MeshStandardMaterial({map: tileTex('#3a4a4c', '#26302f', 5), roughness: 0.28, metalness: 0.1}),
-    wall: new THREE.MeshStandardMaterial({map: plaster, roughness: 0.95}),
-    wallTiled: new THREE.MeshStandardMaterial({map: tileTex('#7d8f90', '#5c6b6c', 4), roughness: 0.5}),
-    ceiling: new THREE.MeshStandardMaterial({color: PAL.ceiling, roughness: 1}),
-    trim: new THREE.MeshStandardMaterial({color: PAL.trim, roughness: 0.8}),
-    concrete: new THREE.MeshStandardMaterial({map: concreteTex(), roughness: 0.95}),
-    concreteWall: new THREE.MeshStandardMaterial({color: 0x6a6a66, roughness: 0.95}),
-    wood: new THREE.MeshStandardMaterial({map: woodTex(0x7a5634), roughness: 0.65}),
-    cabinet: new THREE.MeshStandardMaterial({color: PAL.cabinet, roughness: 0.55}),
+    floorWood: T(new THREE.MeshLambertMaterial({map: woodTex()}), 1.7),
+    floorTile: T(new THREE.MeshLambertMaterial({map: tileTex('#2f3a3f', '#1d2427', 3)}), 1.2),
+    floorBath: T(new THREE.MeshLambertMaterial({map: tileTex('#3a4a4c', '#26302f', 5)}), 1.0),
+    wall: T(new THREE.MeshLambertMaterial({map: plaster}), 1.6),
+    wallTiled: T(new THREE.MeshLambertMaterial({map: tileTex('#7d8f90', '#5c6b6c', 4)}), 1.0),
+    concrete: T(new THREE.MeshLambertMaterial({map: concreteTex()}), 2.4),
+    wood: T(new THREE.MeshLambertMaterial({map: woodTex(0x7a5634)}), 1.0),
+    ceiling: new THREE.MeshLambertMaterial({color: PAL.ceiling}),
+    trim: new THREE.MeshLambertMaterial({color: PAL.trim}),
+    concreteWall: new THREE.MeshLambertMaterial({color: 0x6a6a66}),
+    cabinet: new THREE.MeshLambertMaterial({color: PAL.cabinet}),
     counter: new THREE.MeshStandardMaterial({color: 0x1f1f1d, roughness: 0.25, metalness: 0.35}),
     metal: new THREE.MeshStandardMaterial({color: PAL.metal, roughness: 0.35, metalness: 0.85}),
     darkMetal: new THREE.MeshStandardMaterial({color: 0x2a2d31, roughness: 0.45, metalness: 0.7}),
-    fabric: new THREE.MeshStandardMaterial({map: fabricTex('#3d4457'), roughness: 0.95}),
-    fabricLight: new THREE.MeshStandardMaterial({map: fabricTex('#7d7367'), roughness: 0.95}),
-    bedding: new THREE.MeshStandardMaterial({map: fabricTex('#8b8f9c'), roughness: 0.95}),
-    rug: new THREE.MeshStandardMaterial({map: fabricTex('#4a2f2f'), roughness: 1}),
-    glass: new THREE.MeshPhysicalMaterial({
-      color: 0xcfe6ea, roughness: 0.06, metalness: 0, transmission: 0.85, thickness: 0.02,
-      transparent: true, opacity: 0.28, side: THREE.DoubleSide,
+    fabric: T(new THREE.MeshLambertMaterial({map: fabricTex('#3d4457')}), 0.28),
+    fabricLight: T(new THREE.MeshLambertMaterial({map: fabricTex('#7d7367')}), 0.28),
+    bedding: T(new THREE.MeshLambertMaterial({map: fabricTex('#8b8f9c')}), 0.34),
+    rug: T(new THREE.MeshLambertMaterial({map: fabricTex('#4a2f2f')}), 0.7),
+    // VIDRO sem `transmission`: transmission/`MeshPhysicalMaterial` obriga o
+    // renderer a desenhar a cena INTEIRA de novo num render target por quadro
+    // (era isso que dobrava o custo do render por software). Opacidade simples
+    // entrega o mesmo efeito aqui.
+    glass: new THREE.MeshStandardMaterial({
+      color: 0xbcd8e2, roughness: 0.05, metalness: 0.1,
+      transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false,
     }),
     mirror: new THREE.MeshStandardMaterial({color: 0x9aa8b0, roughness: 0.05, metalness: 0.95}),
     windowLight: new THREE.MeshBasicMaterial({color: 0x9fd0ff, transparent: true, opacity: 0.22}),
     ceramic: new THREE.MeshStandardMaterial({color: 0xe9eef1, roughness: 0.18, metalness: 0.05}),
     black: new THREE.MeshStandardMaterial({color: 0x121417, roughness: 0.5}),
     screen: new THREE.MeshStandardMaterial({color: 0x0b0f14, roughness: 0.12, metalness: 0.4, emissive: 0x0a1a26, emissiveIntensity: 0.6}),
-    honey: new THREE.MeshPhysicalMaterial({color: 0xe8a33d, roughness: 0.12, transmission: 0.5, thickness: 0.06, transparent: true, opacity: 0.92}),
+    honey: new THREE.MeshStandardMaterial({color: 0xe8a33d, roughness: 0.16, metalness: 0.05, transparent: true, opacity: 0.86, emissive: 0x3d2405, emissiveIntensity: 0.6}),
     carBody: new THREE.MeshStandardMaterial({color: 0x3d5470, roughness: 0.38, metalness: 0.45}),
     rubber: new THREE.MeshStandardMaterial({color: 0x14161a, roughness: 0.95}),
     plant: new THREE.MeshStandardMaterial({color: 0x2f6b3a, roughness: 0.85}),

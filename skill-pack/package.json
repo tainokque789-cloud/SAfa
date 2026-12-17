@@ -27,7 +27,9 @@
     "site": "node scripts/serve-site.mjs",
     "site:shots": "node scripts/house-shots.mjs",
     "site:stats": "node scripts/house-stats.mjs",
-    "proof:cozinha": "bash scripts/render-proof.sh --story cozinha"
+    "proof:cozinha": "bash scripts/render-proof.sh --story cozinha",
+    "render:casa": "node scripts/render-house.mjs",
+    "casa:still": "node scripts/render-house.mjs --url \"http://127.0.0.1:4173/?aa=0\" --stills"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",

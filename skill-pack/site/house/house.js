@@ -15,8 +15,39 @@ export const HOUSE = {
   split: 0.5, // parede que separa (sala|quarto) de (cozinha|banheiro)
 };
 
+/**
+ * UV em METROS: projeta a face no plano perpendicular à normal e divide por
+ * `tileM`. Um caixote de parede de 18 m e um de 0,6 m passam a ter a MESMA
+ * densidade de textura — sem isso o reboco sumia nas paredes grandes e o piso
+ * de cerâmica virava um borrão escuro (era o "sem detalhe" que dava pra ver).
+ */
+function worldUV(geo, tileM) {
+  if (!tileM) return geo;
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const nx = Math.abs(nor.getX(i));
+    const ny = Math.abs(nor.getY(i));
+    const nz = Math.abs(nor.getZ(i));
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    let u;
+    let v;
+    if (nx >= ny && nx >= nz) { u = z; v = y; }
+    else if (ny >= nx && ny >= nz) { u = x; v = z; }
+    else { u = x; v = y; }
+    uv.setXY(i, u / tileM, v / tileM);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+const tileOf = (mat) => mat?.userData?.tileM;
+
 const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  const m = new THREE.Mesh(worldUV(new THREE.BoxGeometry(w, h, d), tileOf(mat)), mat);
   m.position.set(x, y, z);
   m.castShadow = true;
   m.receiveShadow = true;
@@ -52,7 +83,7 @@ function wall(mats, axis, fixed, from, to, height, thickness, openings, mat) {
 }
 
 function floorSlab(mats, mat, x0, x1, z0, z1, y = 0) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.1, z1 - z0), mat);
+  const m = new THREE.Mesh(worldUV(new THREE.BoxGeometry(x1 - x0, 0.1, z1 - z0), tileOf(mat)), mat);
   m.position.set((x0 + x1) / 2, y - 0.05, (z0 + z1) / 2);
   m.receiveShadow = true;
   return m;
@@ -65,20 +96,31 @@ function ceilingSlab(mats, x0, x1, z0, z1, h) {
   return m;
 }
 
-/** Luminária de teto (plafonier) + luz quente opcional. */
-function ceilingLight(mats, x, y, z, intensity = 5, dist = 7) {
+/**
+ * Luminária de teto: cúpula + lâmpada + CONE de luz.
+ *
+ * Era PointLight. PointLight no teto ilumina o próprio teto a 12 cm de
+ * distância com decaimento 1/d² — o teto virava um borrão branco e o resto do
+ * ambiente ficava preto (foi isso que apareceu no primeiro quadro renderizado:
+ * metade de cima do vídeo era um degradê estourado). Spot apontado para baixo
+ * não toca o teto: dá poça de luz no chão e parede com topo limpo.
+ */
+function ceilingLight(mats, x, y, z, intensity = 5, dist = 7, angle = 1.05) {
   const g = new THREE.Group();
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 18), mats.paper);
-  disc.position.y = -0.02;
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.05, 20), mats.paper);
+  disc.position.y = -0.025;
   g.add(disc);
   const bulb = new THREE.Mesh(
     new THREE.SphereGeometry(0.1, 12, 10),
     new THREE.MeshBasicMaterial({color: 0xffd9a0}),
   );
+  bulb.position.y = -0.06;
   g.add(bulb);
-  const l = new THREE.PointLight(0xffb877, intensity, dist, 2);
-  l.position.y = -0.12;
-  g.add(l);
+  const s = new THREE.SpotLight(0xffb877, intensity, dist, angle, 0.85, 2);
+  s.position.y = -0.14;
+  s.target.position.set(0, -3, 0);
+  g.add(s);
+  g.add(s.target);
   g.position.set(x, y, z);
   return g;
 }
@@ -92,10 +134,16 @@ function buildBearForMirror(bear, mirrorZ) {
   clone.rotation.y = bear.rotation.y + Math.PI;
   clone.traverse((o) => {
     if (!o.isMesh) return;
-    // compartilha o MATERIAL (não clona): o winding invertido pelo scale.z = -1
-    // se resolve com DoubleSide, e o merge do reflexo cai para os mesmos 8 grupos
+    // MATERIAL PRÓPRIO: o reflexo vive num cômodo sem luz atrás do espelho —
+    // com o material do urso ele sairia preto. O emissive baixo faz a silhueta
+    // ler no vidro (é o "ele está atrás de você" do roteiro).
     const mats = Array.isArray(o.material) ? o.material : [o.material];
-    for (const m of mats) m.side = THREE.DoubleSide;
+    const out = mats.map((m) => {
+      const c = m.clone();
+      c.side = THREE.DoubleSide;
+      return c;
+    });
+    o.material = out.length === 1 ? out[0] : out;
     o.castShadow = false;
   });
   return clone;
@@ -485,9 +533,14 @@ export function buildHouse() {
   const shade = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.24, 20, 1, true), mats.darkMetal);
   shade.position.y = -0.78;
   kitchenPendant.add(shade);
-  const pLamp = new THREE.PointLight(0xffc287, 13, 8, 2);
-  pLamp.position.y = -0.9;
-  kitchenPendant.add(pLamp);
+  // o pendente é DECORATIVO: a luz da cozinha vem do spot de teto. Cada luz
+  // extra custa por fragmento (e aqui o GL é por software).
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 12, 10),
+    new THREE.MeshBasicMaterial({color: 0xffd9a0}),
+  );
+  glow.position.y = -0.86;
+  kitchenPendant.add(glow);
   kitchenPendant.position.set(-5.6, 2.7, -3.2);
   scene.add(kitchenPendant);
 
@@ -565,9 +618,10 @@ export function buildHouse() {
   const mirrorZ = H.zMin + 0.02;
   const mirrorGlass = new THREE.Mesh(
     new THREE.PlaneGeometry(1.0, 1.15),
-    new THREE.MeshStandardMaterial({
-      color: 0x93a7b1, roughness: 0.05, metalness: 0.9,
-      transparent: true, opacity: 0.55,
+    // não é metal: é uma janela para o "mundo do espelho" com um leve véu
+    // azulado. Metal sem environment map só devolve PRETO.
+    new THREE.MeshBasicMaterial({
+      color: 0x2b3b44, transparent: true, opacity: 0.34, depthWrite: false,
     }),
   );
   mirrorGlass.position.set(4.6, 1.62, mirrorZ + 0.02);
@@ -582,7 +636,7 @@ export function buildHouse() {
   scene.add(mirrorFrame);
   // fundo do "mundo do espelho" (não se vê o vazio lá fora)
   const mirrorRoom = new THREE.Group();
-  const mrMat = new THREE.MeshStandardMaterial({color: 0x2b3238, roughness: 0.95});
+  const mrMat = new THREE.MeshLambertMaterial({color: 0x3b464e}); // o 'outro quarto', com luz própria
   mirrorRoom.add(box(4.2, 3.0, 0.1, mrMat, 4.6, 1.5, H.zMin - 1.45)); // fundo
   mirrorRoom.add(box(0.1, 3.0, 1.6, mrMat, 2.55, 1.5, H.zMin - 0.75)); // lateral
   mirrorRoom.add(box(0.1, 3.0, 1.6, mrMat, 6.65, 1.5, H.zMin - 0.75));
@@ -719,20 +773,21 @@ export function buildHouse() {
   scene.add(hallArt);
 
   // ── luzes ────────────────────────────────────────────────────────────────
-  const hemi = new THREE.HemisphereLight(0x4b5d76, 0x17140f, 1.15);
+  const hemi = new THREE.HemisphereLight(0x63768f, 0x241d15, 2.1);
   scene.add(hemi);
   const moon = new THREE.DirectionalLight(0x9fc4ff, 0.65);
   moon.position.set(-14, 12, 14);
   moon.castShadow = false;
   scene.add(moon);
 
-  // corredor (3 pontos) + salas
-  // Corredor: 2 plafoniers (antes 3) — o resto é spill das salas
-  scene.add(ceilingLight(mats, 0, H.h - 0.02, 4.6, 8, 9));
-  scene.add(ceilingLight(mats, -5.6, H.h - 0.02, 4.2, 18, 13));  // sala
-  scene.add(ceilingLight(mats, 5.8, H.h - 0.02, 4.4, 10, 10));   // quarto
-  scene.add(ceilingLight(mats, 5.6, H.h - 0.02, -3.4, 9, 9));    // banheiro
-  scene.add(ceilingLight(mats, -13, H.garage.h - 0.1, -4.0, 16, 15)); // garagem
+  // Um spot POR AMBIENTE (cone largo, 1,35 rad ≈ 77°) — o suficiente para o
+  // cômodo ler sem o custo de 9 luzes por fragmento no render por software.
+  scene.add(ceilingLight(mats, 0, H.h - 0.02, 4.6, 13, 11, 1.2));      // corredor
+  scene.add(ceilingLight(mats, -5.8, H.h - 0.02, 4.4, 38, 18, 1.35));  // sala
+  scene.add(ceilingLight(mats, -5.2, H.h - 0.02, -4.6, 38, 18, 1.35)); // cozinha
+  scene.add(ceilingLight(mats, 5.8, H.h - 0.02, 4.4, 25, 14, 1.3));    // quarto
+  scene.add(ceilingLight(mats, 5.6, H.h - 0.02, -3.4, 18, 11, 1.2));   // banheiro
+  scene.add(ceilingLight(mats, -13, H.garage.h - 0.1, -4.0, 34, 19, 1.25)); // garagem
 
   // ── urso (o corpo de quem assiste) + reflexo no espelho ──────────────────
   const bear = makeBear({height: 1.95});
@@ -742,6 +797,12 @@ export function buildHouse() {
   scene.add(bear);
   const bearReflection = buildBearForMirror(bear, mirrorZ);
   scene.add(bearReflection);
+  // Luz do mundo do espelho: só liga quando o reflexo está em quadro, então
+  // quase todo o vídeo paga ZERO por ela (cada luz custa por fragmento).
+  const mirrorLamp = new THREE.PointLight(0xa9c2d6, 9, 4.5, 2);
+  mirrorLamp.position.set(4.6, 2.15, H.zMin - 0.9);
+  mirrorLamp.visible = false;
+  scene.add(mirrorLamp);
 
   // patas em primeira pessoa (entram na câmera)
   const paws = makePaws();
@@ -758,7 +819,7 @@ export function buildHouse() {
   mergeStats.reflection = reflGroups;
 
   return {
-    scene, mats, colliders, bear, bearReflection, paws, pot, mergeStats,
+    scene, mats, colliders, bear, bearReflection, mirrorLamp, paws, pot, mergeStats,
     rooms: {
       sala, quarto, cozinha, banheiro, corredor,
       garagem: {x0: H.garage.xMin, x1: H.garage.xMax, z0: H.garage.zMin, z1: H.garage.zMax},
