@@ -92,16 +92,121 @@ function buildBearForMirror(bear, mirrorZ) {
   clone.rotation.y = bear.rotation.y + Math.PI;
   clone.traverse((o) => {
     if (!o.isMesh) return;
+    // compartilha o MATERIAL (não clona): o winding invertido pelo scale.z = -1
+    // se resolve com DoubleSide, e o merge do reflexo cai para os mesmos 8 grupos
     const mats = Array.isArray(o.material) ? o.material : [o.material];
-    o.material = mats.map((m) => {
-      const c = m.clone();
-      c.side = THREE.DoubleSide; // winding invertido pelo scale.z = -1
-      return c;
-    });
-    if (o.material.length === 1) o.material = o.material[0];
+    for (const m of mats) m.side = THREE.DoubleSide;
     o.castShadow = false;
   });
   return clone;
+}
+
+/** Concatena geometrias não-indexadas em uma só (position/normal/uv). */
+function mergeGeometries(list) {
+  const total = list.reduce((a, g) => a + g.attributes.position.count, 0);
+  const pos = new Float32Array(total * 3);
+  const nor = new Float32Array(total * 3);
+  const uv = new Float32Array(total * 2);
+  let o3 = 0;
+  let o2 = 0;
+  for (const g of list) {
+    const arr = g.attributes.position.array;
+    let bad = false;
+    for (let i = 0; i < arr.length; i += 97) {
+      if (!Number.isFinite(arr[i])) {
+        bad = true;
+        break;
+      }
+    }
+    if (bad) continue;
+    pos.set(g.attributes.position.array, o3);
+    nor.set(g.attributes.normal.array, o3);
+    o3 += g.attributes.position.count * 3;
+    const u = g.attributes.uv?.array;
+    if (u) uv.set(u, o2);
+    o2 += g.attributes.position.count * 2;
+    g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  out.computeBoundingSphere();
+  return out;
+}
+
+/**
+ * FUSÃO ESTÁTICA — o gargalo real do preview era draw call: cada parede,
+ * cada livro, cada maçaneta é uma mesh. Aqui todas as meshes opacas e estáticas
+ * são assadas na transformação de mundo e fundidas por MATERIAL: a casa toda
+ * cai de ~600 draw calls para ~25. O que não entra: urso, patas, vidro
+ * (transparente) e qualquer mesh marcada com `userData.noMerge`.
+ */
+function mergeStatic(scene, skip) {
+  const skipSet = new Set(skip);
+  const byMaterial = new Map();
+  const remove = [];
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh) return;
+    if (o.userData.noMerge) return;
+    // a mesh dentro de um grupo preservado (urso, patas) também fica de fora —
+    // sem isso o merge "roubava" as mãos e as assava na origem do mundo
+    for (let p = o; p; p = p.parent) if (skipSet.has(p)) return;
+    const m = o.material;
+    if (Array.isArray(m)) return;
+    if (m.transparent || m.isMeshPhysicalMaterial || m.isMeshBasicMaterial) return;
+    let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    // atributos podem faltar (ex.: geometria sem uv) — o merge garante os três
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    geo.applyMatrix4(o.matrixWorld);
+    const key = m.uuid;
+    if (!byMaterial.has(key)) byMaterial.set(key, {material: m, geos: []});
+    byMaterial.get(key).geos.push(geo);
+    remove.push(o);
+  });
+  for (const o of remove) o.parent?.remove(o);
+  let merged = 0;
+  for (const {material, geos} of byMaterial.values()) {
+    if (geos.length === 0) continue;
+    const mesh = new THREE.Mesh(mergeGeometries(geos), material);
+    mesh.receiveShadow = true;
+    mesh.castShadow = false;
+    mesh.userData.noMerge = true;
+    scene.add(mesh);
+    merged += 1;
+  }
+  return {merged, removed: remove.length};
+}
+
+/**
+ * Funde as meshes de UM grupo (urso, mão) em 1 mesh por material, no espaço
+ * local do grupo — o grupo continua sendo a alça de animação.
+ */
+function mergeGroup(group) {
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const byMaterial = new Map();
+  const remove = [];
+  group.traverse((o) => {
+    if (!o.isMesh || o === group) return;
+    const m = o.material;
+    if (Array.isArray(m) || m.transparent || m.isMeshPhysicalMaterial) return;
+    const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    if (!byMaterial.has(m.uuid)) byMaterial.set(m.uuid, {material: m, geos: []});
+    byMaterial.get(m.uuid).geos.push(geo);
+    remove.push(o);
+  });
+  for (const o of remove) o.parent?.remove(o);
+  for (const {material, geos} of byMaterial.values()) {
+    const mesh = new THREE.Mesh(mergeGeometries(geos), material);
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return byMaterial.size;
 }
 
 export function buildHouse() {
@@ -296,9 +401,9 @@ export function buildHouse() {
   const lamp = floorLamp(null);
   lamp.position.set(-2.3, 0, 2.2);
   scene.add(lamp);
-  const lampLight = new THREE.PointLight(0xffb066, 9, 7, 2);
-  lampLight.position.set(-2.3, 1.55, 2.2);
-  scene.add(lampLight);
+  // o abajur é DECORATIVO: a sala já tem plafonier. Luz extra custa por
+  // fragmento em todo material da cena.
+  lamp.userData.noMerge = false;
   const art1 = wallArt(1.0, 0.7, 0.55);
   art1.position.set(-4.6, 1.7, 6.86);
   scene.add(art1);
@@ -310,7 +415,7 @@ export function buildHouse() {
   pl2.position.set(-1.55, 0, 6.55);
   scene.add(pl2);
   const art4 = wallArt(0.7, 0.5, 0.12);
-  art4.position.set(-1.02, 1.75, 4.3);
+  art4.position.set(-1.02, 1.72, 5.15);
   art4.rotation.y = -Math.PI / 2;
   scene.add(art4);
   const chair1 = kit.armchair(mats);
@@ -380,7 +485,7 @@ export function buildHouse() {
   const shade = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.24, 20, 1, true), mats.darkMetal);
   shade.position.y = -0.78;
   kitchenPendant.add(shade);
-  const pLamp = new THREE.PointLight(0xffc287, 9, 7, 2);
+  const pLamp = new THREE.PointLight(0xffc287, 13, 8, 2);
   pLamp.position.y = -0.9;
   kitchenPendant.add(pLamp);
   kitchenPendant.position.set(-5.6, 2.7, -3.2);
@@ -466,6 +571,7 @@ export function buildHouse() {
     }),
   );
   mirrorGlass.position.set(4.6, 1.62, mirrorZ + 0.02);
+  mirrorGlass.userData.noMerge = true;
   scene.add(mirrorGlass);
   const mirrorFrame = new THREE.Group();
   mirrorFrame.add(box(1.12, 0.05, 0.05, mats.trim, 0, -0.6, 0));
@@ -521,6 +627,87 @@ export function buildHouse() {
   doorG.position.set(H.garage.xMin + 0.02, 0, -4.0);
   scene.add(doorG);
 
+  // maçanetas, interruptores e tomadas: o que faz a casa parecer casa
+  const props = new THREE.Group();
+  const handle = (x, z, ry) => {
+    const g = new THREE.Group();
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), mats.metal);
+    knob.position.set(0, 1.02, 0.06);
+    g.add(knob);
+    g.add(box(0.02, 0.02, 0.06, mats.metal, 0, 1.02, 0.03));
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    props.add(g);
+  };
+  handle(-1.05, 4.42, 0);
+  handle(-1.05, -3.68, 0);
+  handle(1.05, 4.42, Math.PI);
+  handle(1.05, -3.68, Math.PI);
+  handle(-8.92, -3.66, Math.PI / 2);
+  handle(7.55, 0.55, Math.PI);
+  const switchPlate = (x, z, ry) => {
+    const g = new THREE.Group();
+    g.add(box(0.08, 0.12, 0.012, mats.trim, 0, 0, 0));
+    g.add(box(0.03, 0.05, 0.02, mats.trim, 0, 0, 0.01));
+    g.position.set(x, 1.2, z);
+    g.rotation.y = ry;
+    props.add(g);
+  };
+  switchPlate(-0.95, 4.6, Math.PI / 2);
+  switchPlate(0.95, 4.6, -Math.PI / 2);
+  switchPlate(-7.4, 0.62, 0);
+  switchPlate(3.0, -6.88, 0);
+  switchPlate(3.2, 6.88, 0);
+  const outlet = (x, z, ry) => {
+    const g = new THREE.Group();
+    g.add(box(0.07, 0.07, 0.01, mats.trim, 0, 0, 0));
+    g.position.set(x, 0.32, z);
+    g.rotation.y = ry;
+    props.add(g);
+  };
+  outlet(-8.9, 5.4, Math.PI / 2);
+  outlet(-8.9, -0.6, Math.PI / 2);
+  outlet(8.9, 1.6, Math.PI / 2);
+  outlet(0.95, 1.1, -Math.PI / 2);
+  // tapete do corredor, quadros, detector de fumaça
+  const runner = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 5.2), mats.rug);
+  runner.rotation.x = -Math.PI / 2;
+  runner.position.set(0, 0.014, 1.4);
+  props.add(runner);
+  const fr1 = kit.wallArt(mats, 0.5, 0.66, 0.6);
+  fr1.position.set(-1.02, 1.7, 5.6);
+  fr1.rotation.y = Math.PI / 2;
+  props.add(fr1);
+  const fr2 = kit.wallArt(mats, 0.44, 0.6, 0.05);
+  fr2.position.set(1.02, 1.7, -2.2);
+  fr2.rotation.y = -Math.PI / 2;
+  props.add(fr2);
+  const smoke = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 16), mats.trim);
+  smoke.position.set(0, H.h - 0.03, 4.9);
+  props.add(smoke);
+  // coifa, micro-ondas, escorredor e banquinho na cozinha
+  props.add(box(0.6, 0.22, 0.42, mats.metal, -8.5, 1.85, -4.6));
+  props.add(box(0.48, 0.3, 0.3, mats.black, -8.35, 1.62, -0.9));
+  props.add(box(0.4, 0.02, 0.28, mats.metal, -8.3, 0.94, -2.1));
+  for (let i = 0; i < 4; i++) {
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.012, 14), mats.ceramic);
+    plate.rotation.x = 0.12;
+    plate.position.set(-8.3, 0.965 + i * 0.026, -2.1 + (i % 2) * 0.03);
+    props.add(plate);
+  }
+  const stool = new THREE.Group();
+  stool.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 16), mats.wood));
+  for (let i = 0; i < 3; i++) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.44, 8), mats.wood);
+    leg.position.set(Math.cos((i / 3) * Math.PI * 2) * 0.1, -0.24, Math.sin((i / 3) * Math.PI * 2) * 0.1);
+    leg.rotation.z = Math.cos((i / 3) * Math.PI * 2) * 0.12;
+    stool.add(leg);
+  }
+  stool.position.set(-7.0, 0.46, -1.3);
+  props.add(stool);
+
+  scene.add(props);
+
   const hall = kit.sideboard(mats);
   hall.position.set(-0.98, 0, 1.2);
   hall.rotation.y = Math.PI / 2;
@@ -542,9 +729,7 @@ export function buildHouse() {
   // corredor (3 pontos) + salas
   // Corredor: 2 plafoniers (antes 3) — o resto é spill das salas
   scene.add(ceilingLight(mats, 0, H.h - 0.02, 4.6, 8, 9));
-  scene.add(ceilingLight(mats, 0, H.h - 0.02, -3.4, 8, 9));
   scene.add(ceilingLight(mats, -5.6, H.h - 0.02, 4.2, 18, 13));  // sala
-  scene.add(ceilingLight(mats, -6.2, H.h - 0.02, -4.2, 10, 10)); // cozinha
   scene.add(ceilingLight(mats, 5.8, H.h - 0.02, 4.4, 10, 10));   // quarto
   scene.add(ceilingLight(mats, 5.6, H.h - 0.02, -3.4, 9, 9));    // banheiro
   scene.add(ceilingLight(mats, -13, H.garage.h - 0.1, -4.0, 16, 15)); // garagem
@@ -562,8 +747,18 @@ export function buildHouse() {
   const paws = makePaws();
   scene.add(paws);
 
+  // urso/reflexo/mãos: 3 grupos com dezenas de peças cada → alguns draws
+  const bearGroups = mergeGroup(bear);
+  const reflGroups = mergeGroup(bearReflection);
+  for (const arm of paws.children) mergeGroup(arm);
+
+  // funde tudo o que é estático (a casa inteira) — ver mergeStatic()
+  const mergeStats = mergeStatic(scene, [bear, bearReflection, paws, mirrorGlass]);
+  mergeStats.bear = bearGroups;
+  mergeStats.reflection = reflGroups;
+
   return {
-    scene, mats, colliders, bear, bearReflection, paws, pot,
+    scene, mats, colliders, bear, bearReflection, paws, pot, mergeStats,
     rooms: {
       sala, quarto, cozinha, banheiro, corredor,
       garagem: {x0: H.garage.xMin, x1: H.garage.xMax, z0: H.garage.zMin, z1: H.garage.zMax},

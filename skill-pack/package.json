@@ -26,6 +26,7 @@
     "check:audio": "node scripts/check-audio.mjs",
     "site": "node scripts/serve-site.mjs",
     "site:shots": "node scripts/house-shots.mjs",
+    "site:stats": "node scripts/house-stats.mjs",
     "proof:cozinha": "bash scripts/render-proof.sh --story cozinha"
   },
   "dependencies": {

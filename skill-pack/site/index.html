@@ -88,6 +88,7 @@
       <h1>A casa do urso</h1>
       <span class="pill">preview 3D</span>
       <span class="spacer"></span>
+      <span id="fps" style="font-variant-numeric:tabular-nums;font-size:11px;color:#98a1b8"></span>
       <span id="room">corredor</span>
     </header>
 
@@ -122,6 +123,16 @@
         const el = document.getElementById('err');
         el.style.display = 'block';
         el.textContent += 'promise: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)) + '\n';
+      });
+    </script>
+    <script>
+      // carimbo de build: se isto não aparecer, a página em cache é antiga
+      window.__BUILD = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      addEventListener('DOMContentLoaded', () => {
+        const el = document.createElement('div');
+        el.style.cssText = 'position:fixed;right:10px;bottom:6px;z-index:8;font:10px ui-monospace,monospace;color:#5c6478';
+        el.textContent = 'build ' + window.__BUILD + ' · casa 3D';
+        document.body.appendChild(el);
       });
     </script>
     <script type="module">

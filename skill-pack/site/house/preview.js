@@ -163,10 +163,9 @@ export function cameraAt(t) {
 export function start() {
   const canvas = $('c');
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true});
-  let pixelCap = 1.5;
+  let pixelCap = 1.25;
   renderer.setPixelRatio(Math.min(devicePixelRatio, pixelCap));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  console.info('[casa] build', window.__BUILD ?? 'dev');
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
 
@@ -513,7 +512,8 @@ export function start() {
   // "travado por causa de 4K num celular").
   let fpsAcc = 0;
   let fpsN = 0;
-  let degraded = false;
+  let fpsShown = 0;
+  let degradeStep = 0;
   function frame(now) {
     const raw = (now - last) / 1000;
     const dt = Math.min(0.05, raw);
@@ -521,14 +521,21 @@ export function start() {
     tick(dt);
     fpsAcc += raw;
     fpsN += 1;
+    fpsShown += raw;
+    if (fpsShown >= 0.5) {
+      fpsShown = 0;
+      const info = renderer.info.render;
+      const el = document.getElementById('fps');
+      if (el) el.textContent = `${Math.round(1 / Math.max(raw, 0.001))} fps · ${info.calls} draws`;
+    }
     if (fpsN >= 45) {
       const fps = fpsN / fpsAcc;
-      if (!degraded && fps < 45) {
-        degraded = true;
-        pixelCap = 1;
-        renderer.setPixelRatio(1);
+      if (degradeStep < 2 && fps < 45) {
+        degradeStep += 1;
+        pixelCap = degradeStep === 1 ? 1 : 0.78;
+        renderer.setPixelRatio(Math.min(devicePixelRatio, pixelCap));
         resize();
-        console.info(`[casa] fps ${fps.toFixed(0)} → resolução reduzida para 1x`);
+        console.info(`[casa] fps ${fps.toFixed(0)} → resolução ${pixelCap}x (passo ${degradeStep})`);
       }
       fpsAcc = 0;
       fpsN = 0;
@@ -539,6 +546,7 @@ export function start() {
   requestAnimationFrame(frame);
   // ganchos de inspeção (headless não dispara rAF de forma confiável)
   window.__tick = (dt = 1 / 30) => tick(dt);
+  window.__stats = () => ({...renderer.info.render, merge: world.mergeStats, pixelCap});
 
   // primeira interação solta o áudio
   addEventListener('pointerdown', () => {

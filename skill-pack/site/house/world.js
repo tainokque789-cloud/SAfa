@@ -151,6 +151,27 @@ function fabricTex(hex = '#3d4457') {
   }, [3, 3]);
 }
 
+/** Pelo: ruído curto e direcional, usado como bumpMap (não muda a cor). */
+export function furBump(repeat = 6) {
+  return canvasTex(256, (ctx, s) => {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, s, s);
+    const r = rng(97);
+    for (let i = 0; i < 5200; i++) {
+      const x = r() * s;
+      const y = r() * s;
+      const len = 4 + r() * 9;
+      const a = -Math.PI / 2 + (r() - 0.5) * 0.7;
+      ctx.strokeStyle = `rgba(${r() > 0.5 ? 235 : 40},${r() > 0.5 ? 235 : 40},${r() > 0.5 ? 235 : 40},${0.10 + r() * 0.2})`;
+      ctx.lineWidth = 0.8 + r() * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      ctx.stroke();
+    }
+  }, [repeat, repeat]);
+}
+
 // ─────────────────────────────────────────────────────────────────── materiais
 export function makeMaterials() {
   const plaster = plasterTex();
@@ -333,6 +354,11 @@ export function tvWall(mats) {
   return g;
 }
 
+// 6 materiais de livro, compartilhados por toda a casa (custo de draw call)
+const BOOK_MATS = [0x6d2f2f, 0x2f4a6d, 0x6d5b2f, 0x3a5c3a, 0x5a3a6d, 0x7a4a2a].map(
+  (c) => new THREE.MeshStandardMaterial({color: c, roughness: 0.9}),
+);
+
 export function shelfUnit(mats) {
   const g = new THREE.Group();
   const w = 1.4;
@@ -346,10 +372,7 @@ export function shelfUnit(mats) {
     const n = 4 + Math.floor(r() * 6);
     for (let b = 0; b < n; b++) {
       const bh = 0.18 + r() * 0.08;
-      const bm = new THREE.MeshStandardMaterial({
-        color: new THREE.Color().setHSL(0.05 + r() * 0.1, 0.35 + r() * 0.3, 0.2 + r() * 0.2),
-        roughness: 0.9,
-      });
+      const bm = BOOK_MATS[Math.floor(r() * BOOK_MATS.length)];
       g.add(box(0.035 + r() * 0.02, bh, 0.2, bm, -w / 2 + 0.1 + b * 0.05, 0.24 + i * 0.42 + bh / 2, 0));
     }
   }
@@ -387,14 +410,19 @@ export function floorLamp(mats, lightGroup) {
   return g;
 }
 
+const ART_MATS = [0.02, 0.08, 0.12, 0.42, 0.55, 0.6].map((hue) =>
+  new THREE.MeshStandardMaterial({
+    color: new THREE.Color().setHSL(hue, 0.26, 0.32), roughness: 0.9,
+    emissive: new THREE.Color().setHSL(hue, 0.28, 0.09), emissiveIntensity: 0.4,
+  }),
+);
+
 export function wallArt(mats, w = 0.7, h = 0.95, hue = 0.55) {
   const g = new THREE.Group();
   g.add(box(w + 0.06, h + 0.06, 0.04, mats.trim, 0, 0, 0));
-  const art = new THREE.MeshStandardMaterial({
-    color: new THREE.Color().setHSL(hue, 0.28, 0.35), roughness: 0.9,
-    emissive: new THREE.Color().setHSL(hue, 0.3, 0.1), emissiveIntensity: 0.4,
-  });
-  g.add(box(w, h, 0.02, art, 0, 0, 0.03));
+  // material compartilhado por faixa de cor (custo de draw call)
+  const idx = Math.min(ART_MATS.length - 1, Math.max(0, Math.round(hue * 6)));
+  g.add(box(w, h, 0.02, ART_MATS[idx], 0, 0, 0.03));
   return g;
 }
 
@@ -457,10 +485,7 @@ export function fridge(mats) {
   // ímãs
   const r = rng(13);
   for (let i = 0; i < 5; i++) {
-    const m = new THREE.Mesh(
-      new THREE.CircleGeometry(0.035, 10),
-      new THREE.MeshStandardMaterial({color: new THREE.Color().setHSL(r(), 0.6, 0.5), roughness: 0.6}),
-    );
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.035, 10), BOOK_MATS[i % BOOK_MATS.length]);
     m.position.set(-0.24 + r() * 0.4, 1.3 + r() * 0.4, 0.345);
     g.add(m);
   }
@@ -643,9 +668,7 @@ export function shelfRack(mats) {
     for (let b = 0; b < 3; b++) {
       if (r() > 0.75) continue;
       const bh = 0.16 + r() * 0.14;
-      const bm = new THREE.MeshStandardMaterial({
-        color: new THREE.Color().setHSL(0.08, 0.15, 0.28 + r() * 0.2), roughness: 0.95,
-      });
+      const bm = BOOK_MATS[Math.floor(r() * BOOK_MATS.length)];
       g.add(box(0.4 + r() * 0.3, bh, 0.36, bm, -0.7 + b * 0.7, y + 0.03 + bh / 2, 0));
     }
   }
@@ -663,8 +686,8 @@ export function shelfRack(mats) {
  */
 export function makeBear({height = 2.0} = {}) {
   const mats = {
-    fur: new THREE.MeshStandardMaterial({color: PAL.fur, roughness: 0.9, metalness: 0}),
-    furDark: new THREE.MeshStandardMaterial({color: PAL.furDark, roughness: 0.95}),
+    fur: new THREE.MeshStandardMaterial({color: PAL.fur, roughness: 0.92, metalness: 0, bumpMap: furBump(5), bumpScale: 0.006}),
+    furDark: new THREE.MeshStandardMaterial({color: PAL.furDark, roughness: 0.95, bumpMap: furBump(6), bumpScale: 0.006}),
     muzzle: new THREE.MeshStandardMaterial({color: PAL.muzzle, roughness: 0.88}),
     shirt: new THREE.MeshStandardMaterial({color: PAL.shirt, roughness: 0.82}),
     shirtDark: new THREE.MeshStandardMaterial({color: PAL.shirtDark, roughness: 0.88}),
@@ -794,6 +817,26 @@ export function makeBear({height = 2.0} = {}) {
     body.add(sole);
   }
 
+  // mancha clara da barriga (o "peito" do urso de pelúcia)
+  const chest = sphere(0.34, mats.muzzle, 26);
+  chest.scale.set(1.05, 1.15, 0.55);
+  chest.position.set(0, 0.86, 0.33);
+  body.add(chest);
+
+  // narinas
+  for (const s2 of [-1, 1]) {
+    const nostril = sphere(0.017, mats.nose, 8);
+    nostril.position.set(s2 * 0.032, -0.028, 0.575);
+    head.add(nostril);
+  }
+  // sobrancelhas (dão expressão sem virar desenho)
+  for (const s2 of [-1, 1]) {
+    const brow = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 6, 14, Math.PI * 0.7), mats.furDark);
+    brow.position.set(s2 * 0.155, 0.19, 0.4);
+    brow.rotation.set(Math.PI * 0.15, 0, s2 > 0 ? Math.PI * 1.15 : Math.PI * 1.85);
+    head.add(brow);
+  }
+
   // costura de pelúcia no meio da barriga
   const seam = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.007, 6, 34), mats.furDark);
   seam.rotation.x = Math.PI / 2;
@@ -825,8 +868,9 @@ export function makeBear({height = 2.0} = {}) {
  */
 export function makePaws() {
   const g = new THREE.Group();
-  const fur = new THREE.MeshStandardMaterial({color: PAL.furDark, roughness: 0.95});
-  const furLight = new THREE.MeshStandardMaterial({color: PAL.fur, roughness: 0.92});
+  const bump = furBump(9);
+  const fur = new THREE.MeshStandardMaterial({color: PAL.furDark, roughness: 0.94, bumpMap: bump, bumpScale: 0.008});
+  const furLight = new THREE.MeshStandardMaterial({color: PAL.fur, roughness: 0.92, bumpMap: bump, bumpScale: 0.008});
   const pad = new THREE.MeshStandardMaterial({color: 0xc9a07a, roughness: 0.85});
   const claw = new THREE.MeshStandardMaterial({color: 0x2a211b, roughness: 0.4, metalness: 0.1});
   const sleeve = new THREE.MeshStandardMaterial({color: PAL.shirt, roughness: 0.85});
@@ -892,6 +936,20 @@ export function makePaws() {
     thumb.rotation.y = s * 1.1;
     arm.add(thumb);
 
+    // dobras de nós (3 sulcos finos) — é isso que faz a mão parecer mão
+    for (let i = 0; i < 3; i++) {
+      const crease = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.004, 5, 12, Math.PI), fur);
+      crease.rotation.set(Math.PI / 2, 0, Math.PI * (0.15 + i * 0.2));
+      crease.position.set(-0.045 + i * 0.045, 0.03, 0.045);
+      arm.add(crease);
+    }
+    // sulcos da almofada grande
+    for (let i = 0; i < 2; i++) {
+      const groove = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.004, 0.05), pad);
+      groove.position.set(-0.016 + i * 0.032, -0.02, 0.05);
+      arm.add(groove);
+    }
+
     // tufo de pelo no punho (detalhe que aparece no escuro)
     for (let i = 0; i < 5; i++) {
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.06, 6), furLight);
@@ -901,9 +959,9 @@ export function makePaws() {
       arm.add(tuft);
     }
 
-    arm.position.set(s * 0.27, -0.42, -0.8);
-    arm.rotation.set(-0.62, s * 0.14, s * 0.18);
-    arm.scale.setScalar(0.92);
+    arm.position.set(s * 0.3, -0.26, -0.78);
+    arm.rotation.set(0.14, s * 0.2, s * 0.16);
+    arm.scale.setScalar(0.85);
     g.add(arm);
   }
   g.traverse((o) => {

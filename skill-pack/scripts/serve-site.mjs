@@ -26,6 +26,9 @@ const portArg = argv.indexOf('--port');
 const PORT = Number(portArg >= 0 ? argv[portArg + 1] : process.env.PORT || 4173);
 const HOST = '0.0.0.0';
 
+// carimbo de build: aparece na tela e no header de resposta
+const BUILD = process.env.BUILD_STAMP || new Date().toISOString().slice(0, 16).replace('T', ' ');
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -95,7 +98,7 @@ const server = createServer((req, res) => {
       'content-length': end - start + 1,
       'content-range': `bytes ${start}-${end}/${size}`,
       'accept-ranges': 'bytes',
-      'cache-control': 'no-cache',
+      'cache-control': 'no-store',
     });
     createReadStream(target, {start, end}).pipe(res);
     return;
@@ -105,11 +108,12 @@ const server = createServer((req, res) => {
     'content-type': type,
     'content-length': size,
     'accept-ranges': 'bytes',
-    'cache-control': ext === '.html' ? 'no-store' : 'public, max-age=60',
+    'cache-control': 'no-store',
+    'x-build': BUILD,
   });
   createReadStream(target).pipe(res);
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`[site] player em http://${HOST}:${PORT} (servindo ${SITE})`);
+  console.log(`[site] player em http://${HOST}:${PORT} (servindo ${SITE}) · build ${BUILD}`);
 });
