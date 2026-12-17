@@ -136,7 +136,9 @@ const AUDIO = join(FRAMES, 'audio.wav');
   const mixIn = beats.map((_, i) => `[v${i}]`).join('') + '[bed]';
   filters.push(
     `${mixIn}amix=inputs=${beats.length + 1}:normalize=0:duration=longest,` +
-    `atrim=0:${TOTAL},apad=whole_dur=${TOTAL},aformat=channel_layouts=stereo[s]`,
+    // +4 dB de ganho final: o mix somava em RMS -23 dBFS, baixo para celular.
+    // O pico do material fica em -4,5 dBFS, então 4 dB não estoura.
+    `atrim=0:${TOTAL},apad=whole_dur=${TOTAL},aformat=channel_layouts=stereo,volume=4dB[s]`,
   );
   execFileSync(FFMPEG, [
     '-y', '-hide_banner', '-loglevel', 'error', ...inputs,

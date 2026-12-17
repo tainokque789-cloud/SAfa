@@ -75,6 +75,13 @@
       }
       button:hover { border-color: rgba(255, 179, 71, 0.6); }
       button.on { border-color: var(--accent); color: var(--accent); background: rgba(255, 179, 71, 0.12); }
+      a.btn {
+        appearance: none; border: 1px solid rgba(255, 179, 71, 0.5);
+        background: rgba(255, 179, 71, 0.12); color: var(--accent);
+        border-radius: 12px; padding: 9px 14px; font-size: 13px;
+        text-decoration: none; white-space: nowrap;
+      }
+      a.btn:hover { background: rgba(255, 179, 71, 0.2); }
       #hint { font-size: 12px; color: var(--dim); }
       #hint.hidden { opacity: 0.25; }
       a.back { color: var(--dim); font-size: 12px; text-decoration: none; }
@@ -104,6 +111,7 @@
         <button id="m-tour" class="on">assistir (93 s)</button>
         <button id="m-walk">andar</button>
         <button id="m-bear">ver o urso</button>
+        <a class="btn" href="/video.mp4" target="_blank" rel="noopener" download="casa-do-urso-93s.mp4">baixar o vídeo (93 s)</a>
         
       </div>
       <div class="row"><span id="hint">clique para travar o mouse · WASD para andar</span></div>

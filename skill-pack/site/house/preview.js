@@ -96,9 +96,17 @@ const TIMED = BEATS.map((b) => ({...b, words: wordTimings(b)}));
 // pos = olho (y é sempre a altura do olho), look = alvo do olhar.
 const PATH = [
   // ── INTRO (0–23 s): sala → porta → corredor → porta da cozinha → entra
-  {t: 0.0, pos: [-3.4, 1.72, 6.2], look: [-6.4, 1.35, 3.8]},
-  {t: 3.5, pos: [-4.2, 1.72, 5.4], look: [-6.8, 1.35, 3.4]},
-  {t: 6.5, pos: [-4.6, 1.72, 4.9], look: [-2.6, 1.5, 6.3]},
+  // O primeiro quadro é o que decide se o vídeo é assistido: a câmera começa
+  // SENTADA no sofá, atrás do encosto, olhando a TV (é o que a narração diz:
+  // "a televisão perde o sinal"). A versão anterior começava em (x=-3,4 z=6,2)
+  // e o encosto do sofá cortava o quadro na diagonal.
+  {t: 0.0, pos: [-4.15, 1.54, 3.55], look: [-8.3, 1.12, 3.62]},
+  {t: 3.2, pos: [-4.25, 1.62, 3.62], look: [-8.3, 1.18, 3.54]},
+  // levanta e GIRA no lugar (sem passar por cima do sofá): o olhar varre a
+  // parede do fundo e para na porta do corredor
+  {t: 5.2, pos: [-4.32, 1.72, 3.95], look: [-7.0, 1.5, 5.5]},
+  {t: 6.6, pos: [-4.35, 1.72, 4.05], look: [-3.4, 1.55, 4.9]},
+  {t: 8.2, pos: [-4.3, 1.72, 4.15], look: [-1.6, 1.58, 4.0]},
   {t: 9.0, pos: [-4.2, 1.72, 4.2], look: [-1.9, 1.6, 3.9]},
   {t: 11.5, pos: [-2.4, 1.72, 3.9], look: [-1.1, 1.6, 3.9]},
   {t: 13.5, pos: [-1.2, 1.72, 3.9], look: [0, 1.6, 2.8]},

@@ -66,6 +66,41 @@ const server = createServer((req, res) => {
   }
   if (pathname === '/' || pathname === '') pathname = '/index.html';
 
+  // /video.mp4: o arquivo de entrega, servido direto de deliverables/ — sem
+  // cópia dentro de site/ (53 MB duplicados só para o celular baixar)
+  if (pathname === '/video.mp4') {
+    const mp4 = join(ROOT, 'deliverables/casa-93s.mp4');
+    if (!existsSync(mp4)) {
+      res.writeHead(404, {'content-type': 'text/plain; charset=utf-8'}).end('vídeo ainda não renderizado');
+      return;
+    }
+    const size = statSync(mp4).size;
+    const range = req.headers.range;
+    const m = range ? /bytes=(\d*)-(\d*)/.exec(range) : null;
+    if (m) {
+      const start = m[1] ? Number(m[1]) : 0;
+      const end = m[2] ? Number(m[2]) : size - 1;
+      res.writeHead(206, {
+        'content-type': 'video/mp4',
+        'content-length': end - start + 1,
+        'content-range': `bytes ${start}-${end}/${size}`,
+        'accept-ranges': 'bytes',
+        'cache-control': 'no-store',
+      });
+      createReadStream(mp4, {start, end}).pipe(res);
+      return;
+    }
+    res.writeHead(200, {
+      'content-type': 'video/mp4',
+      'content-length': size,
+      'accept-ranges': 'bytes',
+      'content-disposition': 'inline; filename="casa-do-urso-93s.mp4"',
+      'cache-control': 'no-store',
+    });
+    createReadStream(mp4).pipe(res);
+    return;
+  }
+
   // nada fora de site/
   const file = normalize(join(SITE, pathname));
   if (!file.startsWith(SITE)) {
