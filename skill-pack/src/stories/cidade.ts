@@ -24,7 +24,7 @@ export const CIDADE_BEATS: Beat[] = [
   {
     id: 'gancho',
     start: 0,
-    end: 108,
+    end: 120,
     narration: 'Na minha cidade tem uma rua que não existe no mapa.',
     emphasis: ['não existe'],
     caption: 'Na minha cidade tem uma rua que não existe',
@@ -39,8 +39,8 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'gps',
-    start: 108,
-    end: 216,
+    start: 120,
+    end: 246,
     narration: 'O GPS erra o endereço. Sempre errou.',
     emphasis: ['Sempre'],
     caption: 'O GPS erra o endereço',
@@ -54,8 +54,8 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'aviso',
-    start: 216,
-    end: 330,
+    start: 246,
+    end: 396,
     narration: 'A Mia disse: não vai. Quem entra, volta estranho.',
     emphasis: ['não vai'],
     caption: 'Quem entra, volta estranho',
@@ -69,8 +69,8 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'decisao',
-    start: 330,
-    end: 432,
+    start: 396,
+    end: 498,
     narration: 'Eu fui. Claro que eu fui.',
     emphasis: ['Claro'],
     caption: 'Eu fui. Obviamente',
@@ -84,8 +84,8 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'travessia',
-    start: 432,
-    end: 600,
+    start: 498,
+    end: 648,
     narration: 'Três quadras. Nenhum cachorro latiu.',
     emphasis: ['Nenhum'],
     caption: 'Nenhum cachorro latiu',
@@ -99,8 +99,8 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'porta',
-    start: 600,
-    end: 750,
+    start: 648,
+    end: 798,
     narration: 'No fim da rua: uma porta sem número.',
     emphasis: ['sem número'],
     caption: 'Uma porta sem número',
@@ -114,8 +114,8 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'batida',
-    start: 750,
-    end: 882,
+    start: 798,
+    end: 924,
     narration: 'Bati três vezes.',
     emphasis: ['três'],
     caption: 'Bati três vezes',
@@ -129,8 +129,8 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'silencio',
-    start: 882,
-    end: 1020,
+    start: 924,
+    end: 1050,
     narration: 'Silêncio. Do tipo que tem dono.',
     emphasis: ['dono'],
     caption: 'Silêncio do tipo que tem dono',
@@ -144,15 +144,15 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'reveal',
-    start: 1020,
-    end: 1200,
+    start: 1050,
+    end: 1230,
     narration: 'A porta abriu sozinha.',
     emphasis: ['sozinha'],
     caption: 'A porta abriu sozinha',
     sfx: ['creak.mp3', 'sting.mp3'],
     camera: {type: 'shake', intensity: 9},
     stage: 'door-open',
-    wipeAt: 1026,
+    wipeAt: 1056,
     actions: [
       // Reveal: os dois saem da boca do vão. Em 0,35/0,92 eles tapavam
       // exatamente os olhos (z=0,82) e o payoff do beat sumia.
@@ -162,8 +162,8 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'gato',
-    start: 1200,
-    end: 1380,
+    start: 1230,
+    end: 1398,
     narration: 'Era um gato. Preto. Com cara de dono da rua.',
     emphasis: ['gato'],
     caption: 'Era um gato preto e mandão',
@@ -178,7 +178,7 @@ export const CIDADE_BEATS: Beat[] = [
   },
   {
     id: 'padaria',
-    start: 1380,
+    start: 1398,
     end: 1560,
     narration: 'A rua sem mapa era o fundo da padaria. O gato mora lá.',
     emphasis: ['padaria'],
@@ -186,7 +186,7 @@ export const CIDADE_BEATS: Beat[] = [
     sfx: ['pop.mp3'],
     camera: {type: 'pull', from: 1.14, to: 1.0, targetX: 0.0},
     stage: 'room',
-    wipeAt: 1386,
+    wipeAt: 1404,
     actions: [
       {characterId: 'rex', pose: 'celebrate', expression: 'happy', fromX: -0.6, toX: -0.6, facing: 1, depth: 0.7},
       {characterId: 'sombra', pose: 'idle', expression: 'happy', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},

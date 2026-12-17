@@ -246,6 +246,7 @@ const rel = OUT.replace(`${ROOT}/`, '');
 const summary =
   `${rel} ${d.width}x${d.height} ${d.fps}fps ${d.duration.toFixed(3)}s ${d.codec}/${d.pixFmt}/${d.colorRange}` +
   ` ${(d.size / 1048576).toFixed(1)}MB` +
+  ` audio[${audioInfo}]` +
   (psnrValue !== null ? ` PSNR ${psnrValue.toFixed(1)}dB` : '') +
   ` (master ${(m.size / 1048576).toFixed(1)}MB)`;
 
