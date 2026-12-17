@@ -679,6 +679,36 @@ Regras que o preview aprendeu na marra:
 7. Muitas `PointLight` custam por FRAGMENTO em cada material: 7–9 luzes com
    alcance maior iluminam melhor e rodam mais solto que 14 luzes fracas.
 
+### 13.3.2 Render do vídeo 3D (`scripts/render-house.mjs`)
+
+O preview é para olhar; a ENTREGA é o vídeo. Mesmo conteúdo, sem depender do
+aparelho de quem assiste:
+
+```bash
+node scripts/serve-site.mjs                    # preview em :4173
+node scripts/render:casa                     # 2790 quadros 1080x1920 a 30 fps
+node scripts/casa:still 0,60,78               # quadros soltos no enquadramento do vídeo
+```
+
+* cada quadro é `window.__captureFrame(t)` com `t = quadro/30` — a câmera é
+  função pura de `t`, então o vídeo é EXATAMENTE o tour do preview;
+* legenda queimada pelo próprio canvas (`drawCaptions`): o ffmpeg do Remotion
+  não traz fontconfig, `drawtext` não existe nesse ambiente;
+* áudio: 10 VO posicionados por `adelay` + trilha em laço com fade no fim,
+  mixados em `.wav` (o build do ffmpeg daqui não tem muxer ipod/m4a);
+* encode `libx264 -crf 18`, `scale=out_range=limited` + `color_range tv`
+  (a mesma armadilha de `finalize-video.mjs`: `yuvj420p` abre lavado).
+
+**Custo medido (2 vCPU, swangle):** ~2,1 s/quadro a 1080x1920 — 93 s de vídeo
+custam ~1h40. Três coisas mudam esse número em ordem de grandeza:
+
+1. `MeshPhysicalMaterial` com `transmission` (vidro/mel) força o renderer a
+   desenhar a cena inteira de novo num render target **a cada quadro** → use
+   `transparent + opacity`;
+2. `PointLight` a 12 cm do teto estoura o teto inteiro (1/d²) → `SpotLight`
+   apontado para baixo, um por ambiente;
+3. parede/piso/teto não precisam de PBR: Lambert na área grande da tela.
+
 ### 13.3.1 Personagem 3D original (o limite de IP continua valendo)
 
 O urso é um **teddy original**: pelúcia dourada, camiseta vermelha de manga
