@@ -803,6 +803,40 @@ Arquitetura que impede a repetição (isto é o que a skill passa a exigir):
    entrada do urso, urso parado, pegada, pote erguido, último plano, TV ligada.
    Still é 4 s; render é 60 min.
 
+### 13.3.5 Os QUATRO gates de qualidade do vertical (v5) — viraram código
+
+O pedido do usuário chegou como checklist subjetivo ("legenda curta", "nada na
+frente do personagem", "sem plano parado"). Checklist subjetivo não sobrevive a
+80 minutos de render: cada item virou um portão executável, rodado ANTES.
+
+| gate | regra | quem reprova |
+|---|---|---|
+| 1 | legenda de 3–6 palavras, ≤ 2 linhas, acima da UI do TikTok, contínua | `node scripts/audit-captions.mjs` |
+| 1 | **zero** título de capítulo na faixa central | o mesmo (procura `beat.title` no código) |
+| 2 | cada frase de AÇÃO tem still de conferência no quadro exato | `node scripts/action-stills.mjs` → `out/stills/` |
+| 3 | nada entre a câmera e o urso quando ele deve aparecer | `node scripts/audit-sightline.mjs` (5 raios na cabeça) |
+| 4 | nenhuma janela de 1 s parada > 2 s; enquadramento muda a cada 2–3 s | `/tmp/pacing` + olho nos stills |
+| 4 | fim segurado no urso, fade de 0,8 s (sem corte no escuro) | o still de 92,2 s |
+
+**Como a legenda virou karaokê.** `chunkWords()` fatia a frase do bloco em
+pedaços de 3–6 palavras cortando na pontuação, e reequilibra quando sobra 1–2
+(um "não corra." sozinho reprova). O pedaço dura até o começo do próximo — sem
+isso sobrava um buraco de 0,23 s em toda troca de bloco. A fonte é escolhida
+para caber em 2 linhas (de 0,056W a 0,032W) e a base fica a 80% da altura.
+
+**Cortes secos.** Dois nós no mesmo instante (`t` e `t+0,0001`) com
+enquadramentos diferentes: o trajeto salta num quadro. `CUTS` em `plan.js` é a
+lista; `analyze-path` e `plan-bear` ignoram ±0,12 s em volta deles — senão o
+corte aparece como "aceleração infinita" e o portão reprova o filme por causa da
+tesoura. Um corte só presta se cair em cima de uma virada de bloco e se o quadro
+de chegada for melhor que o de saída: o primeiro teste caiu num retângulo de
+reboco (o olhar mirava uma parede a 1,5 m).
+
+**Pulso nos trechos sem personagem.** Queda de exposição (não só do SpotLight —
+o bulbo emissivo é fundido no `mergeStatic` e continua brilhando) + creak no SFX
+no mesmo instante. `lightFx(t)` no `plan.js` é a fonte; se o som não bater junto,
+a queda de luz parece falha de render.
+
 ### 13.3.1 Personagem 3D original (o limite de IP continua valendo)
 
 O urso é um **teddy original**: pelúcia dourada, camiseta vermelha de manga
