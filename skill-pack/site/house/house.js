@@ -516,7 +516,13 @@ export function buildHouse() {
   scene.add(island);
   const pot = honeyPot(mats, true);
   pot.position.set(-5.45, 0.965, -3.15);
-  pot.scale.setScalar(1.35);
+  pot.scale.setScalar(0.62); // pote de 9,5 x 12 cm: cabe numa palma de 7 cm (era 15 x 19 cm, um balde)
+  // O pote é PEGÁVEL: se o merge estático engolir as peças dele (a tampa é
+  // `mats.metal`, compartilhado com meio mundo), a tampa fica no balcão quando
+  // o pote sobe na mão. Foi o que aconteceu no primeiro still da pegada.
+  pot.traverse((o) => {
+    o.userData.noMerge = true;
+  });
   scene.add(pot);
   const clutter1 = kit.kitchenClutter(mats);
   clutter1.position.set(-8.35, 0.92, -2.9);

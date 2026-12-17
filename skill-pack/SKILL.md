@@ -741,6 +741,59 @@ Regras que ficam valendo para qualquer roteiro nesta casa:
    aparecimentos, coração no fim. Silêncio em vídeo de terror parece arquivo
    corrompido.
 
+### 13.3.4 O SEGUNDO render reprovado — "urso, câmera e mão" (v4)
+
+O usuário reprovou o v3 palavra por palavra: *"o urso não tem animação, ele
+desaparece e aparece do nada; o personagem dá zoom do nada ou se aproxima do
+urso demais e atravessa objetos; o personagem não pega nada na mão; o que está
+em primeira pessoa é a pessoa e não o urso; corrija a skill também para não
+gerar essa coisa horrível"*. Cinco defeitos, cinco causas — e nenhuma delas era
+"falta de talento do render": eram **dados** (trajeto e cues) que ninguém media.
+
+| defeito | causa real | como provar que está resolvido |
+|---|---|---|
+| "o urso não tem animação, aparece e some do nada" | as pernas eram cápsulas soldadas no corpo (o urso deslizava) e o cue acendia/apagava o grupo com o quadro já em cima dele | `bearPose()` move pernas, braços, tronco e cabeça a partir de um `phase` acumulado; `scripts/plan-bear.mjs` e `scripts/analyze-path.mjs` provam que ele ENTRA e SAI escondido (fora do quadro **ou** atrás de parede/móvel) |
+| "dá zoom do nada / se aproxima demais" | o alvo do olhar passava por dentro da câmera (de -14,4 para -6,4 com a lente em -10,6): a direção girava **587°/s** e as keyframes "puxavam" o olho para perto do urso | `plan-bear.mjs` mede o giro quadro a quadro e falha acima de 150°/s; a distância ao urso tem piso próprio (abaixo) |
+| "atravessa objetos" | o trajeto raspava em 0,23 m (batente do corredor / quina da ilha) | `analyze-path.mjs` exige folga ≥ **0,35 m** até qualquer collider, a 30 fps, e passou a falhar com exit 1 |
+| "o personagem não pega nada na mão" | o pote era cenário: nenhum código o colocava numa mão | `POT_BEAT` + `toCam()`: a mão direita desce até o pote, agarra (`attach` preserva a pose no MUNDO — o vidro não anda um pixel) e ERGUE 0,4 m com o pote na mão |
+| "em primeira pessoa é a pessoa e não o urso" | `makePaws()` era pata de pelúcia (garras, almofada), herança da ideia de "você é o urso" | `makePaws()` agora é **mão humana**: antebraço com manga e punho, palma arredondada, 4 dedos com unha e nós, polegar. O urso é a AMEAÇA que entra em quadro |
+
+Arquitetura que impede a repetição (isto é o que a skill passa a exigir):
+
+1. **O plano é dado, não código de render.** `site/house/plan.js` guarda `PATH`
+   (câmera), `BEAR_CUES` (urso, em nós `{t,x,z,off|face}`), `POT_BEAT` (pegada)
+   e as funções puras `cameraAt(t)`, `bearAt(t)`, `toCam(t,p)`. O preview, o
+   render **e os gates** leem o MESMO arquivo — não existe "câmera do vídeo
+   diferente da câmera do teste".
+2. **Três portões, todos antes do render (custo: 1 min):**
+   * `node scripts/plan-bear.mjs` — roda em node puro (sem navegador): giro máx
+     da câmera, distância ao urso, janela em que ele está em quadro.
+   * `node scripts/analyze-path.mjs` — no navegador, 30 fps: folga ≥ 0,35 m,
+     trancos, distância ao urso, e **entrada/saída escondida** (ângulo fora da
+     lente + oclusão por collider).
+   * `node scripts/audit-path.mjs` — o olho nunca dentro de caixa sólida.
+   Nenhum dos três é opcional. Falhou → corrige o PLANO, não o render.
+3. **O urso nunca chega a menos de 3 m** (o gate usa **3,4 m**, para o corpo
+   dele não encostar na regra). Antes de mover uma keyframe da câmera, rode
+   `plan-bear`: é ele que diz se a nova posição quebrou a distância.
+4. **Toda aparição é um caminho, não um `visible = true`.** O nó de entrada
+   fica atrás de parede/móvel ou fora da abertura da lente; o de saída idem. Se
+   o roteiro precisa que ele "surja", ele surge **andando de fora do quadro** —
+   fade não resolve e `visible` no meio do quadro é pop.
+5. **Alvo do olhar nunca a menos de ~2 m da lente.** Girar com alvo curto é a
+   receita do chicote (0,95 m → 587°/s). Para virar 180°, use 3+ keyframes e
+   alvos intermediários longos (parede, vão, móvel a 3-6 m).
+6. **Vão de porta se atravessa pelo MEIO.** O olho a 0,2 m do batente é
+   "atravessar parede" para quem assiste: `z` do vão, não a beirada.
+7. **Objeto de história é objeto pegável.** Se a narração manda pegar/erguer/
+   encostar algo, esse objeto tem de sair de `scene` para a mão em cena — e com
+   `userData.noMerge` em todas as peças, senão o merge estático deixa a tampa
+   no balcão quando o pote sobe (aconteceu, e um still de 4 s mostrou).
+8. **Antes de renderizar, gere 6 stills no enquadramento do vídeo**
+   (`node scripts/render-house.mjs --stills 25,30.5,51.5,59.9,62.5,92 --no-encode`):
+   entrada do urso, urso parado, pegada, pote erguido, último plano, TV ligada.
+   Still é 4 s; render é 60 min.
+
 ### 13.3.1 Personagem 3D original (o limite de IP continua valendo)
 
 O urso é um **teddy original**: pelúcia dourada, camiseta vermelha de manga

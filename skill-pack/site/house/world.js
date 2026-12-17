@@ -848,18 +848,27 @@ export function makeBear({height = 2.0} = {}) {
   }
 
   // ── PERNAS curtas + pés grandes ────────────────────────────────────────
+  // Cada perna é um Group com pivô no QUADRIL: sem isso a perna é uma cápsula
+  // soldada no corpo e o urso anda deslizando (defeito do v3: "urso não tem
+  // animação"). Girar `rotation.x` do grupo = passada.
+  const legs = [];
+  const HIP_Y = 0.64;
   for (const s of [-1, 1]) {
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.185, 0.26, 6, 14), mats.fur);
-    leg.position.set(s * 0.26, 0.36, 0);
-    body.add(leg);
+    const leg = new THREE.Group();
+    leg.position.set(s * 0.26, HIP_Y, 0);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.185, 0.26, 6, 14), mats.fur);
+    thigh.position.y = 0.36 - HIP_Y;
+    leg.add(thigh);
     const foot = sphere(0.21, mats.furDark, 20);
     foot.scale.set(1, 0.72, 1.35);
-    foot.position.set(s * 0.26, 0.13, 0.05);
-    body.add(foot);
+    foot.position.set(0, 0.13 - HIP_Y, 0.05);
+    leg.add(foot);
     const sole = sphere(0.185, mats.muzzle, 16);
     sole.scale.set(0.92, 0.32, 1.2);
-    sole.position.set(s * 0.26, 0.055, 0.08);
-    body.add(sole);
+    sole.position.set(0, 0.055 - HIP_Y, 0.08);
+    leg.add(sole);
+    body.add(leg);
+    legs.push(leg);
   }
 
   // mancha clara da barriga (o "peito" do urso de pelúcia)
@@ -894,6 +903,7 @@ export function makeBear({height = 2.0} = {}) {
   root.userData.body = body;
   root.userData.head = head;
   root.userData.arms = arms;
+  root.userData.legs = legs;
   root.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = true;
@@ -904,116 +914,132 @@ export function makeBear({height = 2.0} = {}) {
 }
 
 /**
- * Patas em primeira pessoa, presas à câmera.
+ * Passada do urso. `phase` em radianos (2π = dois passos), `swing` em rad.
  *
- * A mão é o corpo do personagem: fica a ~0,9 m da lente, então precisa de
- * detalhe de verdade — 4 dedos + polegar, almofadas (pad), garras curvas,
- * costura entre os dedos, pelo no punho e a barra da manga. Tudo em geometria
- * barata (capsule/sphere), porque isso roda em cada quadro.
+ * Sem isso o urso desliza pela casa como um recorte colado — foi o defeito
+ * nº 1 do v3. Aqui: pernas alternadas, braços em contrafase, tronco subindo e
+ * descendo duas vezes por ciclo e cabeça que pode olhar para a câmera.
+ */
+export function bearPose(root, phase, swing = 0.5, {headYaw = 0, lookUp = 0, lean = 0, armSwing = 1} = {}) {
+  const ud = (root && root.userData) || {};
+  const sn = Math.sin(phase);
+  const cs = Math.cos(phase);
+  if (ud.legs) {
+    ud.legs[0].rotation.x = sn * swing;
+    ud.legs[1].rotation.x = -sn * swing;
+  }
+  if (ud.arms) {
+    ud.arms[0].rotation.x = -0.05 - sn * swing * 0.8 * armSwing;
+    ud.arms[1].rotation.x = -0.05 + sn * swing * 0.8 * armSwing;
+  }
+  if (ud.body) {
+    ud.body.position.y = Math.abs(cs) * 0.04 - 0.02;
+    ud.body.rotation.z = sn * 0.022;
+    ud.body.rotation.x = lean;
+  }
+  if (ud.head) {
+    ud.head.rotation.y = headYaw;
+    ud.head.rotation.x = lookUp;
+  }
+}
+
+/**
+ * MÃOS em primeira pessoa, presas à câmera.
+ *
+ * Antes eram PATAS de urso — mas neste roteiro quem assiste é uma PESSOA (o
+ * urso é a ameaça que aparece na casa). Pata de pelúcia fazia o vídeo parecer
+ * jogo de ursinho. Agora: antebraço com manga, munheca, dorso da mão, 4 dedos
+ * com unha, polegar e as dobras do nó — pele, não pelo.
+ *
+ * A mão DIREITA é a que pega o pote de mel: a palma fica virada para cima.
  */
 export function makePaws() {
   const g = new THREE.Group();
-  const bump = furBump(9);
-  const fur = new THREE.MeshStandardMaterial({color: PAL.furDark, roughness: 0.94, bumpMap: bump, bumpScale: 0.008});
-  const furLight = new THREE.MeshStandardMaterial({color: PAL.fur, roughness: 0.92, bumpMap: bump, bumpScale: 0.008});
-  const pad = new THREE.MeshStandardMaterial({color: 0xc9a07a, roughness: 0.85});
-  const claw = new THREE.MeshStandardMaterial({color: 0x2a211b, roughness: 0.4, metalness: 0.1});
-  const sleeve = new THREE.MeshStandardMaterial({color: PAL.shirt, roughness: 0.85});
+  const skin = new THREE.MeshStandardMaterial({color: 0xb87a5a, roughness: 0.82});
+  const skinDark = new THREE.MeshStandardMaterial({color: 0x9a6248, roughness: 0.84});
+  const nail = new THREE.MeshStandardMaterial({color: 0xd9bda9, roughness: 0.45});
+  const sleeve = new THREE.MeshStandardMaterial({color: 0x2b3340, roughness: 0.9});
+  const cuff = new THREE.MeshStandardMaterial({color: 0x222a35, roughness: 0.95});
 
   for (const s of [-1, 1]) {
     const arm = new THREE.Group(); // origem = munheca
+    const right = s > 0;
 
-    // antebraço (cápsula) + barra da manga
-    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.34, 8, 16), fur);
-    fore.rotation.x = Math.PI * 0.45;
-    fore.position.set(0, -0.16, 0.07);
+    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.26, 6, 14), skin);
+    fore.rotation.x = Math.PI * 0.44;
+    fore.position.set(0, -0.03, 0.13);
     arm.add(fore);
-    const cuff = cyl(0.075, 0.07, 0.06, sleeve, 16);
-    cuff.rotation.x = Math.PI * 0.45;
-    cuff.position.set(0, -0.31, 0.16);
-    arm.add(cuff);
+    const slv = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.2, 6, 14), sleeve);
+    slv.rotation.x = Math.PI * 0.44;
+    slv.position.set(0, -0.09, 0.22);
+    arm.add(slv);
+    const cu = new THREE.Mesh(new THREE.TorusGeometry(0.049, 0.011, 8, 18), cuff);
+    cu.rotation.x = Math.PI * 0.5 - 0.44;
+    cu.position.set(0, -0.035, 0.13);
+    arm.add(cu);
 
-    // palma
-    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.098, 20, 16), fur);
-    palm.scale.set(1.05, 0.72, 1.18);
+    // palma ARREDONDADA (caixa virava um tijolo no close-up): esfera achatada
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.05, 18, 14), skin);
+    palm.scale.set(0.92, 0.42, 1.12);
+    palm.position.set(0, 0.012, -0.022);
     arm.add(palm);
-    const palmPad = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), pad);
-    palmPad.scale.set(1.15, 0.5, 1.1);
-    palmPad.position.set(0, -0.045, 0.02);
-    arm.add(palmPad);
+    const thenar = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 10), skin);
+    thenar.scale.set(1.1, 0.7, 1.3);
+    thenar.position.set(-s * 0.036, 0.012, -0.045);
+    arm.add(thenar);
 
-    // 4 dedos com almofada, costura e garra
-    for (let i = 0; i < 4; i++) {
-      const a = -0.26 + i * 0.175; // leque
+    for (let i2 = 0; i2 < 4; i2++) {
       const finger = new THREE.Group();
-      const seg = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.07, 6, 12), fur);
+      const len = 0.058 - Math.abs(i2 - 1.2) * 0.007;
+      const seg = new THREE.Mesh(new THREE.CapsuleGeometry(0.0115, len, 5, 10), skin);
       seg.rotation.x = Math.PI / 2;
-      seg.position.set(0, 0, 0.055);
+      seg.position.set(0, 0, -len / 2 - 0.012);
       finger.add(seg);
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.031, 12, 10), fur);
-      tip.position.set(0, 0, 0.1);
-      finger.add(tip);
-      const padF = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 8), pad);
-      padF.scale.set(1, 0.6, 1);
-      padF.position.set(0, -0.022, 0.098);
-      finger.add(padF);
-      const cl = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.03, 8), claw);
-      cl.rotation.x = Math.PI * 0.62;
-      cl.position.set(0, 0.012, 0.125);
-      finger.add(cl);
-      finger.position.set(a * 0.32, 0.012, 0.055);
-      finger.rotation.y = a;
+      const n = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.006, 0.014), nail);
+      n.position.set(0, 0.011, -len - 0.016);
+      finger.add(n);
+      // dedos À FRENTE da palma e curvados para cima: no close-up da pegada eles
+      // aparecem na frente do vidro (antes ficavam DENTRO do pote, invisíveis)
+      finger.position.set((i2 - 1.5) * 0.0225, 0.014, -0.085);
+      finger.rotation.set(-0.95 - i2 * 0.04, (i2 - 1.5) * 0.05, 0);
       arm.add(finger);
     }
 
-    // polegar
     const thumb = new THREE.Group();
-    const tSeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.06, 6, 12), fur);
-    tSeg.rotation.z = Math.PI / 2.4;
-    thumb.add(tSeg);
-    const tTip = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), fur);
-    tTip.position.set(-0.06, 0.01, 0.02);
-    thumb.add(tTip);
-    const tPad = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), pad);
-    tPad.position.set(-0.062, -0.015, 0.035);
-    thumb.add(tPad);
-    thumb.position.set(s * 0.085, -0.02, 0.01);
-    thumb.rotation.y = s * 1.1;
+    const tseg = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 0.045, 5, 10), skin);
+    tseg.rotation.z = Math.PI * 0.42;
+    tseg.position.set(-s * 0.026, 0, 0);
+    thumb.add(tseg);
+    const tnail = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.006, 0.014), nail);
+    tnail.position.set(-s * 0.048, 0.004, 0.006);
+    thumb.add(tnail);
+    thumb.position.set(-s * 0.042, 0.012, -0.062);
+    thumb.rotation.y = s * 0.55;
     arm.add(thumb);
 
-    // dobras de nós (3 sulcos finos) — é isso que faz a mão parecer mão
-    for (let i = 0; i < 3; i++) {
-      const crease = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.004, 5, 12, Math.PI), fur);
-      crease.rotation.set(Math.PI / 2, 0, Math.PI * (0.15 + i * 0.2));
-      crease.position.set(-0.045 + i * 0.045, 0.03, 0.045);
+    for (let i2 = 0; i2 < 3; i2++) {
+      const crease = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0022, 4, 10, Math.PI), skinDark);
+      crease.rotation.set(-Math.PI / 2, 0, 0);
+      crease.position.set((i2 - 1) * 0.026, 0.0, -0.058);
       arm.add(crease);
     }
-    // sulcos da almofada grande
-    for (let i = 0; i < 2; i++) {
-      const groove = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.004, 0.05), pad);
-      groove.position.set(-0.016 + i * 0.032, -0.02, 0.05);
-      arm.add(groove);
-    }
 
-    // tufo de pelo no punho (detalhe que aparece no escuro)
-    for (let i = 0; i < 5; i++) {
-      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.06, 6), furLight);
-      const a = -0.5 + i * 0.25;
-      tuft.position.set(Math.sin(a) * 0.07, -0.02, -0.07);
-      tuft.rotation.set(Math.PI * 0.45, 0, a);
-      arm.add(tuft);
+    if (right) {
+      arm.position.set(0.2, -0.3, -0.5);
+      arm.rotation.set(0.28, -0.16, -0.1);
+      arm.userData.holds = true;
+    } else {
+      arm.position.set(-0.24, -0.33, -0.52);
+      arm.rotation.set(0.3, 0.2, 0.12);
     }
-
-    arm.position.set(s * 0.3, -0.26, -0.78);
-    arm.rotation.set(0.14, s * 0.2, s * 0.16);
-    arm.scale.setScalar(0.85);
+    arm.scale.setScalar(0.95);
     g.add(arm);
   }
-  g.traverse((o) => {
-    if (o.isMesh) o.castShadow = false;
-  });
   return g;
 }
+
+/** Onde o pote de mel senta na palma direita (espaço local da mão). */
+export const POT_IN_HAND = [0, 0.055, -0.03];
 
 // ─────────────────────────────────────────── mobiliário extra (casa cheia)
 export function armchair(mats) {

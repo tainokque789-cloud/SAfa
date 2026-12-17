@@ -14,6 +14,8 @@
 
 import * as THREE from '../vendor/three.module.js';
 import {buildHouse} from './house.js';
+import {bearPose, POT_IN_HAND} from './world.js';
+import {PATH, BEAR_CUES, TOTAL as TOTAL_S, cameraAt as planCameraAt, bearAt, toCam, POT_BEAT} from './plan.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -72,7 +74,8 @@ export const BEATS = [
   },
 ];
 
-const TOTAL = BEATS[BEATS.length - 1].end; // 93 s (23 s de introdução + 70 s)
+const TOTAL = TOTAL_S; // 93 s — a fonte da verdade é site/house/plan.js
+if (Math.abs(BEATS[BEATS.length - 1].end - TOTAL) > 0.01) console.warn('[casa] grade dos beats ≠ plano');
 
 /** Palavras do beat com início/fim em segundos (proporcional ao tamanho). */
 function wordTimings(beat) {
@@ -92,99 +95,9 @@ function wordTimings(beat) {
 
 const TIMED = BEATS.map((b) => ({...b, words: wordTimings(b)}));
 
-// ───────────────────────────────────────────────────── onde o urso APARECE
-// Em primeira pessoa quem assiste É o urso, então o corpo dele não aparece —
-// só no espelho. Isso deixava o vídeo sem urso nenhum. Estes três cues põem o
-// OUTRO urso na casa, nos lugares que a câmera já está olhando, e cada um
-// aparece quando a parede ainda esconde o ponto (sem "pop" no meio do quadro):
-//   · 23 s  cozinha — é literalmente o beat "se você ver o urso na sua cozinha"
-//   · 50 s  garagem — ele já estava ali quando a porta abre
-//   · 86 s  quarto  — o último plano termina com ele encarando você
-const BEAR_CUES = [
-  {from: 23.0, to: 33.6, pos: [-7.7, 0, -2.35], yaw: Math.PI / 2},
-  {from: 50.0, to: 53.2, pos: [-14.4, 0, -4.5], yaw: Math.PI / 2},
-  {from: 86.0, to: 93.0, pos: [7.3, 0, 3.85], yaw: Math.PI},
-];
-
-// ─────────────────────────────────────────────────────────── roteiro de câmera
-// pos = olho (y é sempre a altura do olho), look = alvo do olhar.
-const PATH = [
-  // ── INTRO (0–23 s): sala → porta → corredor → porta da cozinha → entra
-  // O primeiro quadro é o que decide se o vídeo é assistido: a câmera começa
-  // SENTADA no sofá, atrás do encosto, olhando a TV (é o que a narração diz:
-  // "a televisão perde o sinal"). A versão anterior começava em (x=-3,4 z=6,2)
-  // e o encosto do sofá cortava o quadro na diagonal.
-  {t: 0.0, pos: [-4.15, 1.54, 3.55], look: [-8.3, 1.12, 3.62]},
-  {t: 3.2, pos: [-4.25, 1.62, 3.62], look: [-8.3, 1.18, 3.54]},
-  // levanta e GIRA no lugar (sem passar por cima do sofá): o olhar varre a
-  // parede do fundo e para na porta do corredor
-  {t: 5.2, pos: [-4.32, 1.72, 3.95], look: [-7.0, 1.5, 5.5]},
-  {t: 6.6, pos: [-4.35, 1.72, 4.05], look: [-3.4, 1.55, 4.9]},
-  {t: 8.2, pos: [-4.3, 1.72, 4.15], look: [-1.6, 1.58, 4.0]},
-  {t: 9.0, pos: [-4.2, 1.72, 4.2], look: [-1.9, 1.6, 3.9]},
-  {t: 11.5, pos: [-2.4, 1.72, 3.9], look: [-1.1, 1.6, 3.9]},
-  {t: 13.5, pos: [-1.2, 1.72, 3.9], look: [0, 1.6, 2.8]},
-  {t: 15.2, pos: [-0.8, 1.72, 3.9], look: [0, 1.6, 2.4]},
-  {t: 16.8, pos: [-0.2, 1.72, 2.2], look: [0, 1.55, -0.4]},
-  {t: 19.5, pos: [-0.25, 1.72, 0.2], look: [-0.9, 1.6, -3.2]},
-  // passa pelo VÃO da cozinha (z = -4,2), não pela parede
-  {t: 21.3, pos: [-0.45, 1.72, -4.15], look: [-1.6, 1.6, -4.2]},
-  {t: 23.0, pos: [-2.0, 1.72, -4.2], look: [-4.4, 1.55, -4.2]},
-  // ── aviso: varre a cozinha
-  {t: 26.0, pos: [-3.0, 1.72, -4.0], look: [-7.0, 1.45, -4.0]},
-  {t: 29.5, pos: [-4.6, 1.72, -3.8], look: [-8.4, 1.4, -3.2]},
-  {t: 33.0, pos: [-5.4, 1.72, -3.5], look: [-8.6, 1.35, -2.4]},
-  // ── regra: bancada e ilha
-  {t: 35.5, pos: [-4.8, 1.72, -3.0], look: [-8.2, 1.3, -2.6]},
-  {t: 38.5, pos: [-4.2, 1.7, -2.6], look: [-5.5, 1.05, -3.2]},
-  {t: 42.667, pos: [-3.0, 1.72, -2.9], look: [-1.0, 1.6, -3.4]},
-  // ── passos: corredor → garagem
-  {t: 44.5, pos: [-1.5, 1.72, -3.9], look: [-0.9, 1.6, -4.2]},
-  {t: 46.5, pos: [-0.3, 1.72, -4.1], look: [-6.0, 1.5, -4.9]},
-  // a bancada da cozinha ocupa x -8,9..-8,3 em z -4,9..-1,1 e fica na frente
-  // da porta da garagem: o trajeto passa pela FOLGA ao norte dela (z ≈ -5,1),
-  // senão a câmera atravessava armário e fogão (era o "atravessa a parede")
-  {t: 48.5, pos: [-4.2, 1.72, -4.2], look: [-9.4, 1.4, -4.2]},
-  {t: 50.5, pos: [-8.0, 1.72, -4.2], look: [-12.8, 1.3, -4.4]},
-  {t: 52.667, pos: [-10.6, 1.72, -4.0], look: [-14.4, 1.2, -4.5]},
-  // ── pote vazio: volta pelo mesmo vão e encara a ilha
-  {t: 54.5, pos: [-9.7, 1.72, -4.2], look: [-6.4, 1.25, -4.6]},
-  {t: 56.5, pos: [-7.2, 1.68, -4.2], look: [-5.9, 1.05, -3.3]},
-  {t: 59.0, pos: [-6.7, 1.6, -2.35], look: [-5.45, 1.0, -3.2]},
-  {t: 63.667, pos: [-6.2, 1.56, -2.05], look: [-5.45, 0.99, -3.2]},
-  // ── não olhe: corredor → banheiro
-  {t: 65.5, pos: [-3.8, 1.7, -3.2], look: [-1.0, 1.6, -3.9]},
-  {t: 67.5, pos: [-0.5, 1.72, -4.1], look: [3.2, 1.6, -4.6]},
-  {t: 69.5, pos: [2.3, 1.72, -4.5], look: [4.8, 1.55, -6.2]},
-  {t: 71.5, pos: [3.9, 1.7, -5.1], look: [4.6, 1.55, -6.9]},
-  {t: 73.333, pos: [4.3, 1.68, -5.7], look: [4.6, 1.5, -6.92]},
-  // ── ele fareja: colado no espelho
-  {t: 76.0, pos: [4.4, 1.66, -5.9], look: [4.6, 1.48, -6.94]},
-  {t: 79.0, pos: [4.45, 1.6, -5.97], look: [4.6, 1.45, -6.95]},
-  {t: 82.667, pos: [4.45, 1.58, -6.0], look: [4.6, 1.44, -6.95]},
-  // ── fim: quarto
-  {t: 85.0, pos: [4.6, 1.68, -5.2], look: [6.6, 1.6, -1.6]},
-  {t: 87.5, pos: [6.95, 1.7, -1.2], look: [7.0, 1.5, 1.2]},
-  {t: 93.0, pos: [7.0, 1.7, 1.2], look: [7.0, 1.1, 3.2]},
-];
-
-const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
-
-/** Câmera do tour: função pura de t (segundos). */
-export function cameraAt(t) {
-  const tt = clamp(t, 0, TOTAL);
-  let i = 0;
-  while (i < PATH.length - 2 && PATH[i + 1].t < tt) i++;
-  const a = PATH[i];
-  const b = PATH[i + 1];
-  const k = smooth((tt - a.t) / Math.max(0.0001, b.t - a.t));
-  const pos = V3(a.pos).lerp(V3(b.pos), k);
-  const look = V3(a.look).lerp(V3(b.look), k);
-  // respiração/andada: micro-oscilação determinística
-  pos.y += Math.sin(tt * 2.1) * 0.0035;
-  pos.x += Math.sin(tt * 1.3) * 0.002;
-  return {pos, look};
-}
+/** Câmera do tour (reexportada do plano): {pos:[x,y,z], look:[x,y,z]}. */
+export const cameraAt = planCameraAt;
+export {BEAR_CUES};
 
 // ──────────────────────────────────────────────────────────────────── o app
 export function start() {
@@ -213,7 +126,9 @@ export function start() {
   paws.scale.setScalar(0.9);
   camera.add(paws);
   // luzinha na câmera para as patas não ficarem invisíveis no escuro
-  const camLight = new THREE.PointLight(0xffd2a0, 1.1, 3.2, 2);
+  // luz da câmera: só para a mão não sumir no escuro. Com 1,1 de intensidade a
+  // 0,4 m ela ESTOURAVA o braço em branco no close-up da pegada.
+  const camLight = new THREE.PointLight(0xffd2a0, 0.5, 2.6, 2);
   camLight.position.set(0, -0.1, 0.2);
   camera.add(camLight);
 
@@ -430,6 +345,71 @@ export function start() {
   }
   resize();
 
+  // ── MÃOS + POTE ────────────────────────────────────────────────────────
+  // Defeito do v3: "o personagem não pega nada na mão". Aqui a mão DIREITA sai
+  // do repouso, desce até o pote na ilha, agarra (o pote passa a ser filho da
+  // mão — `attach` preserva a pose no MUNDO, então o vidro não anda nenhum
+  // pixel no instante da pegada) e ergue 0,4 m trazendo o pote para perto da
+  // lente. Tudo é função de t: o mesmo t dá o mesmo quadro.
+  const potHome = world.pot.position.clone();
+  const potScaleHome = world.pot.scale.x;
+  const POT_LOCAL = toCam(POT_BEAT.grab, [potHome.x, potHome.y, potHome.z]);
+  const HAND_SCALE = 0.8;
+  const HANDS_BASE = [
+    {x: -0.27, y: -0.32, z: -0.62},
+    {x: 0.25, y: -0.29, z: -0.62},
+  ];
+  const HELD = {x: 0.1, y: -0.19, z: -0.66};
+  const DOWN_OUT = {x: 0.16, y: -0.7, z: -0.55};
+  let holdingPot = false;
+  // a mão da pegada gira ~40° para a esquerda: os dedos vêm pelo lado do vidro
+  // (de frente eles ficavam escondidos atrás do pote e a mão virava uma espátula)
+  const ROT_POT = new THREE.Euler(0.2, -0.5, 0.02);
+  const PALM = new THREE.Vector3(0, 0.012, -0.022).multiplyScalar(HAND_SCALE).applyEuler(ROT_POT);
+  const GRAB_OFF = new THREE.Vector3(0, 0.028, -0.012); // vidro no meio da palma: os dedos fecham na frente dele
+  const GRAB_POS = new THREE.Vector3(POT_LOCAL[0], POT_LOCAL[1], POT_LOCAL[2]).add(GRAB_OFF).sub(PALM);
+
+  function poseHands(t) {
+    paws.scale.setScalar(HAND_SCALE);
+    const rh = paws.children[1]; // makePaws: [-1, 1] → 1 é a DIREITA
+    const bob = Math.sin(t * 1.9) * 0.007;
+    // durante a pegada a mão esquerda desce para fora do quadro: com a câmera
+    // inclinada 25° ela entrava na lente como um borrão branco
+    const potBeat = clamp((t - 56.2) / 0.8, 0, 1) * clamp((65.4 - t) / 0.8, 0, 1);
+    for (let i = 0; i < 2; i++) {
+      const b = HANDS_BASE[i];
+      const drop = i === 0 ? potBeat * 0.3 : 0;
+      paws.children[i].position.set(b.x, b.y - drop + bob + Math.sin(t * 6.4 + i * Math.PI) * 0.004, b.z);
+    }
+    if (t >= POT_BEAT.ready && t < POT_BEAT.drop + 0.05) {
+      const B = HANDS_BASE[1];
+      const grab = {x: GRAB_POS.x, y: GRAB_POS.y, z: GRAB_POS.z};
+      const lerp3 = (a, b, k) => ({x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k});
+      // a mão gira na direção do pote durante a aproximação
+      const yaw = ROT_POT.y * smooth((t - POT_BEAT.ready) / (POT_BEAT.grab - POT_BEAT.ready));
+      rh.rotation.set(ROT_POT.x * (yaw / ROT_POT.y || 0), yaw, ROT_POT.z * (yaw / ROT_POT.y || 0));
+      let p;
+      if (t < POT_BEAT.grab) p = lerp3(B, grab, smooth((t - POT_BEAT.ready) / (POT_BEAT.grab - POT_BEAT.ready)));
+      else if (t < POT_BEAT.rise) p = lerp3(grab, HELD, smooth((t - POT_BEAT.grab) / (POT_BEAT.rise - POT_BEAT.grab)));
+      else if (t < POT_BEAT.hold) p = {x: HELD.x, y: HELD.y + Math.sin(t * 1.7) * 0.006, z: HELD.z};
+      else p = lerp3(HELD, DOWN_OUT, smooth((t - POT_BEAT.hold) / (POT_BEAT.drop - POT_BEAT.hold)));
+      rh.position.set(p.x, p.y, p.z);
+    } else {
+      rh.rotation.set(0.28, -0.16, -0.1); // repouso (igual ao makePaws)
+    }
+    // posse do pote (idempotente: dá para arrastar a linha do tempo para trás)
+    if (t >= POT_BEAT.grab && !holdingPot) {
+      rh.attach(world.pot);
+      holdingPot = true;
+    } else if (t < POT_BEAT.grab && holdingPot) {
+      scene.attach(world.pot);
+      world.pot.position.copy(potHome);
+      world.pot.rotation.set(0, 0, 0);
+      world.pot.scale.setScalar(potScaleHome);
+      holdingPot = false;
+    }
+  }
+
   // ── loop ───────────────────────────────────────────────────────────────
   let last = performance.now();
   let acc = 0;
@@ -445,17 +425,12 @@ export function start() {
         if (state.t >= TOTAL) state.playing = false;
       }
       const {pos, look} = cameraAt(state.t);
-      camera.position.copy(pos);
-      camera.lookAt(look);
-      // MÃOS: o tour escondia as patas — o vídeo ficava sem "primeira pessoa".
-      // Balanço em função de t (não de dt) para o quadro ser determinístico.
-      // MÃOS na primeira pessoa: menores e mais baixas que no modo andar —
-      // a 0,78 m da câmera com fov 68 elas tomavam o terço de baixo inteiro
+      camera.position.set(pos[0], pos[1], pos[2]);
+      camera.lookAt(look[0], look[1], look[2]);
+      // MÃOS de PESSOA (não pata de urso): ficam presas à câmera, um pouco
+      // abaixo do quadro, e balançam em função de t (determinístico).
       paws.visible = true;
-      paws.scale.setScalar(0.6);
-      paws.children.forEach((arm, i) => {
-        arm.position.y = -0.33 + Math.sin(state.t * 6.4 + i * Math.PI) * 0.018;
-      });
+      poseHands(state.t);
       updateCaption(state.t);
       const where = roomAt(camera.position.x, camera.position.z);
       if (where !== lastRoom) {
@@ -468,12 +443,19 @@ export function start() {
         timeEl.textContent = stamp;
         lastStamp = stamp;
       }
-      // o corpo de QUEM ASSISTE não aparece; o outro urso sim (BEAR_CUES)
-      const cue = BEAR_CUES.find((c) => state.t >= c.from && state.t < c.to) ?? null;
-      world.bear.visible = Boolean(cue);
-      if (cue) {
-        world.bear.position.set(cue.pos[0], cue.pos[1], cue.pos[2]);
-        world.bear.rotation.y = cue.yaw;
+      // O URSO: posição e passada vêm de bearAt() (plan.js) — ele ENTRA ANDANDO
+      // e sai andando, sempre ≥3 m da lente. `bearPose` move pernas, braços,
+      // tronco e cabeça; sem isso ele desliza pela casa como um recorte.
+      const b = bearAt(state.t);
+      world.bear.visible = Boolean(b);
+      if (b) {
+        world.bear.position.set(b.pos[0], 0, b.pos[2]);
+        world.bear.rotation.y = b.yaw;
+        bearPose(world.bear, b.phase, clamp(b.speed * 0.36, 0.05, 0.55), {
+          headYaw: Math.sin(state.t * 0.55) * 0.14,
+          lookUp: -0.05,
+          lean: clamp(b.speed * 0.02, 0, 0.06),
+        });
       }
     } else if (state.mode === 'bear') {
       const o = state.orbit;
@@ -615,10 +597,13 @@ export function start() {
   window.__tick = (dt = 1 / 30) => tick(dt);
   window.__stats = () => ({...renderer.info.render, merge: world.mergeStats, pixelCap});
   // auditoria do trajeto: posição do olho em função de t (sem renderizar)
+  window.__cues = BEAR_CUES;
   window.__camAt = (t) => {
     const {pos, look} = cameraAt(t);
-    return {pos: pos.toArray(), look: look.toArray()};
+    return {pos: [...pos], look: [...look]};
   };
+  // estado do urso em t (mesma função que o render usa) — o portão confere
+  window.__bearAt = (t) => bearAt(t);
 
   // ──────────────────────────────────────── RENDER OFFLINE (vídeo de entrega)
   // O ffmpeg deste ambiente não tem fontconfig, então legenda queimada por
@@ -728,6 +713,16 @@ export function start() {
           x += w + L.space;
         }
       }
+    }
+
+    // FADE: 0,6 s abrindo e 0,9 s fechando. O vídeo termina com o urso em
+    // quadro (é o fim da história) — o fade fecha sem "pop".
+    const fade = Math.min(clamp((0.6 - t) / 0.6, 0, 1), clamp((TOTAL - t) / 0.9, 0, 1));
+    if (fade > 0.001) {
+      ctx.globalAlpha = fade;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
     }
 
     // fio de progresso, discreto, no pé do quadro

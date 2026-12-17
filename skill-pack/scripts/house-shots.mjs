@@ -36,6 +36,7 @@ for (const s of shots) {
       if (cfg.dist !== undefined) state.orbit.dist = cfg.dist;
       if (cfg.hidePaws) world.paws.visible = false;
     }
+    if (cfg.hidePaws) world.paws.visible = false;
     if (cfg.mode === 'walk') {
       if (cfg.pos) state.pos.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
       if (cfg.yaw !== undefined) state.yaw = cfg.yaw;
