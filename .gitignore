@@ -16,3 +16,6 @@ node_modules/
 **/site/media/
 # vendor servido ao navegador (copiado do node_modules no boot)
 **/site/vendor/
+
+# vídeo de entrega (51 MB) — fica no disco, não no histórico
+**/VIDEO-casa-do-urso-93s.mp4

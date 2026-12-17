@@ -29,7 +29,8 @@
     "site:stats": "node scripts/house-stats.mjs",
     "proof:cozinha": "bash scripts/render-proof.sh --story cozinha",
     "render:casa": "node scripts/render-house.mjs",
-    "casa:still": "node scripts/render-house.mjs --url \"http://127.0.0.1:4173/?aa=0\" --stills"
+    "casa:still": "node scripts/render-house.mjs --url \"http://127.0.0.1:4173/?aa=0\" --stills",
+    "video": "node scripts/serve-video.mjs --port 4174"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",
