@@ -27,37 +27,52 @@ const smooth = (x) => {
 // 50.333,59.667,70). `dur` é a duração REAL do mp3 (ffprobe), usada para
 // distribuir as palavras — legenda acompanha a voz, não o contrário.
 export const BEATS = [
+  // ── INTRODUÇÃO: o personagem está na SALA e só chega na cozinha no 23º s.
+  // (o roteiro antigo começava na cozinha com o personagem já lá dentro)
   {
-    id: 'aviso', start: 0, end: 10, room: 'corredor', title: 'NÃO SE MOVA', dur: 8.688,
+    id: 'int-sala', start: 0, end: 9, room: 'sala', title: 'A CASA FICA QUIETA', dur: 8.016,
+    text: 'Você está na sala quando a casa fica quieta. A televisão perde o sinal e ninguém trocou de canal.',
+  },
+  {
+    id: 'int-corredor', start: 9, end: 16.8, room: 'corredor', title: 'O CHEIRO', dur: 6.816,
+    text: 'Você levanta. O corredor está mais escuro do que ontem, e tem um cheiro doce vindo da cozinha.',
+  },
+  {
+    id: 'int-cozinha', start: 16.8, end: 23, room: 'cozinha', title: 'A PORTA ABERTA', dur: 5.208,
+    text: 'A porta da cozinha está aberta e a luz está acesa. Alguém esteve aqui.',
+  },
+  // ── A PARTIR DAQUI: os 7 blocos originais, agora começando na cozinha ────
+  {
+    id: 'aviso', start: 23, end: 33, room: 'cozinha', title: 'NÃO SE MOVA', dur: 8.688,
     text: 'Se você ver o urso na sua cozinha no escuro, não corra. Fique imóvel e encoste o mel no chão.',
   },
   {
-    id: 'regra', start: 10, end: 19.667, room: 'sala', title: 'ESCUTE', dur: 8.448,
+    id: 'regra', start: 33, end: 42.667, room: 'cozinha', title: 'ESCUTE', dur: 8.448,
     text: 'Ele não corre atrás de quem foge. Ele segue o som da respiração. E odeia quando você tenta esconder o doce.',
   },
   {
-    id: 'passos', start: 19.667, end: 29.667, room: 'garagem', title: 'SEM PASSOS', dur: 8.904,
+    id: 'passos', start: 42.667, end: 52.667, room: 'garagem', title: 'SEM PASSOS', dur: 8.904,
     text: 'A primeira coisa que você vai notar é que não há passos. O chão de cerâmica não faz barulho, mesmo quando ele está a dois metros de você.',
   },
   {
-    id: 'pote-vazio', start: 29.667, end: 40.667, room: 'cozinha', title: 'POTE VAZIO', dur: 9.984,
+    id: 'pote-vazio', start: 52.667, end: 63.667, room: 'cozinha', title: 'POTE VAZIO', dur: 9.984,
     text: 'Se o pote estiver vazio, o sorriso dele não muda. Só a cabeça vira devagar na sua direção, como se estivesse escutando o seu pulso.',
   },
   {
-    id: 'nao-olhe', start: 40.667, end: 50.333, room: 'banheiro', title: 'NÃO OLHE', dur: 7.848,
+    id: 'nao-olhe', start: 63.667, end: 73.333, room: 'banheiro', title: 'NÃO OLHE', dur: 7.848,
     text: 'Não olhe nos olhos dele quando ele abaixar. Se você desviar o olhar antes da hora, ele sabe que você está com medo.',
   },
   {
-    id: 'fareja', start: 50.333, end: 59.667, room: 'banheiro', title: 'ELE FAREJA', dur: 7.824,
+    id: 'fareja', start: 73.333, end: 82.667, room: 'banheiro', title: 'ELE FAREJA', dur: 7.824,
     text: 'Ele vai farejar a tampa devagar. Se a sua mão tremer e o vidro bater, o clima muda na mesma hora.',
   },
   {
-    id: 'fim', start: 59.667, end: 70, room: 'quarto', title: 'NÃO PISQUE', dur: 8.976,
+    id: 'fim', start: 82.667, end: 93, room: 'quarto', title: 'NÃO PISQUE', dur: 8.976,
     text: 'Deixe ele levar o pote e não pisque até ouvir a porta bater. Se você ver o urso na sua cozinha, não corra.',
   },
 ];
 
-const TOTAL = 70;
+const TOTAL = BEATS[BEATS.length - 1].end; // 93 s (23 s de introdução + 70 s)
 
 /** Palavras do beat com início/fim em segundos (proporcional ao tamanho). */
 function wordTimings(beat) {
@@ -80,51 +95,50 @@ const TIMED = BEATS.map((b) => ({...b, words: wordTimings(b)}));
 // ─────────────────────────────────────────────────────────── roteiro de câmera
 // pos = olho (y é sempre a altura do olho), look = alvo do olhar.
 const PATH = [
-  // corredor (sul) — o urso está na porta de entrada, olhando para dentro
-  {t: 0.0, pos: [0, 1.72, 6.35], look: [0, 1.55, 2.2]},
-  {t: 4.5, pos: [0, 1.72, 5.05], look: [0, 1.55, 1.2]},
-  {t: 7.5, pos: [-0.05, 1.72, 4.35], look: [-3.4, 1.5, 3.95]},
-  // entra na SALA pelo vão em (-1.1, 3.9)
-  {t: 10.0, pos: [-0.45, 1.72, 3.9], look: [-2.6, 1.5, 3.85]},
-  {t: 10.6, pos: [-1.6, 1.72, 3.88], look: [-4.5, 1.5, 3.8]},
-  {t: 13.0, pos: [-3.6, 1.72, 3.75], look: [-7.2, 1.45, 3.6]},
-  {t: 15.5, pos: [-5.4, 1.7, 3.7], look: [-8.6, 1.5, 3.5]},
-  {t: 18.0, pos: [-6.6, 1.68, 3.5], look: [-8.7, 1.35, 2.6]},
-  {t: 19.667, pos: [-6.2, 1.7, 3.6], look: [-8.2, 1.45, 4.3]},
-  // volta para o corredor
-  {t: 21.5, pos: [-3.2, 1.72, 3.85], look: [-1.4, 1.6, 3.9]},
-  {t: 23.0, pos: [-1.3, 1.72, 3.88], look: [0, 1.6, 2.4]},
-  {t: 24.5, pos: [-0.3, 1.72, 2.8], look: [0, 1.6, 0.2]},
-  {t: 26.5, pos: [-0.2, 1.72, -1.6], look: [-3.5, 1.55, -3.4]},
-  {t: 28.0, pos: [-0.5, 1.72, -3.6], look: [-2.5, 1.55, -4.15]},
-  // COZINHA
-  {t: 29.667, pos: [-1.7, 1.72, -3.95], look: [-6.5, 1.5, -4.2]},
-  {t: 32.0, pos: [-4.6, 1.72, -4.0], look: [-9.5, 1.45, -4.2]},
-  // GARAGEM (vão em x = -9, z = -4.2)
-  {t: 34.0, pos: [-8.6, 1.72, -4.1], look: [-12.5, 1.35, -4.2]},
-  {t: 35.5, pos: [-10.6, 1.72, -2.6], look: [-13.6, 1.15, -4.3]},
-  {t: 37.0, pos: [-10.4, 1.7, -2.0], look: [-14.2, 1.1, -4.8]},
-  {t: 38.5, pos: [-12.4, 1.7, -2.2], look: [-16.0, 1.15, -6.0]},
-  // volta para o POTE
-  {t: 40.0, pos: [-9.3, 1.72, -4.15], look: [-6.0, 1.2, -3.4]},
-  {t: 40.667, pos: [-8.4, 1.72, -3.9], look: [-5.6, 1.1, -3.3]},
-  {t: 43.5, pos: [-7.2, 1.68, -3.5], look: [-5.5, 1.02, -3.25]},
-  {t: 46.5, pos: [-6.35, 1.6, -2.45], look: [-5.45, 1.0, -3.2]},
-  {t: 49.0, pos: [-5.75, 1.56, -2.3], look: [-5.45, 0.99, -3.2]},
-  // BANHEIRO (vão em x = 1.1, z = -4.2)
-  {t: 50.333, pos: [-4.8, 1.66, -3.3], look: [-1.5, 1.6, -4.1]},
-  {t: 52.0, pos: [-1.6, 1.72, -4.15], look: [-0.6, 1.6, -4.2]},
-  {t: 53.5, pos: [0.6, 1.72, -4.2], look: [4.5, 1.55, -5.6]},
-  {t: 55.5, pos: [2.6, 1.72, -4.6], look: [5.6, 1.55, -6.5]},
-  {t: 57.5, pos: [3.9, 1.7, -5.2], look: [4.6, 1.55, -6.9]},
-  // ESPELHO
-  {t: 59.667, pos: [4.3, 1.68, -5.75], look: [4.6, 1.5, -6.92]},
-  {t: 62.5, pos: [4.4, 1.66, -5.92], look: [4.6, 1.48, -6.94]},
-  {t: 64.5, pos: [4.4, 1.62, -5.95], look: [4.6, 1.45, -6.95]},
-  // QUARTO (arco em x = 7, z = 0.5)
-  {t: 66.0, pos: [4.6, 1.68, -5.2], look: [6.6, 1.6, -1.6]},
-  {t: 67.5, pos: [6.95, 1.7, -1.2], look: [7.0, 1.5, 1.2]},
-  {t: 70.0, pos: [7.0, 1.7, 1.2], look: [7.0, 1.1, 3.2]},
+  // ── INTRO (0–23 s): sala → porta → corredor → porta da cozinha → entra
+  {t: 0.0, pos: [-3.4, 1.72, 6.2], look: [-6.4, 1.35, 3.8]},
+  {t: 3.5, pos: [-4.2, 1.72, 5.4], look: [-6.8, 1.35, 3.4]},
+  {t: 6.5, pos: [-4.6, 1.72, 4.9], look: [-2.6, 1.5, 6.3]},
+  {t: 9.0, pos: [-4.2, 1.72, 4.2], look: [-1.9, 1.6, 3.9]},
+  {t: 11.5, pos: [-2.4, 1.72, 3.9], look: [-1.1, 1.6, 3.9]},
+  {t: 13.5, pos: [-1.2, 1.72, 3.9], look: [0, 1.6, 2.8]},
+  {t: 16.8, pos: [-0.2, 1.72, 2.2], look: [0, 1.55, -0.4]},
+  {t: 19.5, pos: [-0.25, 1.72, 0.2], look: [-0.9, 1.6, -3.2]},
+  {t: 21.5, pos: [-0.6, 1.72, -2.6], look: [-1.5, 1.6, -4.2]},
+  {t: 23.0, pos: [-1.4, 1.72, -4.0], look: [-4.0, 1.55, -4.2]},
+  // ── aviso: varre a cozinha
+  {t: 26.0, pos: [-3.0, 1.72, -4.0], look: [-7.0, 1.45, -4.0]},
+  {t: 29.5, pos: [-4.6, 1.72, -3.8], look: [-8.4, 1.4, -3.2]},
+  {t: 33.0, pos: [-5.4, 1.72, -3.5], look: [-8.6, 1.35, -2.4]},
+  // ── regra: bancada e ilha
+  {t: 35.5, pos: [-4.8, 1.72, -3.0], look: [-8.2, 1.3, -2.6]},
+  {t: 38.5, pos: [-4.2, 1.7, -2.6], look: [-5.5, 1.05, -3.2]},
+  {t: 42.667, pos: [-3.0, 1.72, -2.9], look: [-1.0, 1.6, -3.4]},
+  // ── passos: corredor → garagem
+  {t: 44.5, pos: [-1.5, 1.72, -3.9], look: [-0.9, 1.6, -4.2]},
+  {t: 46.5, pos: [-0.3, 1.72, -4.1], look: [-6.0, 1.5, -4.2]},
+  {t: 48.5, pos: [-4.5, 1.72, -4.1], look: [-9.0, 1.4, -4.2]},
+  {t: 50.5, pos: [-8.4, 1.72, -4.1], look: [-12.0, 1.3, -4.2]},
+  {t: 52.667, pos: [-10.8, 1.72, -2.9], look: [-13.8, 1.15, -4.3]},
+  // ── pote vazio: volta e encara a ilha
+  {t: 54.5, pos: [-9.4, 1.72, -3.95], look: [-6.2, 1.2, -3.3]},
+  {t: 56.5, pos: [-7.2, 1.68, -3.2], look: [-5.5, 1.05, -3.2]},
+  {t: 59.0, pos: [-6.7, 1.6, -2.35], look: [-5.45, 1.0, -3.2]},
+  {t: 63.667, pos: [-6.2, 1.56, -2.05], look: [-5.45, 0.99, -3.2]},
+  // ── não olhe: corredor → banheiro
+  {t: 65.5, pos: [-3.8, 1.7, -3.2], look: [-1.0, 1.6, -3.9]},
+  {t: 67.5, pos: [-0.5, 1.72, -4.1], look: [3.2, 1.6, -4.6]},
+  {t: 69.5, pos: [2.3, 1.72, -4.5], look: [4.8, 1.55, -6.2]},
+  {t: 71.5, pos: [3.9, 1.7, -5.1], look: [4.6, 1.55, -6.9]},
+  {t: 73.333, pos: [4.3, 1.68, -5.7], look: [4.6, 1.5, -6.92]},
+  // ── ele fareja: colado no espelho
+  {t: 76.0, pos: [4.4, 1.66, -5.9], look: [4.6, 1.48, -6.94]},
+  {t: 79.0, pos: [4.45, 1.6, -5.97], look: [4.6, 1.45, -6.95]},
+  {t: 82.667, pos: [4.45, 1.58, -6.0], look: [4.6, 1.44, -6.95]},
+  // ── fim: quarto
+  {t: 85.0, pos: [4.6, 1.68, -5.2], look: [6.6, 1.6, -1.6]},
+  {t: 87.5, pos: [6.95, 1.7, -1.2], look: [7.0, 1.5, 1.2]},
+  {t: 93.0, pos: [7.0, 1.7, 1.2], look: [7.0, 1.1, 3.2]},
 ];
 
 const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -149,7 +163,8 @@ export function cameraAt(t) {
 export function start() {
   const canvas = $('c');
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  let pixelCap = 1.5;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, pixelCap));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -214,18 +229,50 @@ export function start() {
   const roomEl = $('room');
   const barEl = $('bar');
   const timeEl = $('time');
+  let lastStamp = '';
+  let lastRoom = '';
 
-  function captionHTML(t) {
-    const b = TIMED.find((x) => t >= x.start && t < x.end);
-    if (!b) return {html: '', title: ''};
-    const html = b.words
-      .map((w) => {
-        const on = t >= w.t0;
-        const now = on && t < w.t1 + 0.25;
-        return `<span class="w${on ? ' on' : ''}${now ? ' now' : ''}">${w.word}</span>`;
-      })
-      .join(' ');
-    return {html, title: b.title, id: b.id, room: b.room};
+  // A legenda era reconstruída com innerHTML a cada quadro (layout thrash →
+  // era ISSO que travava a reprodução). Agora: um DOM por beat, e por quadro
+  // só trocamos classes de no máximo 2 spans.
+  const capCache = {id: null, spans: [], on: -1, now: -1};
+
+  function updateCaption(t) {
+    let b = null;
+    for (const x of TIMED) if (t >= x.start && t < x.end) { b = x; break; }
+    if (!b) {
+      capEl.classList.add('empty');
+      titleEl.classList.remove('show');
+      return null;
+    }
+    if (capCache.id !== b.id) {
+      capEl.innerHTML = b.words.map((w) => `<span class="w">${w.word}</span>`).join(' ');
+      capCache.id = b.id;
+      capCache.spans = Array.from(capEl.querySelectorAll('.w'));
+      capCache.on = -1;
+      capCache.now = -1;
+      titleEl.textContent = b.title ?? '';
+      titleEl.classList.toggle('show', Boolean(b.title));
+      capEl.classList.remove('empty');
+    }
+    let on = 0;
+    let now = -1;
+    for (let i = 0; i < b.words.length; i++) {
+      if (t >= b.words[i].t0) {
+        on = i + 1;
+        if (t < b.words[i].t1 + 0.25) now = i;
+      }
+    }
+    if (on !== capCache.on) {
+      for (let i = 0; i < capCache.spans.length; i++) capCache.spans[i].classList.toggle('on', i < on);
+      capCache.on = on;
+    }
+    if (now !== capCache.now) {
+      if (capCache.now >= 0) capCache.spans[capCache.now]?.classList.remove('now');
+      if (now >= 0) capCache.spans[now]?.classList.add('now');
+      capCache.now = now;
+    }
+    return b;
   }
 
   function roomAt(x, z) {
@@ -302,7 +349,7 @@ export function start() {
       mode === 'walk'
         ? 'clique para travar o mouse · WASD/setas para andar · Shift corre'
         : mode === 'tour'
-          ? 'tour automático de 70 s — narração e legenda inclusas'
+          ? 'tour automático de 93 s — sala → corredor → cozinha → banheiro, narração e legenda inclusas'
           : 'arraste para girar em volta do urso';
     if (mode === 'tour') {
       state.t = 0;
@@ -364,14 +411,18 @@ export function start() {
       camera.position.copy(pos);
       camera.lookAt(look);
       paws.visible = false;
-      const cap = captionHTML(state.t);
-      capEl.innerHTML = cap.html;
-      capEl.classList.toggle('empty', !cap.html);
-      titleEl.textContent = cap.title ?? '';
-      titleEl.classList.toggle('show', Boolean(cap.title));
-      roomEl.textContent = cap.room ?? '';
-      barEl.style.width = `${(state.t / TOTAL) * 100}%`;
-      timeEl.textContent = `${fmt(state.t)} / 01:10`;
+      updateCaption(state.t);
+      const where = roomAt(camera.position.x, camera.position.z);
+      if (where !== lastRoom) {
+        roomEl.textContent = where;
+        lastRoom = where;
+      }
+      barEl.style.width = `${((state.t / TOTAL) * 100).toFixed(1)}%`;
+      const stamp = `${fmt(state.t)} / ${fmt(TOTAL)}`;
+      if (stamp !== lastStamp) {
+        timeEl.textContent = stamp;
+        lastStamp = stamp;
+      }
       world.bear.visible = false; // em 1ª pessoa o corpo é o de quem assiste
     } else if (state.mode === 'bear') {
       const o = state.orbit;
@@ -386,7 +437,7 @@ export function start() {
       scene.fog = null;
       capEl.classList.add('empty');
       titleEl.classList.remove('show');
-      roomEl.textContent = 'urso · 3D';
+      if (lastRoom !== 'urso 3d') { roomEl.textContent = 'urso · 3D'; lastRoom = 'urso 3d'; }
       barEl.style.width = '0%';
       timeEl.textContent = 'modelo';
     } else {
@@ -420,7 +471,10 @@ export function start() {
       });
 
       const room = roomAt(state.pos.x, state.pos.z);
-      roomEl.textContent = room;
+      if (room !== lastRoom) {
+        roomEl.textContent = room;
+        lastRoom = room;
+      }
       capEl.classList.add('empty');
       titleEl.classList.remove('show');
       barEl.style.width = '0%';
@@ -443,10 +497,30 @@ export function start() {
     renderer.render(scene, camera);
   }
 
+  // FPS: se o aparelho não segura 45+, baixa a resolução uma vez (nada de
+  // "travado por causa de 4K num celular").
+  let fpsAcc = 0;
+  let fpsN = 0;
+  let degraded = false;
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const raw = (now - last) / 1000;
+    const dt = Math.min(0.05, raw);
     last = now;
     tick(dt);
+    fpsAcc += raw;
+    fpsN += 1;
+    if (fpsN >= 45) {
+      const fps = fpsN / fpsAcc;
+      if (!degraded && fps < 45) {
+        degraded = true;
+        pixelCap = 1;
+        renderer.setPixelRatio(1);
+        resize();
+        console.info(`[casa] fps ${fps.toFixed(0)} → resolução reduzida para 1x`);
+      }
+      fpsAcc = 0;
+      fpsN = 0;
+    }
     requestAnimationFrame(frame);
   }
 

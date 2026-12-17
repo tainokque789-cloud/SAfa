@@ -296,12 +296,40 @@ export function buildHouse() {
   const lamp = floorLamp(null);
   lamp.position.set(-2.3, 0, 2.2);
   scene.add(lamp);
-  const lampLight = new THREE.PointLight(0xffb066, 7, 6.5, 2);
+  const lampLight = new THREE.PointLight(0xffb066, 9, 7, 2);
   lampLight.position.set(-2.3, 1.55, 2.2);
   scene.add(lampLight);
   const art1 = wallArt(1.0, 0.7, 0.55);
   art1.position.set(-4.6, 1.7, 6.86);
   scene.add(art1);
+  const sh2 = shelfUnit();
+  sh2.position.set(-1.45, 0, 5.5);
+  sh2.rotation.y = -Math.PI / 2;
+  scene.add(sh2);
+  const pl2 = plant();
+  pl2.position.set(-1.55, 0, 6.55);
+  scene.add(pl2);
+  const art4 = wallArt(0.7, 0.5, 0.12);
+  art4.position.set(-1.02, 1.75, 4.3);
+  art4.rotation.y = -Math.PI / 2;
+  scene.add(art4);
+  const chair1 = kit.armchair(mats);
+  chair1.position.set(-6.9, 0, 5.5);
+  chair1.rotation.y = Math.PI * 0.92;
+  scene.add(chair1);
+  const side = kit.sideboard(mats);
+  side.position.set(-5.0, 0, 6.55);
+  side.rotation.y = Math.PI;
+  scene.add(side);
+  const curS = kit.curtain(mats, 1.6, 2.0);
+  curS.position.set(-6.2, 0, 6.86);
+  scene.add(curS);
+  const curQ = kit.curtain(mats, 1.6, 2.0);
+  curQ.position.set(6.2, 0, 6.86);
+  scene.add(curQ);
+  const clock = kit.wallClock(mats);
+  clock.position.set(-2.6, 1.95, 6.86);
+  scene.add(clock);
   const art2 = wallArt(0.6, 0.8, 0.08);
   art2.position.set(-8.86, 1.65, 5.6);
   art2.rotation.y = Math.PI / 2;
@@ -332,6 +360,15 @@ export function buildHouse() {
   pot.position.set(-5.45, 0.965, -3.15);
   pot.scale.setScalar(1.35);
   scene.add(pot);
+  const clutter1 = kit.kitchenClutter(mats);
+  clutter1.position.set(-8.35, 0.92, -2.9);
+  clutter1.rotation.y = Math.PI / 2;
+  scene.add(clutter1);
+  const clutter2 = kit.kitchenClutter(mats);
+  clutter2.position.set(-4.5, 0.99, -3.05);
+  clutter2.rotation.y = -Math.PI * 0.55;
+  clutter2.scale.setScalar(0.72);
+  scene.add(clutter2);
   const dining = diningSet();
   dining.position.set(-4.6, 0, -5.9);
   dining.rotation.y = Math.PI * 0.06;
@@ -370,6 +407,15 @@ export function buildHouse() {
   rugQ.position.set(6.6, 0.012, 3.6);
   rugQ.receiveShadow = true;
   scene.add(rugQ);
+  const dr = kit.dresser(mats);
+  dr.position.set(3.2, 0, 6.6);
+  dr.rotation.y = Math.PI;
+  scene.add(dr);
+  const bench = box(1.2, 0.42, 0.42, mats.fabricLight, 6.9, 0.21, 5.2);
+  scene.add(bench);
+  const bag = box(0.55, 0.3, 0.24, mats.cabinet, 4.4, 0.15, 6.5);
+  bag.rotation.y = 0.4;
+  scene.add(bag);
   const art3 = wallArt(0.8, 1.0, 0.02);
   art3.position.set(3.4, 1.7, 0.58); // fora do vão do arco
   scene.add(art3);
@@ -398,6 +444,18 @@ export function buildHouse() {
   tw2.position.set(banheiro.xMax - 0.09, 0.75, (banheiro.z0 + banheiro.z1) / 2);
   scene.add(tw2);
 
+  const shower = kit.showerBox(mats);
+  shower.position.set(7.2, 0, -2.6);
+  shower.rotation.y = Math.PI;
+  scene.add(shower);
+  const bshelf = kit.bathroomShelf(mats);
+  bshelf.position.set(4.6, 1.4, -6.82);
+  scene.add(bshelf);
+  const rail = kit.towelRail(mats);
+  rail.position.set(2.05, 1.35, -4.6);
+  rail.rotation.y = Math.PI / 2;
+  scene.add(rail);
+
   // ESPELHO: vão na parede norte + "mundo atrás do espelho"
   const mirrorZ = H.zMin + 0.02;
   const mirrorGlass = new THREE.Mesh(
@@ -424,7 +482,6 @@ export function buildHouse() {
   mirrorRoom.add(box(0.1, 3.0, 1.6, mrMat, 6.65, 1.5, H.zMin - 0.75));
   mirrorRoom.add(box(4.2, 0.1, 1.6, mrMat, 4.6, 2.9, H.zMin - 0.75)); // teto
   mirrorRoom.add(box(4.2, 0.1, 1.6, mrMat, 4.6, 0.05, H.zMin - 0.75)); // piso
-  mirrorRoom.add(new THREE.PointLight(0xffd9b0, 2.2, 3, 2).translateY(2.2).translateZ(H.zMin - 0.8).translateX(4.6));
   scene.add(mirrorRoom);
 
   // ── móveis: GARAGEM ──────────────────────────────────────────────────────
@@ -441,6 +498,20 @@ export function buildHouse() {
   rack.position.set(-16.2, 0, -6.2);
   rack.rotation.y = Math.PI / 2;
   scene.add(rack);
+  const bike = kit.bicycle(mats);
+  bike.position.set(-11.0, 0, -6.2);
+  bike.rotation.y = Math.PI * 0.5;
+  scene.add(bike);
+  const t1 = kit.tires(mats);
+  t1.position.set(-16.4, 0, -4.4);
+  scene.add(t1);
+  const paints = kit.paintCans(mats);
+  paints.position.set(-16.1, 0.9, -2.2);
+  scene.add(paints);
+  const ladder = kit.stepLadder(mats);
+  ladder.position.set(-14.9, 0, -6.5);
+  scene.add(ladder);
+
   // porta de garagem (seccionada, fechada)
   const doorG = new THREE.Group();
   for (let i = 0; i < 6; i++) {
@@ -450,8 +521,18 @@ export function buildHouse() {
   doorG.position.set(H.garage.xMin + 0.02, 0, -4.0);
   scene.add(doorG);
 
+  const hall = kit.sideboard(mats);
+  hall.position.set(-0.98, 0, 1.2);
+  hall.rotation.y = Math.PI / 2;
+  hall.scale.setScalar(0.72);
+  scene.add(hall);
+  const hallArt = kit.wallArt(mats, 0.5, 0.7, 0.42);
+  hallArt.position.set(1.02, 1.75, 1.2);
+  hallArt.rotation.y = -Math.PI / 2;
+  scene.add(hallArt);
+
   // ── luzes ────────────────────────────────────────────────────────────────
-  const hemi = new THREE.HemisphereLight(0x47586f, 0x141210, 0.95);
+  const hemi = new THREE.HemisphereLight(0x4b5d76, 0x17140f, 1.15);
   scene.add(hemi);
   const moon = new THREE.DirectionalLight(0x9fc4ff, 0.65);
   moon.position.set(-14, 12, 14);
@@ -459,17 +540,14 @@ export function buildHouse() {
   scene.add(moon);
 
   // corredor (3 pontos) + salas
-  scene.add(ceilingLight(mats, 0, H.h - 0.02, 5.4, 5.5, 7));
-  scene.add(ceilingLight(mats, 0, H.h - 0.02, 0.4, 4.2, 6));
-  scene.add(ceilingLight(mats, 0, H.h - 0.02, -4.6, 4.2, 6));
-  scene.add(ceilingLight(mats, -6.4, H.h - 0.02, 4.6, 7.5, 9));  // sala
-  scene.add(ceilingLight(mats, -4.0, H.h - 0.02, 1.8, 4.5, 7));  // sala (2)
-  scene.add(ceilingLight(mats, -7.4, H.h - 0.02, -5.4, 6.0, 8)); // cozinha (mesa)
-  scene.add(ceilingLight(mats, 6.6, H.h - 0.02, 4.6, 6.5, 8));   // quarto
-  scene.add(ceilingLight(mats, 5.4, H.h - 0.02, -3.0, 5.5, 7));  // banheiro
-  const garageLamp = ceilingLight(mats, -13, H.garage.h - 0.1, -4.0, 12, 13);
-  scene.add(ceilingLight(mats, -15.8, H.garage.h - 0.1, -2.4, 7, 8));
-  scene.add(garageLamp);
+  // Corredor: 2 plafoniers (antes 3) — o resto é spill das salas
+  scene.add(ceilingLight(mats, 0, H.h - 0.02, 4.6, 8, 9));
+  scene.add(ceilingLight(mats, 0, H.h - 0.02, -3.4, 8, 9));
+  scene.add(ceilingLight(mats, -5.6, H.h - 0.02, 4.2, 18, 13));  // sala
+  scene.add(ceilingLight(mats, -6.2, H.h - 0.02, -4.2, 10, 10)); // cozinha
+  scene.add(ceilingLight(mats, 5.8, H.h - 0.02, 4.4, 10, 10));   // quarto
+  scene.add(ceilingLight(mats, 5.6, H.h - 0.02, -3.4, 9, 9));    // banheiro
+  scene.add(ceilingLight(mats, -13, H.garage.h - 0.1, -4.0, 16, 15)); // garagem
 
   // ── urso (o corpo de quem assiste) + reflexo no espelho ──────────────────
   const bear = makeBear({height: 1.95});

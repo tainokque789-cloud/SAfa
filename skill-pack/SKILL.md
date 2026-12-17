@@ -651,10 +651,10 @@ SVG + palco 2.5D e passa a ser **three.js puro** (sem addons, sem build):
   ambiente, luzes por cômodo, colisores AABB, elenco e props) e o espelho do
   banheiro (vão na parede + "mundo atrás do espelho").
 - `site/house/preview.js` — três modos: **andar** (WASD + pointer lock), 
-  **assistir** (tour de 70 s com a mesma grade de beats do vídeo 2D) e 
-  **ver o urso** (órbita). A câmera do tour é uma FUNÇÃO PURA de `t`
-  (`cameraAt`), então o vídeo pode ser renderizado quadro a quadro depois sem
-  "câmera diferente".
+  **assistir** (tour de 93 s: 23 s de INTRODUÇÃO na sala/corredor até entrar na
+  cozinha + os 70 s do roteiro) e **ver o urso** (órbita). A câmera do tour é
+  uma FUNÇÃO PURA de `t` (`cameraAt`), então o vídeo pode ser renderizado
+  quadro a quadro depois sem "câmera diferente".
 - Legendas: cada beat tem a duração REAL do mp3 (ffprobe) e as palavras são
   distribuídas proporcionalmente ao tamanho — a legenda acompanha a voz.
 
@@ -670,6 +670,14 @@ Regras que o preview aprendeu na marra:
    quadros de conferência no Chromium (`gl: 'swangle'` = WebGL por software).
 4. WebGL headless só funciona com `chromiumOptions: {gl: 'swangle'}` neste
    sandbox; `swiftshader` cru devolve contexto nulo.
+5. **Não reconstrua a legenda com `innerHTML` por quadro.** Era o que fazia o
+   tour "travar": um bloco de ~20 spans reescrito 60×/s derruba o layout.
+   Monte o DOM uma vez por beat e troque só as classes `on`/`now` (2 spans por
+   quadro). Medido: o pior caso passa a ser o desenho, não o DOM.
+6. Resolução: `setPixelRatio(min(dpr, 1.5))` e queda automática para 1× se o
+   aparelho não segurar 45 fps — vídeo travado em celular é quase sempre dpr 3.
+7. Muitas `PointLight` custam por FRAGMENTO em cada material: 7–9 luzes com
+   alcance maior iluminam melhor e rodam mais solto que 14 luzes fracas.
 
 ### 13.3.1 Personagem 3D original (o limite de IP continua valendo)
 

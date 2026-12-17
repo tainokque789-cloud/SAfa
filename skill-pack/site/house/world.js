@@ -815,35 +815,297 @@ export function makeBear({height = 2.0} = {}) {
   return root;
 }
 
-/** Patas em primeira pessoa, presas à câmera. */
+/**
+ * Patas em primeira pessoa, presas à câmera.
+ *
+ * A mão é o corpo do personagem: fica a ~0,9 m da lente, então precisa de
+ * detalhe de verdade — 4 dedos + polegar, almofadas (pad), garras curvas,
+ * costura entre os dedos, pelo no punho e a barra da manga. Tudo em geometria
+ * barata (capsule/sphere), porque isso roda em cada quadro.
+ */
 export function makePaws() {
   const g = new THREE.Group();
   const fur = new THREE.MeshStandardMaterial({color: PAL.furDark, roughness: 0.95});
-  const pad = new THREE.MeshStandardMaterial({color: 0xc7a678, roughness: 0.92});
+  const furLight = new THREE.MeshStandardMaterial({color: PAL.fur, roughness: 0.92});
+  const pad = new THREE.MeshStandardMaterial({color: 0xc9a07a, roughness: 0.85});
+  const claw = new THREE.MeshStandardMaterial({color: 0x2a211b, roughness: 0.4, metalness: 0.1});
+  const sleeve = new THREE.MeshStandardMaterial({color: PAL.shirt, roughness: 0.85});
+
   for (const s of [-1, 1]) {
-    const arm = new THREE.Group();
-    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.34, 6, 12), fur);
-    fore.rotation.x = Math.PI * 0.42;
-    fore.position.set(0, -0.16, 0.1);
+    const arm = new THREE.Group(); // origem = munheca
+
+    // antebraço (cápsula) + barra da manga
+    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.34, 8, 16), fur);
+    fore.rotation.x = Math.PI * 0.45;
+    fore.position.set(0, -0.16, 0.07);
     arm.add(fore);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), fur);
-    hand.scale.set(1, 0.85, 1.1);
-    arm.add(hand);
-    for (let i = 0; i < 3; i++) {
-      const finger = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), pad);
-      finger.position.set(-0.05 + i * 0.05, 0.035, 0.1);
+    const cuff = cyl(0.075, 0.07, 0.06, sleeve, 16);
+    cuff.rotation.x = Math.PI * 0.45;
+    cuff.position.set(0, -0.31, 0.16);
+    arm.add(cuff);
+
+    // palma
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.098, 20, 16), fur);
+    palm.scale.set(1.05, 0.72, 1.18);
+    arm.add(palm);
+    const palmPad = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), pad);
+    palmPad.scale.set(1.15, 0.5, 1.1);
+    palmPad.position.set(0, -0.045, 0.02);
+    arm.add(palmPad);
+
+    // 4 dedos com almofada, costura e garra
+    for (let i = 0; i < 4; i++) {
+      const a = -0.26 + i * 0.175; // leque
+      const finger = new THREE.Group();
+      const seg = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.07, 6, 12), fur);
+      seg.rotation.x = Math.PI / 2;
+      seg.position.set(0, 0, 0.055);
+      finger.add(seg);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.031, 12, 10), fur);
+      tip.position.set(0, 0, 0.1);
+      finger.add(tip);
+      const padF = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 8), pad);
+      padF.scale.set(1, 0.6, 1);
+      padF.position.set(0, -0.022, 0.098);
+      finger.add(padF);
+      const cl = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.03, 8), claw);
+      cl.rotation.x = Math.PI * 0.62;
+      cl.position.set(0, 0.012, 0.125);
+      finger.add(cl);
+      finger.position.set(a * 0.32, 0.012, 0.055);
+      finger.rotation.y = a;
       arm.add(finger);
     }
-    const padBig = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), pad);
-    padBig.scale.set(1.2, 1, 0.4);
-    padBig.position.set(0, 0.015, 0.11);
-    arm.add(padBig);
-    arm.position.set(s * 0.33, -0.52, -0.95);
-    arm.rotation.set(-0.2, s * 0.18, s * 0.3);
+
+    // polegar
+    const thumb = new THREE.Group();
+    const tSeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.06, 6, 12), fur);
+    tSeg.rotation.z = Math.PI / 2.4;
+    thumb.add(tSeg);
+    const tTip = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), fur);
+    tTip.position.set(-0.06, 0.01, 0.02);
+    thumb.add(tTip);
+    const tPad = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), pad);
+    tPad.position.set(-0.062, -0.015, 0.035);
+    thumb.add(tPad);
+    thumb.position.set(s * 0.085, -0.02, 0.01);
+    thumb.rotation.y = s * 1.1;
+    arm.add(thumb);
+
+    // tufo de pelo no punho (detalhe que aparece no escuro)
+    for (let i = 0; i < 5; i++) {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.06, 6), furLight);
+      const a = -0.5 + i * 0.25;
+      tuft.position.set(Math.sin(a) * 0.07, -0.02, -0.07);
+      tuft.rotation.set(Math.PI * 0.45, 0, a);
+      arm.add(tuft);
+    }
+
+    arm.position.set(s * 0.27, -0.42, -0.8);
+    arm.rotation.set(-0.62, s * 0.14, s * 0.18);
+    arm.scale.setScalar(0.92);
     g.add(arm);
   }
   g.traverse((o) => {
     if (o.isMesh) o.castShadow = false;
   });
+  return g;
+}
+
+// ─────────────────────────────────────────── mobiliário extra (casa cheia)
+export function armchair(mats) {
+  const g = new THREE.Group();
+  g.add(box(0.92, 0.32, 0.9, mats.fabric, 0, 0.3, 0));
+  g.add(box(0.92, 0.62, 0.2, mats.fabric, 0, 0.62, -0.35));
+  for (const s of [-1, 1]) g.add(box(0.16, 0.5, 0.9, mats.fabric, s * 0.5, 0.5, 0));
+  g.add(box(0.4, 0.26, 0.12, mats.fabricLight, 0, 0.6, -0.2));
+  for (const [x, z] of [[-0.36, -0.34], [0.36, -0.34], [-0.36, 0.34], [0.36, 0.34]]) {
+    g.add(box(0.06, 0.18, 0.06, mats.darkMetal, x, 0.1, z));
+  }
+  return g;
+}
+
+export function sideboard(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.5, 0.72, 0.45, mats.wood, 0, 0.36, 0));
+  g.add(box(1.54, 0.05, 0.48, mats.counter, 0, 0.74, 0));
+  const vase = cyl(0.09, 0.12, 0.26, mats.ceramic, 16);
+  vase.position.set(-0.45, 0.9, 0);
+  g.add(vase);
+  const vase2 = cyl(0.07, 0.09, 0.18, mats.metal, 14);
+  vase2.position.set(0.5, 0.86, 0.02);
+  g.add(vase2);
+  const candle = cyl(0.035, 0.035, 0.14, mats.paper, 12);
+  candle.position.set(0.18, 0.84, 0);
+  g.add(candle);
+  return g;
+}
+
+export function curtain(mats, w = 1.6, h = 2.0) {
+  const g = new THREE.Group();
+  const cloth = new THREE.MeshStandardMaterial({color: 0x2e2a33, roughness: 0.98, side: THREE.DoubleSide});
+  for (const s of [-1, 1]) {
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.35, h, 6, 1), cloth);
+    panel.position.set(s * (w * 0.34), h / 2, 0);
+    panel.rotation.y = s * 0.12;
+    g.add(panel);
+  }
+  g.add(box(w + 0.16, 0.05, 0.05, mats.metal, 0, h + 0.02, 0));
+  return g;
+}
+
+export function wallClock(mats) {
+  const g = new THREE.Group();
+  const face = cyl(0.19, 0.19, 0.05, mats.paper, 22);
+  face.rotation.x = Math.PI / 2;
+  g.add(face);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.02, 8, 26), mats.darkMetal);
+  g.add(rim);
+  g.add(box(0.015, 0.11, 0.01, mats.darkMetal, 0, 0.045, 0.03));
+  g.add(box(0.09, 0.014, 0.01, mats.darkMetal, 0.04, 0, 0.03));
+  return g;
+}
+
+export function dresser(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.2, 0.85, 0.5, mats.wood, 0, 0.42, 0));
+  for (let i = 0; i < 3; i++) {
+    g.add(box(1.1, 0.24, 0.02, mats.wood, 0, 0.22 + i * 0.26, 0.26));
+    g.add(box(0.16, 0.02, 0.03, mats.metal, 0, 0.22 + i * 0.26, 0.28));
+  }
+  const mirror = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), mats.mirror);
+  mirror.position.set(0, 1.25, 0.02);
+  g.add(mirror);
+  g.add(box(0.96, 0.76, 0.03, mats.trim, 0, 1.25, 0));
+  return g;
+}
+
+export function towelRail(mats) {
+  const g = new THREE.Group();
+  const bar = cyl(0.015, 0.015, 0.7, mats.metal, 8);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.y = 0.02;
+  g.add(bar);
+  const towel = new THREE.MeshStandardMaterial({color: 0x5d6b74, roughness: 0.98});
+  g.add(box(0.34, 0.5, 0.03, towel, -0.1, -0.26, 0.02));
+  return g;
+}
+
+export function showerBox(mats) {
+  const g = new THREE.Group();
+  g.add(box(0.02, 1.9, 0.9, mats.glass, -0.45, 0.95, 0));
+  g.add(box(0.9, 0.02, 0.9, mats.glass, 0, 1.9, 0));
+  g.add(box(0.02, 1.9, 0.02, mats.metal, -0.45, 0.95, 0.44));
+  const pipe = cyl(0.02, 0.02, 0.9, mats.metal, 8);
+  pipe.rotation.z = Math.PI / 2;
+  pipe.position.set(0.1, 1.9, 0);
+  g.add(pipe);
+  const head = cyl(0.11, 0.11, 0.04, mats.metal, 16);
+  head.position.set(0.4, 1.82, 0);
+  g.add(head);
+  return g;
+}
+
+export function bathroomShelf(mats) {
+  const g = new THREE.Group();
+  g.add(box(0.8, 0.03, 0.22, mats.trim, 0, 0, 0));
+  const colors = [0xd8cfc0, 0x9bb5a8, 0xc9a98f, 0x8f9bb0];
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.MeshStandardMaterial({color: colors[i], roughness: 0.7});
+    const b = cyl(0.05, 0.045, 0.16 + (i % 2) * 0.06, m, 12);
+    b.position.set(-0.3 + i * 0.2, 0.09 + (i % 2) * 0.03, 0);
+    g.add(b);
+  }
+  return g;
+}
+
+export function bicycle(mats) {
+  const g = new THREE.Group();
+  const frameMat = new THREE.MeshStandardMaterial({color: 0x2f6e6a, roughness: 0.4, metalness: 0.6});
+  for (const z of [-0.5, 0.5]) {
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 26), mats.rubber);
+    wheel.rotation.y = Math.PI / 2;
+    wheel.position.set(0, 0.35, z);
+    g.add(wheel);
+  }
+  const bar = (a, b) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const m = cyl(0.025, 0.025, len, frameMat, 8);
+    m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    g.add(m);
+  };
+  bar([0, 0.35, -0.5], [0, 0.75, 0.1]);
+  bar([0, 0.35, 0.5], [0, 0.75, 0.1]);
+  bar([0, 0.35, 0.5], [0, 0.6, -0.4]);
+  bar([0, 0.75, 0.1], [0, 0.6, -0.4]);
+  bar([0, 0.75, 0.1], [0, 0.95, -0.45]);
+  g.add(box(0.06, 0.04, 0.28, mats.black, 0, 0.98, -0.45));
+  return g;
+}
+
+export function tires(mats) {
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.11, 8, 20), mats.rubber);
+    t.rotation.x = Math.PI / 2;
+    t.position.y = 0.11 + i * 0.19;
+    g.add(t);
+  }
+  return g;
+}
+
+export function paintCans(mats) {
+  const g = new THREE.Group();
+  const colors = [0x8a5b2a, 0x6b7a52, 0x9a3b2f];
+  colors.forEach((c, i) => {
+    const m = new THREE.MeshStandardMaterial({color: c, roughness: 0.6, metalness: 0.3});
+    const can = cyl(0.14, 0.14, 0.26, m, 16);
+    can.position.set((i - 1) * 0.32, 0.13, i === 1 ? 0.12 : 0);
+    g.add(can);
+    const lid = cyl(0.145, 0.145, 0.02, mats.metal, 18);
+    lid.position.set((i - 1) * 0.32, 0.27, i === 1 ? 0.12 : 0);
+    g.add(lid);
+  });
+  return g;
+}
+
+export function stepLadder(mats) {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) g.add(box(0.05, 1.5, 0.05, mats.metal, s * 0.22, 0.75, 0));
+  for (let i = 0; i < 4; i++) g.add(box(0.44, 0.04, 0.16, mats.metal, 0, 0.22 + i * 0.36, 0));
+  g.rotation.z = 0.06;
+  return g;
+}
+
+export function kitchenClutter(mats) {
+  const g = new THREE.Group();
+  g.add(box(0.42, 0.03, 0.26, mats.wood, -0.5, 0.02, 0));
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 10, 0, Math.PI * 2, 0.6, Math.PI / 2), mats.ceramic);
+  bowl.position.set(0.35, 0.02, 0);
+  g.add(bowl);
+  for (let i = 0; i < 3; i++) {
+    const f = new THREE.Mesh(
+      new THREE.SphereGeometry(0.05, 10, 8),
+      new THREE.MeshStandardMaterial({color: [0xd0532e, 0xc9a227, 0x6d8a3a][i], roughness: 0.65}),
+    );
+    f.position.set(0.3 + i * 0.06, 0.11, (i % 2) * 0.06 - 0.03);
+    g.add(f);
+  }
+  for (let i = 0; i < 3; i++) {
+    const jar = cyl(0.06, 0.06, 0.14 + i * 0.04, mats.glass, 14);
+    jar.position.set(-0.05 + i * 0.14, 0.07 + i * 0.02, 0.12);
+    g.add(jar);
+  }
+  const kettle = cyl(0.09, 0.11, 0.16, mats.metal, 16);
+  kettle.position.set(0.62, 0.08, -0.06);
+  g.add(kettle);
+  const knob = cyl(0.05, 0.03, 0.06, mats.darkMetal, 12);
+  knob.position.set(0.62, 0.19, -0.06);
+  g.add(knob);
+  const cloth = box(0.22, 0.01, 0.18, mats.fabricLight, -0.85, 0.01, 0.05);
+  cloth.rotation.y = 0.3;
+  g.add(cloth);
   return g;
 }
