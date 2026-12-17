@@ -15,8 +15,9 @@
 #   G7  remotion stills      frames-chave em out/stills + prova de PIXEL
 #                            (browser vem de scripts/setup-browser.mjs —
 #                            NÃO de remotion.media, que é bloqueado)
-#   G8  remotion render      vídeo 1080x1920 h264 + ffprobe (duração 15,0 s)
-#   G9  relatório            out/proof/report.md com veredito e artefatos
+#   G8  remotion render      vídeo 1080x1920 h264/yuv420p/tv + faixa de áudio
+#   G9  áudio                bed + SFX + locução por beat (roda ANTES do G8)
+#   G10 relatório            out/proof/report.md com veredito e artefatos
 #
 # Uso:
 #   bash scripts/render-proof.sh              # história de 15 s (ProofTest15s)
@@ -193,6 +194,17 @@ render_env() {
   fi
 }
 
+# G9 roda ANTES do G8 de propósito: o render do Remotion quebra se faltar
+# arquivo de áudio declarado, e a entrega não pode sair muda.
+echo "── G9 áudio (antes do render) ────────────────────────────"
+if node scripts/make-audio.mjs >> "$LOG" 2>&1 && node scripts/check-audio.mjs --story "$STORY" >> "$LOG" 2>&1; then
+  BEDSEC=$(node -e "const{spawnSync}=require('child_process');const r=spawnSync('$PWD/node_modules/@remotion/compositor-linux-x64-gnu/ffprobe',['-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1','public/audio/bed.mp3'],{encoding:'utf8'});process.stdout.write((r.stdout||'0').trim())" 2>/dev/null || echo "?")
+  VON=$(find "public/audio/vo/$STORY" -name '*.mp3' 2>/dev/null | wc -l | tr -d ' ')
+  gate G9 PASS "bed.mp3 ${BEDSEC}s + ${VON} locuções em public/audio/vo/$STORY + SFX do beat map"
+else
+  gate G9 FAIL "áudio incompleto (trilha/SFX/voz) — veja $LOG e rode: node scripts/make-audio.mjs && node scripts/check-audio.mjs --story $STORY"
+fi
+echo "── G8 vídeo / G7 stills ──────────────────────────────────"
 if [[ $QUICK -eq 1 ]]; then
   gate G7 SKIP "--quick: stills pulados"
   gate G8 SKIP "--quick: vídeo pulado"
@@ -259,12 +271,13 @@ elif [[ $BROWSER_OK -eq 1 ]]; then
       CODEC=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
       PIXFMT=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
       RANGE=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=color_range -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
+      ACODEC=$("$FFPROBE" -v error -select_streams a:0 -show_entries stream=codec_name -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || true)
       if [[ "$DUR" != "?" ]] && awk "BEGIN{exit !($DUR > $EXPECTED_DUR - 0.1 && $DUR < $EXPECTED_DUR + 0.1)}" \
          && [[ "$WH" == "1080x1920" ]] && [[ "$CODEC" == "h264" ]] \
-         && [[ "$PIXFMT" == "yuv420p" ]] && [[ "$RANGE" == "tv" ]]; then
-        gate G8 PASS "$(basename "$VIDEO_OUT") ${WH} ${FPS}fps ${DUR}s ${CODEC}/${PIXFMT}/${RANGE} ($(du -h "$VIDEO_OUT" | cut -f1))"
+         && [[ "$PIXFMT" == "yuv420p" ]] && [[ "$RANGE" == "tv" ]] && [[ -n "$ACODEC" ]]; then
+        gate G8 PASS "$(basename "$VIDEO_OUT") ${WH} ${FPS}fps ${DUR}s ${CODEC}/${PIXFMT}/${RANGE}+${ACODEC} ($(du -h "$VIDEO_OUT" | cut -f1))"
       else
-        gate G8 FAIL "vídeo fora do spec: ${WH:-?} ${FPS:-?}fps ${DUR:-?}s ${CODEC:-?}/${PIXFMT:-?}/${RANGE:-?} (esperado 1080x1920, ${EXPECTED_DUR}s, h264/yuv420p/tv)"
+        gate G8 FAIL "vídeo fora do spec: ${WH:-?} ${FPS:-?}fps ${DUR:-?}s ${CODEC:-?}/${PIXFMT:-?}/${RANGE:-?} áudio=${ACODEC:-MUDO} (esperado 1080x1920, ${EXPECTED_DUR}s, h264/yuv420p/tv + faixa de áudio)"
       fi
     else
       gate G8 FAIL "vídeo gerado mas sem ffprobe para verificar duração/tamanho"
@@ -278,7 +291,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# G9 — relatório
+# G10 — relatório
 # ---------------------------------------------------------------------------
 {
   echo "# Relatório de prova — TikTok Stickman + Sculta"

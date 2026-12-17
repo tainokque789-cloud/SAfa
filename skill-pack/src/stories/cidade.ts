@@ -34,7 +34,7 @@ export const CIDADE_BEATS: Beat[] = [
     title: 'A RUA QUE NÃO EXISTE',
     actions: [
       {characterId: 'rex', pose: 'idle', expression: 'focus', fromX: -0.65, toX: -0.65, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -49,7 +49,7 @@ export const CIDADE_BEATS: Beat[] = [
     stage: 'door-closed',
     actions: [
       {characterId: 'rex', pose: 'point', expression: 'focus', fromX: -0.65, toX: -0.65, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -60,11 +60,11 @@ export const CIDADE_BEATS: Beat[] = [
     emphasis: ['não vai'],
     caption: 'Quem entra, volta estranho',
     sfx: [],
-    camera: {type: 'push', from: 1.0, to: 1.1, targetX: 1.05},
+    camera: {type: 'push', from: 1.0, to: 1.1, targetX: 0.92},
     stage: 'door-closed',
     actions: [
       {characterId: 'rex', pose: 'idle', expression: 'focus', fromX: -0.65, toX: -0.65, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'point', expression: 'angry', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'point', expression: 'angry', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -79,7 +79,7 @@ export const CIDADE_BEATS: Beat[] = [
     stage: 'door-closed',
     actions: [
       {characterId: 'rex', pose: 'walk', expression: 'smirk', fromX: -0.65, toX: -0.2, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'sad', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'sad', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -93,8 +93,8 @@ export const CIDADE_BEATS: Beat[] = [
     camera: {type: 'pan', fromX: -0.1, toX: 0.3, scale: 1.04},
     stage: 'door-closed',
     actions: [
-      {characterId: 'rex', pose: 'walk', expression: 'focus', fromX: -1.05, toX: -0.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'rex', pose: 'walk', expression: 'focus', fromX: -0.92, toX: -0.35, facing: 1, depth: 0.7},
+      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -109,7 +109,7 @@ export const CIDADE_BEATS: Beat[] = [
     stage: 'door-closed',
     actions: [
       {characterId: 'rex', pose: 'point', expression: 'focus', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -124,7 +124,7 @@ export const CIDADE_BEATS: Beat[] = [
     stage: 'door-closed',
     actions: [
       {characterId: 'rex', pose: 'point', expression: 'focus', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -139,7 +139,7 @@ export const CIDADE_BEATS: Beat[] = [
     stage: 'door-closed',
     actions: [
       {characterId: 'rex', pose: 'idle', expression: 'focus', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -154,8 +154,10 @@ export const CIDADE_BEATS: Beat[] = [
     stage: 'door-open',
     wipeAt: 1026,
     actions: [
-      {characterId: 'rex', pose: 'shock', expression: 'shocked', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      // Reveal: os dois saem da boca do vão. Em 0,35/0,92 eles tapavam
+      // exatamente os olhos (z=0,82) e o payoff do beat sumia.
+      {characterId: 'rex', pose: 'shock', expression: 'shocked', fromX: -0.94, toX: -0.94, facing: 1, depth: 0.7},
+      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: -0.35, toX: -0.35, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -169,9 +171,9 @@ export const CIDADE_BEATS: Beat[] = [
     camera: {type: 'push', from: 1.0, to: 1.16, targetX: 0.1},
     stage: 'door-open',
     actions: [
-      {characterId: 'rex', pose: 'crouch', expression: 'surprised', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
-      {characterId: 'sombra', pose: 'idle', expression: 'smirk', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},
-      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'rex', pose: 'crouch', expression: 'surprised', fromX: -0.94, toX: -0.94, facing: 1, depth: 0.7},
+      {characterId: 'sombra', pose: 'idle', expression: 'smirk', fromX: 0.55, toX: 0.55, facing: 1, depth: 0.5},
+      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: -0.35, toX: -0.35, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -188,7 +190,7 @@ export const CIDADE_BEATS: Beat[] = [
     actions: [
       {characterId: 'rex', pose: 'celebrate', expression: 'happy', fromX: -0.6, toX: -0.6, facing: 1, depth: 0.7},
       {characterId: 'sombra', pose: 'idle', expression: 'happy', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},
-      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -204,7 +206,7 @@ export const CIDADE_BEATS: Beat[] = [
     actions: [
       {characterId: 'rex', pose: 'wave', expression: 'happy', fromX: -0.6, toX: -0.6, facing: 1, depth: 0.7},
       {characterId: 'sombra', pose: 'idle', expression: 'smirk', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},
-      {characterId: 'mia', pose: 'point', expression: 'smirk', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'point', expression: 'smirk', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -221,7 +223,7 @@ export const CIDADE_BEATS: Beat[] = [
     actions: [
       {characterId: 'rex', pose: 'wave', expression: 'happy', fromX: -0.6, toX: -0.6, facing: 1, depth: 0.7},
       {characterId: 'sombra', pose: 'idle', expression: 'smirk', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},
-      {characterId: 'mia', pose: 'idle', expression: 'smirk', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'smirk', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
 ];

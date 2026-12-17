@@ -135,7 +135,8 @@ acelere o áudio).
 ### F7 — Provas e entrega
 ```bash
 npm run browser         # garante Chrome p/ o Remotion (sem remotion.media)
-npm run proof           # G0..G9 + determinismo (G7b) + vídeo (G8) — 15 s
+npm run proof           # G0..G10 + determinismo (G7b) + áudio (G9) + vídeo (G8) — 15 s
+npm run proof:cidade    # a mesma prova para o TikTok de 1 min (NaMinhaCidade)
 npm run proof:cidade    # o mesmo, para a história de 1 minuto
 ```
 Só entregue com `out/proof/report.md` = APROVADO. Entregue junto:
@@ -390,7 +391,7 @@ Detalhes e exemplos visuais: `references/styles-guide.md` §4.
 
 ---
 
-## 7. Verificação determinística (portões G0–G9)
+## 7. Verificação determinística (portões G0–G10)
 
 `bash scripts/render-proof.sh [--story porta|cidade]` roda tudo em ordem,
 **fail-fast**, para a história escolhida. Duração esperada, composição e frames
@@ -408,8 +409,9 @@ shell: a mesma porta aprova 15 s e 60 s.
 | G6 | `audit-code.mjs` | qualquer A1–A12 |
 | G7 | `remotion still` + `check-stills.mjs` | frame quebrado, PNG vazio, personagem ausente, pé fora do chão na imagem (S1–S5) |
 | G7b | 2 renders de frames 0–9 comparados byte a byte | qualquer divergência = algo lê relógio/aleatório |
-| G8 | `remotion render` → `finalize-video.mjs` → `ffprobe` | duração fora da esperada, frame ≠ 1080x1920, codec ≠ h264, **pix_fmt ≠ yuv420p**, **`color_range` ≠ tv**, PSNR da entrega < 40 dB |
-| G9 | relatório | agrega tudo em `out/proof/report.md` |
+| G8 | `remotion render` → `finalize-video.mjs` → `ffprobe` | duração fora da esperada, frame ≠ 1080x1920, codec ≠ h264, **pix_fmt ≠ yuv420p**, **`color_range` ≠ tv**, **entrega sem faixa de áudio**, PSNR da entrega < 40 dB |
+| G9 | `make-audio.mjs` + `check-audio.mjs` (roda **antes** do G8) | trilha ausente/curta, beat com `narration` sem `vo/<beat>.mp3`, clipe de voz que não cabe no beat, SFX declarado sem arquivo, > 6 s de silêncio |
+| G10 | relatório | agrega tudo em `out/proof/report.md` |
 
 **Browser**: NUNCA `npx remotion browser ensure` (baixa de `remotion.media`, que
 é bloqueado em sandbox/CI e mata G7/G8). Use `npm run browser`
@@ -540,7 +542,7 @@ npm run key                 # G4 (alfa nos stills)
 npm run check:layout        # G5 + PNGs de prova em out/proof/
 npm run audit               # G6 (relatório em out/proof/audit.md)
 npm run browser             # prepara Chrome p/ Remotion (sistema|npm+shim NSS)
-npm run proof               # G0..G9 + determinismo (história de 15 s)
+npm run proof               # G0..G10 + determinismo + áudio (história de 15 s)
 npm run proof:cidade        # idem para a história de 1 min (--story cidade)
 npm run check:stills        # prova de pixel dos stills (S1–S5)
 npm run studio              # preview interativo
@@ -574,20 +576,23 @@ src/
   scenes/stage.ts            catálogo de cenários + oclusores
   stories/cidade.ts          beat map de 1 min ("Na minha cidade...")
   scenes/StoryPlayer.tsx     motor de composição (uma história = um beat map)
+  components/AudioTimeline.tsx  mixagem: trilha (ducking) + SFX + voz por beat
   scenes/ProofTest15s.tsx    história de exemplo (15 s)
   scenes/NaMinhaCidade.tsx   história de 1 min (60 s)
 scripts/
   audit-code.mjs             avaliador de código (A1–A12)
   check-bbox.mjs             avaliador de geometria (G1–G6)
-  check-layout.mjs           prova de layout sem browser (L1–L9) + sheets
-  check-stills.mjs           prova de PIXEL nos stills do Remotion (S1–S5)
+  check-layout.mjs           prova de layout sem browser (L1–L10) + sheets
+  check-stills.mjs           prova de PIXEL nos stills do Remotion (S1–S6)
+  make-audio.mjs             sintetiza trilha + SFX (bed, knock, sting, meow...)
+  check-audio.mjs            gate de áudio (A1–A5): sem voz/trilha = reprovado
   setup-browser.mjs          Chrome util p/ Remotion sem remotion.media
   run-remotion.mjs           injeta browser/shim em still|render|studio
   finalize-video.mjs         render -> entrega yuv420p/tv + faststart + PSNR
   calibrate.mjs              mede px/m e origem do still
   key-still.mjs              alfa recortado por calibração
   sculta-scene.sh            cena: eval strict -> glb -> stills -> alfa
-  render-proof.sh            porta única de aprovação (G0–G9)
+  render-proof.sh            porta única de aprovação (G0–G10)
   lib/png.mjs, lib/measure.mjs
 examples/
   roteiro-porta.md           roteiro de entrada (como o usuário manda)

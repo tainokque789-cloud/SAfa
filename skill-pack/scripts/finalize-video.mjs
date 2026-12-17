@@ -131,7 +131,12 @@ try {
       '-color_primaries', 'bt709',
       '-color_trc', 'bt709',
       '-movflags', '+faststart',
-      '-an',
+      // ÁUDIO É OBRIGATÓRIO NA ENTREGA: sem trilha e sem voz o TikTok é mudo.
+      // Reencoda só o áudio para AAC (o vídeo continua sendo o mesmo master).
+      '-c:a', 'aac',
+      '-b:a', '192k',
+      '-ar', '48000',
+      '-ac', '2',
       OUT,
     ],
     {stdio: ['ignore', 'inherit', 'inherit']},
@@ -142,6 +147,7 @@ try {
 }
 
 const d = probe(OUT);
+let audioInfo = '';
 
 // 2) specs de entrega
 if (d.codec !== 'h264') problems.push(`codec ${d.codec} (esperado h264)`);
@@ -162,6 +168,21 @@ const faststart = (() => {
   return moov > 0 && (mdat < 0 || moov < mdat);
 })();
 if (!faststart) problems.push('sem moov antes de mdat (faststart) — não começa a tocar enquanto baixa');
+
+// 2b) áudio: a entrega TEM que ter faixa de som (defeito "vídeo mudo")
+{
+  const hasAudio = (file) => {
+    const r = spawnSync(FFPROBE, ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_name,channels,sample_rate', '-of', 'default=nw=1', file], {
+      encoding: 'utf8',
+    });
+    return (r.stdout || '').trim();
+  };
+  const audioOut = hasAudio(OUT);
+  const audioMaster = hasAudio(MASTER);
+  if (!audioMaster) problems.push('master sem áudio — o render não mixou a trilha/voz (veja AudioTimeline)');
+  if (!audioOut) problems.push('entrega sem faixa de áudio (vídeo mudo)');
+  else audioInfo = audioOut.split('\n').join(' ');
+}
 
 // 3) PSNR: a entrega tem que ser o master (numa escala legível)
 let psnrValue = null;

@@ -19,6 +19,9 @@
  *   L7 TITLE_FIT           gancho cabe em <= 3 linhas na largura segura
  *   L8 STILL_ALPHA         PNG tem alfa recortado e bbox == blanckBox
  *   L9 STAGE_ASSETS        existe still (public/) e .glb (public/models) por cena
+ *   L10 STAGE_FILL         o palco OCUPA o quadro: piso abaixo de 70% da altura
+ *                          e no máximo 60 px entre os pés e a legenda (defeito
+ *                          real: ~35% de rodapé vazio abaixo da legenda)
  *
  * Com --sheet, gera out/proof/layout-frame-XXX.png: o still do Sculta com as
  * caixas de personagem, oclusores, faixa de legenda e linha do chão por cima.
@@ -243,6 +246,21 @@ if (CAPTION_BAND.top < floorBottom) {
 }
 if (CAPTION_BAND.bottom > HEIGHT - SAFE.bottom) {
   add('L5', 'error', `legenda (y=${CAPTION_BAND.bottom}) invade a UI inferior`);
+}
+// L10 — ocupação vertical do palco (o "rodapé vazio" não pode voltar)
+const feetGap = CAPTION_BAND.top - floorBottom;
+if (floorBottom < HEIGHT * 0.7) {
+  add(
+    'L10',
+    'error',
+    `palco ocupa só ${((floorBottom / HEIGHT) * 100).toFixed(0)}% da altura (chão em ${floorBottom.toFixed(0)}px) ` +
+      `— sobe floorY/ppm; abaixo disso sobra banda morta`,
+  );
+}
+if (feetGap > 60) {
+  add('L10', 'error', `${feetGap.toFixed(0)}px entre os pés (${floorBottom.toFixed(0)}) e a legenda (${CAPTION_BAND.top}) — máx 60`);
+} else {
+  notes.push(`L10 palco em ${((floorBottom / HEIGHT) * 100).toFixed(0)}% da altura, ${feetGap.toFixed(0)}px pés→legenda`);
 }
 if (worldToFrame(0, STAGE_ENVELOPE_MAXZ(), PPM).y < TITLE_BAND.bottom) {
   notes.push('L7 parede (5 m) passa por trás do título — esperado: título sobre a parede');

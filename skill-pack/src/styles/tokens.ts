@@ -39,7 +39,9 @@ export const SAFE = {
 
 /** Faixa vertical segura para legendas (y inicial e final, px). */
 export const CAPTION_BAND = {
-  top: HEIGHT - SAFE.bottom - 190,
+  // 156px = duas linhas de legenda (58px, line-height ~1,25) + respiro.
+  // Era 190: a sobra empurrava a legenda para cima e abria banda morta.
+  top: HEIGHT - SAFE.bottom - 156,
   bottom: HEIGHT - SAFE.bottom - 24,
 } as const;
 
@@ -131,18 +133,22 @@ export const WALL_Z = STAGE_ENVELOPE.maxZ;
 // ---------------------------------------------------------------------------
 
 /**
- * ppm = px por metro no frame final. 280 px/m => stickman de 1,75 m ocupa
- * 490 px (25% do frame: plano médio com o cenário legível). 380 => close.
+ * ppm = px por metro no frame final. 300 px/m => stickman de 1,75 m ocupa
+ * 525 px (27% do frame: plano médio com o cenário legível). 380 => close.
  * O CameraRig multiplica este valor em push/pull/punch.
  *
- * floorY = y no frame onde fica o chão (z=0). 1300 deixa ~620 px acima para
- * a parede e título, e ~620 px abaixo para legenda/CTA fora da UI.
+ * floorY = y no frame onde fica o chão (z=0). 1378 deixa ~525 px de corpo
+ * acima e só ~70 px até a legenda: personagem grande, sem banda morta.
+ *
+ * floorDrop = espessura do piso desenhada na frente do chão. Precisa ser
+ * PEQUENO (0,18 m): com 0,4 m a laje empurrava a legenda para cima e sobrava
+ * ~35% de rodapé vazio abaixo dela (defeito real de entrega).
  */
 export const STAGE = {
-  ppm: 280,
+  ppm: 300,
   centerX: 0, // x do mundo no centro horizontal do frame
-  floorY: 1250,
-  floorDrop: 0.4, // espessura do chão (m) — desenha a "faixa" de piso
+  floorY: 1378,
+  floorDrop: 0.14, // espessura do piso (m) na frente do chão
 } as const;
 
 /** Altura padrão de um stickman em metros (mundo Sculta). */

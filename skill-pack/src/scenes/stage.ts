@@ -25,6 +25,30 @@ export interface Occluder {
   depth: number;
 }
 
+/**
+ * Ponto de luz do cenário (olho no escuro, lâmpada). Desenhado por cima do
+ * still com `mix-blend-mode: screen`: é o bloom que o render ortogonal do
+ * Sculta não tem (não existe filtro de glow no Sculta). Coordenadas de MUNDO.
+ */
+export interface GlowDot {
+  x: number;
+  z: number;
+  rM: number;
+  color: string;
+}
+
+/**
+ * Ponto de luz do cenário (olho no escuro, lâmpada). Desenhado por cima do
+ * still com `mix-blend-mode: screen`: é o bloom que o render ortogonal do
+ * Sculta não tem (o Sculta não tem filtro de glow). Coordenadas de MUNDO.
+ */
+export interface GlowDot {
+  x: number;
+  z: number;
+  rM: number;
+  color: string;
+}
+
 export interface StageDef {
   id: StageName;
   /** Arquivo em public/ (PNG com alfa gerado por key-still.mjs). */
@@ -34,6 +58,8 @@ export interface StageDef {
   /** .glb exportado (para quem quiser abrir em Blender/engine). */
   glb: string;
   occluders: Occluder[];
+  /** Bloom aditivo por cima do still (mundo). Sem isto o olho é um ponto seco. */
+  glow?: GlowDot[];
   /** Nota de arte para o agente (por que esta cena existe). */
   note: string;
 }
@@ -64,6 +90,12 @@ export const STAGES: Record<StageName, StageDef> = {
     source: 'scenes/door-open.sculta',
     glb: 'models/door-open.glb',
     occluders: [COLUNA],
+    // Olhos medidos no .sculta: (0.45, z=0.82) e (0.67, z=0.82), r=0.085 m.
+    // O raio do glow (0.26 m) é ~3x o do olho: é o halo, não a pupila.
+    glow: [
+      {x: 0.45, z: 0.82, rM: 0.26, color: 'rgba(255,70,90,0.55)'},
+      {x: 0.67, z: 0.82, rM: 0.26, color: 'rgba(255,70,90,0.55)'},
+    ],
     note: 'Ato 2: porta aberta 100° e olhos no vão escuro (reveal).',
   },
   room: {

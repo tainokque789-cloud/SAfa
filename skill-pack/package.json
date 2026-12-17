@@ -21,7 +21,9 @@
     "check:stills": "node scripts/check-stills.mjs",
     "proof:cidade": "bash scripts/render-proof.sh --story cidade",
     "render:cidade": "node scripts/run-remotion.mjs render src/index.ts NaMinhaCidade out/video/cidade.mp4 --codec=h264 --pixel-format=yuv420p",
-    "finalize": "node scripts/finalize-video.mjs"
+    "finalize": "node scripts/finalize-video.mjs",
+    "audio": "node scripts/make-audio.mjs",
+    "check:audio": "node scripts/check-audio.mjs"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",

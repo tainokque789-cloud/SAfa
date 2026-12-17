@@ -22,8 +22,9 @@ prova e **duração esperada** são lidos do beat map compilado, não digitados.
 | G6 | código | `audit-code.mjs` | qualquer A1–A12 |
 | G7 | stills + pixel | `remotion still` + `check-stills.mjs` | frame quebrado, PNG chapado, personagem ausente, pé fora do chão na imagem (S1–S5) |
 | G7b | determinismo | 2 renders de frames 0–9 (`--sequence`) | qualquer byte diferente entre as duas execuções |
-| G8 | vídeo + entrega | `remotion render` → `finalize-video.mjs` → `ffprobe` | duração ≠ esperada, frame ≠ 1080x1920, codec ≠ h264, **pix_fmt ≠ yuv420p, color_range ≠ tv**, PSNR da entrega < 40 dB |
-| G9 | relatório | geração de `out/proof/report.md` | — |
+| G8 | vídeo + entrega | `remotion render` → `finalize-video.mjs` → `ffprobe` | duração ≠ esperada, frame ≠ 1080x1920, codec ≠ h264, **pix_fmt ≠ yuv420p, color_range ≠ tv**, **entrega sem faixa de áudio**, PSNR da entrega < 40 dB |
+| G9 | áudio (roda **antes** do G8) | `make-audio.mjs` + `check-audio.mjs` | trilha ausente/curta, beat com `narration` sem `vo/<beat>.mp3`, voz que não cabe no beat, SFX declarado sem arquivo, > 6 s sem voz nem SFX |
+| G10 | relatório | geração de `out/proof/report.md` | — |
 
 Regra: **G7/G8 em SKIP não é aprovação de vídeo**, é ausência de ambiente. O
 relatório sempre explicita — mas SKIP deixou de ser inevitável: `npm run browser`
@@ -74,6 +75,7 @@ npm → shim NSS do próprio binário → smoke test CDP). Detalhe em `SKILL.md`
 | L7 | título cabe em ≤ 3 linhas |
 | L8 | still RGBA com alfa recortado e bbox == `blankBox` |
 | L9 | stills e `.glb` existem; todo cenário usado no beat map existe |
+| L10 | **palco ocupa o quadro**: piso abaixo de 70% da altura e ≤ 60 px entre os pés e a legenda (impede o "rodapé vazio") |
 
 Com `--sheet`, gera `out/proof/layout-<história>-XXXX.png`: still + caixas de
 personagem (verde) + oclusores (amarelo) + faixas de título/legenda + linha do
@@ -113,11 +115,34 @@ G7 sai com exit 0 mesmo se o PNG vier preto. Este script lê os pixels de
 | S3 | cada personagem do beat aparece (≥ 120 px da cor da roupa; silhueta escura é provada por px claros no corpo) |
 | S4 | sapato encosta no chão `y=1250 ± 8` — com folga igual ao pulo da pose (`poseLiftUnits`, fonte única com o render) |
 | S5 | neon do rodapé cruza a linha do piso (ainda é o still certo) |
+| S6 | **vão da porta aberta**: luminância média entre 3 e 70, ≤ 55% de pixels pretos e ≥ 120 px de "olho aceso" (impede o reveal chapado) |
 
 `--story cidade` usa o beat map de 1 min (mesmos checks). Escreve
 `out/proof/stills.json`. A geometria esperada vem do **mesmo** código
 compilado que o render usa (`tokens`, `timing`, `stage`, `CameraRig`), nunca de
 números digitados.
+
+---
+
+## 4.3 `check-audio.mjs` (G9 — o vídeo não pode sair mudo)
+
+Render com nota máxima e **sem faixa de áudio** é defeito de entrega, não
+detalhe. O gate prova, sem render:
+
+| ID | Verifica |
+|---|---|
+| A1 | `public/audio/bed.mp3` existe e cobre a duração da história |
+| A2 | todo beat tem `public/audio/vo/<historia>/<beat>.mp3` e o clipe **cabe** no beat |
+| A3 | todo nome em `beat.sfx[]` existe em `public/audio/sfx/` |
+| A4 | beat com `narration` não vazio tem locução (pega beat novo esquecido) |
+| A5 | nenhum trecho > 6 s sem voz nem SFX |
+
+A trilha e os SFX são sintetizados por `scripts/make-audio.mjs` (Node + PRNG de
+semente fixa → MP3 com o ffmpeg do compositor; o build dele não tem `anoisesrc`
+nem `aevalsrc`). A voz é TTS de qualidade, uma por beat. `AudioTimeline` mixa
+trilha (ducking 0,42× sob a voz), cues e voz a partir do **mesmo** beat map que
+desenha o vídeo, e `finalize-video.mjs` reencoda AAC e reprova entrega sem
+áudio.
 
 ---
 

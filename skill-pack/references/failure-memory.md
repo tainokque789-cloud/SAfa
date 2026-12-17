@@ -224,3 +224,45 @@ entra como proibição no `styles-guide.md`. Falha de código vira check novo no
 - Regra nova: **...**
 - Check: `...`
 ```
+
+### 2026-12-17 — G9: vídeo APROVADO e mudo (a entrega não tinha áudio)
+- Sintoma: `cidade-entrega.mp4` passou em G0..G8 com nota máxima e não tinha
+  **nenhuma** faixa de áudio. Player toca, imagem impecável, zero retenção.
+- Causa raiz: `public/audio/` só tinha um README. O beat map declarava `sfx[]` e
+  `narration`, mas nada ligava esses dados a `<Audio>`; e o `finalize-video.mjs`
+  passava `-an` (strip de áudio) para "limpar" o arquivo de entrega.
+- Correção: `scripts/make-audio.mjs` sintetiza bed + 7 SFX; locução TTS por beat
+  em `public/audio/vo/<historia>/<beat>.mp3`; `AudioTimeline` mixa trilha (com
+  ducking), cues e voz pelo mesmo beat map; `finalize` reencoda AAC e reprova se
+  faltar áudio.
+- Regra nova: **nenhum gate de vídeo aprova arquivo sem faixa de áudio — e
+  `narration` sem `vo/<beat>.mp3` é falha, não "pendência".**
+- Check: `node scripts/check-audio.mjs` (G9) e G8 exige `aac` no ffprobe.
+
+### 2026-12-17 — G7: reveal "chapado" (vão preto absoluto + olho de 1 ponto)
+- Sintoma: no beat de reveal o vão da porta era um retângulo preto puro e os
+  olhos eram um ponto coral de ~21 px, sem brilho: lia como recorte, não como
+  passagem escura.
+- Causa raiz: `vao` com `color=(0.02,0.02,0.04)` e **sem `emissive`**; olhos com
+  `sphere(0.075)`; e o render `front` do Sculta é **ortográfico** — não existe
+  perspectiva para dar profundidade, então preto chapado não tem salvação.
+- Correção: emissivo baixo no vão (0.020/0.035/0.070), soleira neon no chão
+  como fonte de luz visível, olhos r=0.085 e bloom aditivo por frame
+  (`StageDef.glow` + `mix-blend-mode: screen`) por cima do still.
+- Regra nova: **área "escura" de cena precisa de emissivo mínimo mensurável +
+  uma fonte de luz visível no quadro; olho/brilho só existe com halo.**
+- Check: G7 (stills) + leitura de luminância do vão no still; G6 confere que o
+  emissivo está no `.sculta`.
+
+### 2026-12-17 — L4/L5: ~35% de rodapé vazio abaixo da legenda
+- Sintoma: personagem ocupava ~27% da altura e o terço de baixo do frame era
+  chão preto sem textura até a UI do TikTok.
+- Causa raiz: `STAGE.floorY=1250` + `floorDrop=0.4` empurravam a laje e a
+  legenda para cima; `CAPTION_BAND` com 190 px de altura reservada; e sob o
+  chão não havia nada desenhado (o still só cobria até a linha do piso).
+- Correção: `ppm 280→300`, `floorY 1250→1378`, `floorDrop 0.40→0.14`,
+  `CAPTION_BAND` 190→156 e **piso em perspectiva** (`NEAR_FLOOR_LINES` +
+  poças de luz + degradê) desenhado dentro da câmera.
+- Regra nova: **o espaço entre os pés e a legenda ≤ 60 px, e nada de banda de
+  piso sem textura: todo chão visível tem perspectiva/vignette.**
+- Check: `node scripts/check-layout.mjs` (L4/L5) + still de G7 no terço inferior.

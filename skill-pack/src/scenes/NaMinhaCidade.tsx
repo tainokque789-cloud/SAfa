@@ -8,6 +8,16 @@
 
 import React from 'react';
 import {StoryPlayer} from './StoryPlayer';
-import {cidadeBeatAt} from '../stories/cidade';
+import {AudioTimeline} from '../components/AudioTimeline';
+import {CIDADE_BEATS, cidadeBeatAt} from '../stories/cidade';
 
-export const NaMinhaCidade: React.FC = () => <StoryPlayer beatFor={cidadeBeatAt} />;
+/**
+ * Desenho (StoryPlayer) + mixagem (AudioTimeline) da MESMA lista de beats:
+ * se o beat map mudar de duração, imagem e som continuam amarrados.
+ */
+export const NaMinhaCidade: React.FC = () => (
+  <>
+    <StoryPlayer beatFor={cidadeBeatAt} />
+    <AudioTimeline beats={CIDADE_BEATS} story="cidade" />
+  </>
+);

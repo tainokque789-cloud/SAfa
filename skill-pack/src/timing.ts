@@ -108,7 +108,7 @@ export const BEATS: Beat[] = [
     title: 'A PORTA QUE NÃO DEVIA ABRIR',
     actions: [
       {characterId: 'rex', pose: 'idle', expression: 'focus', fromX: -0.65, toX: -0.65, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -124,7 +124,7 @@ export const BEATS: Beat[] = [
     actions: [
       // Passa ATRÁS da coluna (depth 0.55 < 0.9): oclusão real no compositor.
       {characterId: 'rex', pose: 'walk', expression: 'focus', fromX: -1.14, toX: -0.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'point', expression: 'smirk', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'point', expression: 'smirk', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -139,7 +139,7 @@ export const BEATS: Beat[] = [
     stage: 'door-closed',
     actions: [
       {characterId: 'rex', pose: 'point', expression: 'focus', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'angry', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'angry', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -155,7 +155,7 @@ export const BEATS: Beat[] = [
     wipeAt: 240,
     actions: [
       {characterId: 'rex', pose: 'shock', expression: 'shocked', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -172,7 +172,7 @@ export const BEATS: Beat[] = [
     actions: [
       {characterId: 'rex', pose: 'celebrate', expression: 'happy', fromX: -0.6, toX: -0.6, facing: 1, depth: 0.7},
       {characterId: 'sombra', pose: 'idle', expression: 'happy', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},
-      {characterId: 'mia', pose: 'wave', expression: 'smirk', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'wave', expression: 'smirk', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -189,7 +189,7 @@ export const BEATS: Beat[] = [
     actions: [
       {characterId: 'rex', pose: 'wave', expression: 'happy', fromX: -0.6, toX: -0.6, facing: 1, depth: 0.7},
       {characterId: 'sombra', pose: 'idle', expression: 'smirk', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},
-      {characterId: 'mia', pose: 'idle', expression: 'smirk', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'smirk', fromX: 0.92, toX: 0.92, facing: -1, depth: 0.4},
     ],
   },
 ];

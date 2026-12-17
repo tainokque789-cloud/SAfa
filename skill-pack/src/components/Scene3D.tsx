@@ -21,8 +21,15 @@ import React from 'react';
 import {staticFile} from 'remotion';
 import type {Beat} from '../timing';
 import {cameraFor} from './CameraRig';
-import {STAGE, WIDTH, worldToFrame, stageImageRect, type SceneCalibration} from '../styles/tokens';
+import {HEIGHT, STAGE, WIDTH, worldToFrame, stageImageRect, type SceneCalibration} from '../styles/tokens';
 import type {Occluder, StageDef} from '../scenes/stage';
+
+/**
+ * Espaçamento (px) das linhas do piso em perspectiva, medido a partir da
+ * linha do chão. Cresce (8→170) porque o piso se aproxima da câmera.
+ * Constante: nada de random — o render tem de ser idêntico byte a byte.
+ */
+const NEAR_FLOOR_LINES = [10, 26, 50, 84, 130, 188, 258] as const;
 
 export interface StageCharacter {
   id: string;
@@ -155,6 +162,90 @@ export const Scene3D: React.FC<Scene3DProps> = ({
         alt=""
         style={{position: 'absolute', left: img.left, top: img.top, width: img.width, height: img.height}}
       />
+
+      {/* 1b) piso em perspectiva abaixo da linha do chão.
+          Sem isto o rodapé do frame é uma banda morta: a câmera mostra chão
+          vazio até a UI do TikTok. As linhas de fuga dão chão legível e o
+          degradê escurece em direção à legenda (contraste para o texto). */}
+      <div
+        style={{
+          position: 'absolute',
+          left: -WIDTH * 0.5,
+          top: floor,
+          width: WIDTH * 2,
+          height: HEIGHT - floor + 400,
+          pointerEvents: 'none',
+          background:
+            'linear-gradient(to bottom, rgba(18,24,46,0.62) 0%, rgba(9,12,26,0.90) 22%, rgba(4,6,14,0.98) 62%, rgba(2,3,8,1) 100%)',
+        }}
+      >
+        {NEAR_FLOOR_LINES.map((dy, i) => (
+          <div
+            key={`floor-line-${dy}`}
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: dy,
+              width: '100%',
+              height: i === 0 ? 3 : 2,
+              background: `rgba(120,200,255,${i === 0 ? 0.30 : 0.20})`,
+            }}
+          />
+        ))}
+        {/* poças de luz fria: dão volume ao piso em vez de chapar preto */}
+        {[0.28, 0.72].map((fx, i) => (
+          <div
+            key={`floor-pool-${i}`}
+            style={{
+              position: 'absolute',
+              left: WIDTH * (fx - 0.3),
+              top: 6,
+              width: WIDTH * 0.6,
+              height: ppm * 1.1,
+              background:
+                'radial-gradient(ellipse 50% 50% at 50% 0%, rgba(90,170,255,0.16) 0%, rgba(90,170,255,0.06) 45%, rgba(90,170,255,0) 78%)',
+            }}
+          />
+        ))}
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: -ppm * 0.06,
+            width: '100%',
+            height: ppm * 0.12,
+            background:
+              'radial-gradient(ellipse 60% 100% at 50% 0%, rgba(46,230,168,0.22) 0%, rgba(46,230,168,0.06) 55%, rgba(46,230,168,0) 100%)',
+          }}
+        />
+      </div>
+
+      {/* 1c) bloom aditivo dos pontos de luz do cenário (olhos no escuro).
+          O render ortogonal do Sculta só tem emissivo chapado, sem halo: sem
+          este screen o reveal vira "ponto coral" sem brilho. Pulso puro de
+          frame (seno), então o mesmo frame sempre gera o mesmo pixel. */}
+      {(stage.glow ?? []).map((g, i) => {
+        const p = worldToFrame(g.x, g.z, ppm);
+        const r = g.rM * ppm;
+        const pulse = 0.82 + 0.18 * Math.sin((frame + i * 7) / 5);
+        return (
+          <div
+            key={`glow-${i}`}
+            style={{
+              position: 'absolute',
+              left: p.x - r,
+              top: p.y - r,
+              width: r * 2,
+              height: r * 2,
+              borderRadius: '50%',
+              background: `radial-gradient(circle at center, ${g.color} 0%, rgba(255,70,90,0) 70%)`,
+              mixBlendMode: 'screen',
+              opacity: pulse,
+              pointerEvents: 'none',
+            }}
+          />
+        );
+      })}
 
       {/* 2) personagens atrás dos oclusores */}
       {sorted.filter((c) => stage.occluders.every((o) => c.depth < o.depth)).map(renderCharacter)}

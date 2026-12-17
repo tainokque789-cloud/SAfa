@@ -11,6 +11,8 @@
  *   S3 CAST_ON     cada personagem do beat aparece: ≥ 120 px da cor da roupa
  *   S4 FEET_DOWN   o sapato do personagem encosta na linha do chão (1250 ± 8)
  *   S5 FLOOR_GLOW  a faixa de neon/rodapé do cenário aparece na linha do piso
+ *   S6 DARK_OPENING o vão da porta aberta tem emissivo (nem preto absoluto, nem
+ *                   claro demais) e o olho brilha com halo (≥ 120 px acesos)
  *
  * A geometria esperada vem do MESMO código que o render (tokens/timing/stage/
  * CameraRig compilados em out/tsc) — nenhum número copiado "no olho".
@@ -162,6 +164,20 @@ for (const {file, frame} of selected) {
       };
     });
 
+  // S6 — janela do vão da porta (mundo) com a MESMA câmera do frame.
+  // Geometria vem do .sculta door-open: vao x 0..1,10, z 0,12..2,32.
+  const camT = cam.cameraFor(beat.camera, frame, beat.start, beat.end, calibration, PPM);
+  const projX = (v) => camT.originX + (v - camT.originX) * camT.scale + camT.tx;
+  const projY = (v) => camT.originY + (v - camT.originY) * camT.scale + camT.ty;
+  const wTopLeft = tokens.worldToFrame(0.16, 2.16, PPM);
+  const wBotRight = tokens.worldToFrame(0.94, 0.34, PPM);
+  const win = {
+    left: Math.round(projX(wTopLeft.x)),
+    right: Math.round(projX(wBotRight.x)),
+    top: Math.round(projY(wTopLeft.y)),
+    bottom: Math.round(projY(wBotRight.y)),
+  };
+
   // fundo de referência: canto inferior da pilha (sempre cenário, nunca UI)
   const bgPx = px(img, 20, Math.min(img.height - 1, FLOOR + 60));
   const maxDiff = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
@@ -254,6 +270,41 @@ for (const {file, frame} of selected) {
   // S5 — o chão do cenário 3D está no lugar
   if (floorBand.max < 0) fail('S5 sem neon de rodapé na linha do piso — still do cenário errado?');
   else entry.checks.push(`S5 neon y ${floorBand.min}..${floorBand.max}`);
+
+  // S6 — o vão NÃO pode ser preto absoluto e o olho tem de brilhar.
+  // Defeito real: reveal "chapado" (vão 0,0,0 + olho de 21 px sem halo).
+  if (beat.stage === 'door-open') {
+    let n = 0;
+    let sum = 0;
+    let black = 0;
+    let hot = 0;
+    for (let y = Math.max(0, win.top); y < Math.min(HEIGHT, win.bottom); y += 1) {
+      for (let x = Math.max(0, win.left); x < Math.min(WIDTH, win.right); x += 1) {
+        const [r, g, b] = px(img, x, y);
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        n += 1;
+        sum += luma;
+        if (luma < 2) black += 1;
+        if (r > 150 && r > g + 40 && luma > 90) hot += 1;
+      }
+    }
+    const mean = n > 0 ? sum / n : 0;
+    const blackPct = n > 0 ? (black / n) * 100 : 100;
+    entry.revealWindow = {n, mean: Number(mean.toFixed(1)), blackPct: Number(blackPct.toFixed(1)), hot};
+    if (n < 500) {
+      fail(`S6 janela do vão fora do frame (${n} px medidos) — câmera/calibração errada`);
+    } else if (mean < 3) {
+      fail(`S6 vão chapado: luminância média ${mean.toFixed(1)} (preto absoluto, sem emissivo)`);
+    } else if (mean > 70) {
+      fail(`S6 vão claro demais: luminância média ${mean.toFixed(1)} — parece porta pintada, não passagem`);
+    } else if (blackPct > 55) {
+      fail(`S6 vão com ${blackPct.toFixed(0)}% de pixels pretos (${blackPct.toFixed(0)}% > 55%) — sem profundidade`);
+    } else if (hot < 120) {
+      fail(`S6 olho sem brilho: só ${hot} px acesos no vão (esperado ≥ 120 com o bloom)`);
+    } else {
+      entry.checks.push(`S6 vão luma ${mean.toFixed(1)} (preto ${blackPct.toFixed(0)}%) + ${hot} px de olho aceso`);
+    }
+  }
 
   entry.colorBuckets = colorSet.size;
   results.push(entry);

@@ -9,6 +9,12 @@
 
 import React from 'react';
 import {StoryPlayer} from './StoryPlayer';
-import {beatAt} from '../timing';
+import {AudioTimeline} from '../components/AudioTimeline';
+import {BEATS, beatAt} from '../timing';
 
-export const ProofTest15s: React.FC = () => <StoryPlayer beatFor={beatAt} />;
+export const ProofTest15s: React.FC = () => (
+  <>
+    <StoryPlayer beatFor={beatAt} />
+    <AudioTimeline beats={BEATS} story="porta" />
+  </>
+);
