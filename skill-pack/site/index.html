@@ -3,22 +3,136 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Casa do urso — preview 3D em primeira pessoa</title>
-    <meta http-equiv="refresh" content="0; url=house/" />
+    <title>Casa do Urso — preview 3D em primeira pessoa</title>
     <style>
-      html, body { margin: 0; height: 100%; background: #05070b; color: #f1f3f9;
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        display: grid; place-items: center; text-align: center; }
-      a { color: #ffb347; }
-      .box { max-width: 460px; padding: 24px; }
-      p { color: #98a1b8; line-height: 1.5; font-size: 14px; }
+      :root {
+        color-scheme: dark;
+        --ink: #f1f3f9;
+        --dim: #98a1b8;
+        --accent: #ffb347;
+        --red: #c0392b;
+        --panel: rgba(10, 12, 18, 0.72);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #05070b; color: var(--ink); overflow: hidden; }
+      body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+      .vignette {
+        position: fixed; inset: 0; pointer-events: none;
+        background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.72) 100%);
+      }
+
+      header {
+        position: fixed; top: 0; left: 0; right: 0; padding: 14px 18px;
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        background: linear-gradient(180deg, rgba(3, 5, 9, 0.9), transparent);
+        pointer-events: none;
+      }
+      h1 { font-size: 15px; margin: 0; letter-spacing: 0.2px; }
+      .pill {
+        font-size: 11px; padding: 3px 9px; border-radius: 999px;
+        border: 1px solid rgba(255, 179, 71, 0.45); color: var(--accent);
+        text-transform: uppercase; letter-spacing: 0.9px;
+      }
+      .spacer { flex: 1; }
+      #room { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: 1.4px; }
+
+      #title {
+        position: fixed; top: 22%; left: 0; right: 0; text-align: center;
+        font-size: clamp(26px, 7vw, 46px); font-weight: 800; letter-spacing: 0.06em;
+        opacity: 0; transform: scale(0.98); transition: opacity 0.35s, transform 0.35s;
+        text-shadow: 0 6px 40px rgba(0, 0, 0, 0.9);
+        pointer-events: none; text-transform: uppercase;
+      }
+      #title.show { opacity: 0.95; transform: scale(1); }
+
+      #cap {
+        position: fixed; left: 0; right: 0; bottom: 108px; margin: 0 auto;
+        width: min(88vw, 640px); text-align: center;
+        font-size: clamp(17px, 2.4vw, 23px); line-height: 1.35; font-weight: 600;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 2px #000;
+        transition: opacity 0.2s;
+      }
+      #cap.empty { opacity: 0; }
+      #cap .w { opacity: 0.28; transition: opacity 0.12s, color 0.12s; }
+      #cap .w.on { opacity: 0.92; }
+      #cap .w.now { color: var(--accent); opacity: 1; }
+
+      footer {
+        position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 18px 18px;
+        background: linear-gradient(0deg, rgba(3, 5, 9, 0.95), transparent);
+        display: grid; gap: 10px;
+      }
+      .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .track { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+      #bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.1s linear; }
+      #time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--dim); }
+      button {
+        appearance: none; border: 1px solid rgba(255, 255, 255, 0.16);
+        background: var(--panel); color: var(--ink); border-radius: 12px;
+        padding: 9px 14px; font-size: 13px; cursor: pointer; backdrop-filter: blur(8px);
+      }
+      button:hover { border-color: rgba(255, 179, 71, 0.6); }
+      button.on { border-color: var(--accent); color: var(--accent); background: rgba(255, 179, 71, 0.12); }
+      #hint { font-size: 12px; color: var(--dim); }
+      #hint.hidden { opacity: 0.25; }
+      a.back { color: var(--dim); font-size: 12px; text-decoration: none; }
     </style>
   </head>
   <body>
-    <div class="box">
-      <h1 style="font-size:20px;margin:0 0 8px">Casa do urso — preview 3D</h1>
-      <p>Carregando a casa em primeira pessoa…</p>
-      <p><a href="house/">Abrir o preview 3D</a> · <a href="video.html">ver o vídeo de 70 s</a></p>
-    </div>
+    <canvas id="c"></canvas>
+    <div class="vignette"></div>
+
+    <header>
+      <h1>A casa do urso</h1>
+      <span class="pill">preview 3D</span>
+      <span class="spacer"></span>
+      <span id="room">corredor</span>
+    </header>
+
+    <div id="title"></div>
+    <div id="cap" class="empty"></div>
+
+    <footer>
+      <div class="track"><div id="bar"></div></div>
+      <div class="row">
+        <button id="play">▶</button>
+        <span id="time">00:00 / 01:33</span>
+        <span class="spacer"></span>
+        <button id="m-tour" class="on">assistir (93 s)</button>
+        <button id="m-walk">andar</button>
+        <button id="m-bear">ver o urso</button>
+        
+      </div>
+      <div class="row"><span id="hint">clique para travar o mouse · WASD para andar</span></div>
+    </footer>
+
+    <div id="err" style="display:none;position:fixed;left:12px;right:12px;bottom:130px;z-index:9;
+      background:rgba(120,20,20,.92);border:1px solid #f66;border-radius:10px;padding:10px;
+      font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap"></div>
+    <script>
+      // erro na tela em vez de console silencioso (WebGL sem suporte, exceção no loop, 404 do módulo)
+      addEventListener('error', (e) => {
+        const el = document.getElementById('err');
+        el.style.display = 'block';
+        el.textContent += (e.message || 'erro') + '\n' + (e.filename || '') + ':' + (e.lineno || '') + '\n';
+      });
+      addEventListener('unhandledrejection', (e) => {
+        const el = document.getElementById('err');
+        el.style.display = 'block';
+        el.textContent += 'promise: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)) + '\n';
+      });
+    </script>
+    <script type="module">
+      import {start} from './house/preview.js';
+      try {
+        start();
+      } catch (e) {
+        const el = document.getElementById('err');
+        el.style.display = 'block';
+        el.textContent = 'start(): ' + e.message;
+      }
+    </script>
   </body>
 </html>

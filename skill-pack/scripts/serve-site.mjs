@@ -56,6 +56,11 @@ if (existsSync(three)) {
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
   let pathname = decodeURIComponent(url.pathname);
+  // endereços antigos: a casa agora é a raiz
+  if (pathname === '/house' || pathname === '/house/' || pathname === '/house/index.html') {
+    res.writeHead(302, {location: '/'}).end();
+    return;
+  }
   if (pathname === '/' || pathname === '') pathname = '/index.html';
 
   // nada fora de site/

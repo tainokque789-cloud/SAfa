@@ -31,9 +31,9 @@ for (const s of shots) {
       state.playing = false;
     }
     if (cfg.mode === 'bear') {
-      state.orbit.yaw = cfg.yaw ?? 0.75;
-      state.orbit.pitch = cfg.pitch ?? 0.12;
-      state.orbit.dist = cfg.dist ?? 3.6;
+      if (cfg.yaw !== undefined) state.orbit.yaw = cfg.yaw;
+      if (cfg.pitch !== undefined) state.orbit.pitch = cfg.pitch;
+      if (cfg.dist !== undefined) state.orbit.dist = cfg.dist;
       if (cfg.hidePaws) world.paws.visible = false;
     }
     if (cfg.mode === 'walk') {

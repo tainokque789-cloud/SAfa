@@ -362,8 +362,11 @@ export function start() {
     if (mode === 'walk') {
       document.exitPointerLock?.();
     }
+    // o urso está de frente para o espelho (-z): a órbita começa na FRENTE dele
     if (mode === 'bear') {
-      state.orbit.yaw = 0.75;
+      state.orbit.yaw = 0.55;
+      state.orbit.pitch = 0.1;
+      state.orbit.dist = 3.0;
     }
   }
 
@@ -403,6 +406,7 @@ export function start() {
   function tick(dt) {
 
     if (state.mode === 'tour') {
+      renderer.toneMappingExposure = 1.15;
       if (state.playing) {
         state.t = Math.min(TOTAL, state.t + dt);
         if (state.t >= TOTAL) state.playing = false;
@@ -434,13 +438,21 @@ export function start() {
         target.z + Math.cos(o.yaw) * Math.cos(o.pitch) * dist,
       );
       camera.lookAt(target);
+      // no modo de inspeção o urso encara a câmera (não adianta girar em volta
+      // e ver só as costas): a orientação é derivada da posição da câmera
+      world.bear.rotation.y = Math.atan2(
+        camera.position.x - world.bear.position.x,
+        camera.position.z - world.bear.position.z,
+      );
       scene.fog = null;
+      renderer.toneMappingExposure = 1.5; // moda de inspeção: ver o modelo
       capEl.classList.add('empty');
       titleEl.classList.remove('show');
       if (lastRoom !== 'urso 3d') { roomEl.textContent = 'urso · 3D'; lastRoom = 'urso 3d'; }
       barEl.style.width = '0%';
       timeEl.textContent = 'modelo';
     } else {
+      renderer.toneMappingExposure = 1.15;
       // andar
       const speed = (state.keys.has('shift') ? 3.1 : 1.5) * dt;
       let fwd = 0;
