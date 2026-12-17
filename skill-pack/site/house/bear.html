@@ -1,0 +1,24 @@
+<!doctype html><html><body style="margin:0;background:#15181d">
+<canvas id="c" width="900" height="900" style="display:block"></canvas>
+<script type="module">
+  import * as THREE from '../vendor/three.module.js';
+  import {makeBear} from './world.js';
+  const r = new THREE.WebGLRenderer({canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true});
+  r.setSize(900, 900, false);
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color(0x1b1f26);
+  sc.add(new THREE.HemisphereLight(0xbcd0ff, 0x221a12, 1.6));
+  const key = new THREE.DirectionalLight(0xfff0d8, 2.4); key.position.set(2.5, 4, 3.5); sc.add(key);
+  const rim = new THREE.DirectionalLight(0x8fb6ff, 1.4); rim.position.set(-3, 2, -2.5); sc.add(rim);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({color: 0x2c3038, roughness: 1}));
+  floor.rotation.x = -Math.PI / 2; sc.add(floor);
+  const bear = makeBear({height: 2.0});
+  bear.rotation.y = Number(new URLSearchParams(location.search).get('yaw') ?? 0);
+  sc.add(bear);
+  const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
+  cam.position.set(0, 1.35, 5.2);
+  cam.lookAt(0, 1.15, 0);
+  r.render(sc, cam);
+  window.__ready = true;
+</script></body></html>

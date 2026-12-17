@@ -640,6 +640,47 @@ som" (autoplay com áudio é bloqueado por padrão nos navegadores).
 
 ---
 
+## 13.3 Casa 3D em primeira pessoa (three.js) — o modo "preview"
+
+Quando o pedido é "3D de verdade, em primeira pessoa", o caminho deixa de ser
+SVG + palco 2.5D e passa a ser **three.js puro** (sem addons, sem build):
+
+- `site/house/world.js` — texturas procedurais (canvas), materiais PBR, o kit de
+  móveis e o **urso 3D** (`makeBear`) + patas de primeira pessoa (`makePaws`).
+- `site/house/house.js` — a PLANTA em metros (parede com vãos, piso/teto por
+  ambiente, luzes por cômodo, colisores AABB, elenco e props) e o espelho do
+  banheiro (vão na parede + "mundo atrás do espelho").
+- `site/house/preview.js` — três modos: **andar** (WASD + pointer lock), 
+  **assistir** (tour de 70 s com a mesma grade de beats do vídeo 2D) e 
+  **ver o urso** (órbita). A câmera do tour é uma FUNÇÃO PURA de `t`
+  (`cameraAt`), então o vídeo pode ser renderizado quadro a quadro depois sem
+  "câmera diferente".
+- Legendas: cada beat tem a duração REAL do mp3 (ffprobe) e as palavras são
+  distribuídas proporcionalmente ao tamanho — a legenda acompanha a voz.
+
+Regras que o preview aprendeu na marra:
+1. **Em primeira pessoa o personagem é a câmera.** O urso não fica plantado na
+   sala: ele aparece nas patas e no ESPELHO (reflexo = imagem espelhada da
+   câmera em relação ao plano do espelho).
+2. **Caminho de câmera atravessa vão, não parede.** Cada mudança de cômodo tem
+   um waypoint na porta — senão a câmera "entra" na alvenaria e o quadro é uma
+   parede lisa.
+3. `rAF` não roda de forma confiável em headless: `preview.js` expõe
+   `window.__tick(dt)` e `scripts/house-shots.mjs` usa isso para tirar os
+   quadros de conferência no Chromium (`gl: 'swangle'` = WebGL por software).
+4. WebGL headless só funciona com `chromiumOptions: {gl: 'swangle'}` neste
+   sandbox; `swiftshader` cru devolve contexto nulo.
+
+### 13.3.1 Personagem 3D original (o limite de IP continua valendo)
+
+O urso é um **teddy original**: pelúcia dourada, camiseta vermelha de manga
+curta, barriga esférica, focinho claro, nariz preto, olhos de botão. A
+referência visual serve para *intenção* (silhueta, paleta, roupa), nunca para
+cópia do desenho do estúdio. Para trocar o modelo, mexa em `makeBear` — o resto
+do motor não sabe quem é o personagem.
+
+---
+
 ## 14. Anti-padrões (reprovado na hora)
 
 * Render final sem `out/proof/report.md` APROVADO.

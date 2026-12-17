@@ -14,3 +14,5 @@ node_modules/
 
 # mídia do site de entrega (cópia dos MP4 de entrega — não versionar)
 **/site/media/
+# vendor servido ao navegador (copiado do node_modules no boot)
+**/site/vendor/

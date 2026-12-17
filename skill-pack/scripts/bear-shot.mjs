@@ -1,0 +1,16 @@
+import {openBrowser} from '@remotion/renderer';
+import {readFileSync, writeFileSync} from 'node:fs';
+const env = JSON.parse(readFileSync('out/browser/env.json', 'utf8'));
+process.env.LD_LIBRARY_PATH = [env.ldLibraryPath, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
+const yaw = process.argv[2] ?? '0';
+const out = process.argv[3] ?? '/tmp/bear.png';
+const b = await openBrowser('chrome', {browserExecutable: env.executable, chromiumOptions: {gl: 'swangle'}});
+const p = await b.newPage({context: null, initialUrl: 'about:blank', logLevel: 'error'});
+await p.evaluate((u) => { location.href = u; }, `http://127.0.0.1:4173/house/bear.html?yaw=${yaw}`);
+await new Promise((r) => setTimeout(r, 4500));
+const ok = await p.evaluate(() => !!window.__ready);
+if (!ok) console.log('NOT READY', await p.evaluate(() => document.body.innerText.slice(0, 300)));
+const data = await p.evaluate(() => document.getElementById('c').toDataURL('image/png'));
+writeFileSync(out, Buffer.from(String(data).split(',')[1] ?? '', 'base64'));
+console.log('ok', ok, out);
+await b.close({silent: true});

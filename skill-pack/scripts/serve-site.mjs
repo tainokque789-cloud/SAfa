@@ -14,7 +14,7 @@
  */
 
 import {createServer} from 'node:http';
-import {createReadStream, statSync, existsSync} from 'node:fs';
+import {createReadStream, statSync, existsSync, mkdirSync, copyFileSync} from 'node:fs';
 import {extname, join, normalize, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -38,6 +38,21 @@ const MIME = {
   '.webp': 'image/webp',
 };
 
+// three.js é dependência: o navegador precisa de um arquivo servível.
+// Copiamos do node_modules no boot (idempotente) — o vendor não é versionado.
+const VENDOR = join(SITE, 'vendor');
+const three = join(ROOT, 'node_modules/three/build/three.module.js');
+if (existsSync(three)) {
+  mkdirSync(VENDOR, {recursive: true});
+  const dest = join(VENDOR, 'three.module.js');
+  if (!existsSync(dest) || statSync(dest).size !== statSync(three).size) {
+    copyFileSync(three, dest);
+    console.log('[site] three.module.js copiado do node_modules');
+  }
+} else {
+  console.warn('[site] aviso: three não instalado (npm i three) — o preview 3D não abre');
+}
+
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
   let pathname = decodeURIComponent(url.pathname);
@@ -49,13 +64,15 @@ const server = createServer((req, res) => {
     res.writeHead(403).end('fora do site');
     return;
   }
-  if (!existsSync(file) || !statSync(file).isFile()) {
+  // diretório → index.html (o player da casa é /house/)
+  const target = existsSync(file) && statSync(file).isDirectory() ? join(file, 'index.html') : file;
+  if (!existsSync(target) || !statSync(target).isFile()) {
     res.writeHead(404, {'content-type': 'text/plain; charset=utf-8'}).end(`não achei ${pathname}`);
     return;
   }
 
-  const size = statSync(file).size;
-  const ext = extname(file).toLowerCase();
+  const size = statSync(target).size;
+  const ext = extname(target).toLowerCase();
   const type = MIME[ext] ?? 'application/octet-stream';
   const range = req.headers.range;
 
@@ -75,7 +92,7 @@ const server = createServer((req, res) => {
       'accept-ranges': 'bytes',
       'cache-control': 'no-cache',
     });
-    createReadStream(file, {start, end}).pipe(res);
+    createReadStream(target, {start, end}).pipe(res);
     return;
   }
 
@@ -85,7 +102,7 @@ const server = createServer((req, res) => {
     'accept-ranges': 'bytes',
     'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=60',
   });
-  createReadStream(file).pipe(res);
+  createReadStream(target).pipe(res);
 });
 
 server.listen(PORT, HOST, () => {

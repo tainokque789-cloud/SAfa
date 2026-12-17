@@ -1,0 +1,849 @@
+/**
+ * world.js — a CASA 3D (three.js puro, sem addons) e o URSO 3D.
+ *
+ * Regra desta casa: tudo é construído por função determinística a partir de um
+ * plano de planta em METROS. Nada de asset externo, nada de Math.random() sem
+ * semente — o mesmo build gera a mesma casa, e é isso que permite renderizar
+ * o vídeo depois quadro a quadro (Remotion) vendo exatamente o que o preview
+ * mostra no navegador.
+ *
+ * Planta (x → leste, z → sul, y → cima; chão em y = 0):
+ *
+ *   x: -17 ─────── -9 ────────┬─ -1.1 ─┬──── 1.1 ──────── 9
+ *   z -7  ┌───────────────────┤ cozinha│ corredor│ banheiro ┐
+ *         │      GARAGEM      │        │         │          │
+ *   z -1  └───────────────────┤        │         │          │
+ *   z 0.5                     ├────────┼─────────┼──────────┤
+ *         │                   │  sala  │ corredor│  quarto  │
+ *   z  7  └───────────────────┴────────┴─────────┴──────────┘
+ *
+ * Convenção de porta: todo vão é uma interrupção na parede, com o batente.
+ */
+
+import * as THREE from '../vendor/three.module.js';
+
+// ───────────────────────────────────────────────────────────── cores / paleta
+export const PAL = {
+  floorWood: 0x6b4a2f,
+  floorTile: 0x2f3a3f,
+  wall: 0x8d8577,
+  wallDark: 0x5f5a51,
+  ceiling: 0xcfc9bd,
+  trim: 0xd8d2c6,
+  counter: 0x2b2a27,
+  cabinet: 0x5b4a37,
+  metal: 0xb9bec6,
+  fabric: 0x3d4457,
+  rug: 0x4a2f2f,
+  wood: 0x7a5634,
+  glass: 0x9fd3dd,
+  // urso (o mesmo âmbar do 2D, agora em PBR)
+  fur: 0xd79a2b,
+  furDark: 0xb0761c,
+  muzzle: 0xf0cf9a,
+  shirt: 0xc0392b,
+  shirtDark: 0x8f271c,
+  nose: 0x1b1512,
+};
+
+// ─────────────────────────────────────────────────────── texturas procedurais
+/** CanvasTexture a partir de um desenho 2D. Repetição sempre declarada. */
+function canvasTex(size, draw, repeat = [1, 1]) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  draw(ctx, size);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat[0], repeat[1]);
+  t.anisotropy = 4;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** PRNG determinístico (mesma textura em toda execução). */
+function rng(seed = 1) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function woodTex(dark = 0x6b4a2f) {
+  return canvasTex(512, (ctx, s) => {
+    const r = rng(7);
+    ctx.fillStyle = '#6b4a2f';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 90; i++) {
+      const y = r() * s;
+      ctx.strokeStyle = `rgba(${30 + r() * 40},${18 + r() * 25},${8 + r() * 18},${0.05 + r() * 0.18})`;
+      ctx.lineWidth = 0.6 + r() * 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= s; x += 32) ctx.lineTo(x, y + Math.sin((x + i) * 0.05) * (1.5 + r() * 2));
+      ctx.stroke();
+    }
+    // juntas das tábuas
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    for (let y = 0; y < s; y += s / 6) ctx.fillRect(0, y, s, 2);
+    void dark;
+  }, [4, 4]);
+}
+
+function tileTex(base = '#2f3a3f', line = '#20272b', n = 4) {
+  return canvasTex(512, (ctx, s) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, s, s);
+    const cell = s / n;
+    const r = rng(3);
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        ctx.fillStyle = `rgba(255,255,255,${r() * 0.05})`;
+        ctx.fillRect(i * cell + 1, j * cell + 1, cell - 2, cell - 2);
+      }
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 4;
+    for (let i = 0; i <= n; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * cell, 0);
+      ctx.lineTo(i * cell, s);
+      ctx.moveTo(0, i * cell);
+      ctx.lineTo(s, i * cell);
+      ctx.stroke();
+    }
+  }, [3, 3]);
+}
+
+function plasterTex() {
+  return canvasTex(256, (ctx, s) => {
+    ctx.fillStyle = '#8d8577';
+    ctx.fillRect(0, 0, s, s);
+    const r = rng(11);
+    for (let i = 0; i < 2600; i++) {
+      ctx.fillStyle = `rgba(${r() > 0.5 ? 255 : 0},${r() > 0.5 ? 250 : 0},${r() > 0.5 ? 240 : 0},${r() * 0.035})`;
+      ctx.fillRect(r() * s, r() * s, 2, 2);
+    }
+  }, [2, 2]);
+}
+
+function concreteTex() {
+  return canvasTex(256, (ctx, s) => {
+    ctx.fillStyle = '#4a4a48';
+    ctx.fillRect(0, 0, s, s);
+    const r = rng(23);
+    for (let i = 0; i < 1800; i++) {
+      ctx.fillStyle = `rgba(${r() > 0.5 ? 255 : 0},255,255,${r() * 0.05})`;
+      ctx.fillRect(r() * s, r() * s, 3, 3);
+    }
+  }, [6, 6]);
+}
+
+function fabricTex(hex = '#3d4457') {
+  return canvasTex(256, (ctx, s) => {
+    ctx.fillStyle = hex;
+    ctx.fillRect(0, 0, s, s);
+    const r = rng(5);
+    for (let i = 0; i < 2400; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${r() * 0.05})`;
+      ctx.fillRect(r() * s, r() * s, 1.5, 3);
+    }
+  }, [3, 3]);
+}
+
+// ─────────────────────────────────────────────────────────────────── materiais
+export function makeMaterials() {
+  const plaster = plasterTex();
+  return {
+    floorWood: new THREE.MeshStandardMaterial({map: woodTex(), roughness: 0.72, metalness: 0.04}),
+    floorTile: new THREE.MeshStandardMaterial({map: tileTex('#2f3a3f', '#1d2427', 3), roughness: 0.35, metalness: 0.12}),
+    floorBath: new THREE.MeshStandardMaterial({map: tileTex('#3a4a4c', '#26302f', 5), roughness: 0.28, metalness: 0.1}),
+    wall: new THREE.MeshStandardMaterial({map: plaster, roughness: 0.95}),
+    wallTiled: new THREE.MeshStandardMaterial({map: tileTex('#7d8f90', '#5c6b6c', 4), roughness: 0.5}),
+    ceiling: new THREE.MeshStandardMaterial({color: PAL.ceiling, roughness: 1}),
+    trim: new THREE.MeshStandardMaterial({color: PAL.trim, roughness: 0.8}),
+    concrete: new THREE.MeshStandardMaterial({map: concreteTex(), roughness: 0.95}),
+    concreteWall: new THREE.MeshStandardMaterial({color: 0x6a6a66, roughness: 0.95}),
+    wood: new THREE.MeshStandardMaterial({map: woodTex(0x7a5634), roughness: 0.65}),
+    cabinet: new THREE.MeshStandardMaterial({color: PAL.cabinet, roughness: 0.55}),
+    counter: new THREE.MeshStandardMaterial({color: 0x1f1f1d, roughness: 0.25, metalness: 0.35}),
+    metal: new THREE.MeshStandardMaterial({color: PAL.metal, roughness: 0.35, metalness: 0.85}),
+    darkMetal: new THREE.MeshStandardMaterial({color: 0x2a2d31, roughness: 0.45, metalness: 0.7}),
+    fabric: new THREE.MeshStandardMaterial({map: fabricTex('#3d4457'), roughness: 0.95}),
+    fabricLight: new THREE.MeshStandardMaterial({map: fabricTex('#7d7367'), roughness: 0.95}),
+    bedding: new THREE.MeshStandardMaterial({map: fabricTex('#8b8f9c'), roughness: 0.95}),
+    rug: new THREE.MeshStandardMaterial({map: fabricTex('#4a2f2f'), roughness: 1}),
+    glass: new THREE.MeshPhysicalMaterial({
+      color: 0xcfe6ea, roughness: 0.06, metalness: 0, transmission: 0.85, thickness: 0.02,
+      transparent: true, opacity: 0.28, side: THREE.DoubleSide,
+    }),
+    mirror: new THREE.MeshStandardMaterial({color: 0x9aa8b0, roughness: 0.05, metalness: 0.95}),
+    windowLight: new THREE.MeshBasicMaterial({color: 0x9fd0ff, transparent: true, opacity: 0.22}),
+    ceramic: new THREE.MeshStandardMaterial({color: 0xe9eef1, roughness: 0.18, metalness: 0.05}),
+    black: new THREE.MeshStandardMaterial({color: 0x121417, roughness: 0.5}),
+    screen: new THREE.MeshStandardMaterial({color: 0x0b0f14, roughness: 0.12, metalness: 0.4, emissive: 0x0a1a26, emissiveIntensity: 0.6}),
+    honey: new THREE.MeshPhysicalMaterial({color: 0xe8a33d, roughness: 0.12, transmission: 0.5, thickness: 0.06, transparent: true, opacity: 0.92}),
+    carBody: new THREE.MeshStandardMaterial({color: 0x3d5470, roughness: 0.38, metalness: 0.45}),
+    rubber: new THREE.MeshStandardMaterial({color: 0x14161a, roughness: 0.95}),
+    plant: new THREE.MeshStandardMaterial({color: 0x2f6b3a, roughness: 0.85}),
+    paper: new THREE.MeshStandardMaterial({color: 0xd8cfb8, roughness: 0.9}),
+  };
+}
+
+// ──────────────────────────────────────────────────────────────── helpers geo
+const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+};
+
+const cyl = (rt, rb, h, mat, seg = 20) => {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+};
+
+const sphere = (r, mat, seg = 20) => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.max(8, seg / 2)), mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+};
+
+/**
+ * Parede com vãos. `axis` diz se a parede corre em x ou z.
+ * openings: [{at, w, bottom, top}] em coordenadas do eixo.
+ */
+function wallWithOpenings(mats, axis, fixed, from, to, height, thickness, openings = [], mat) {
+  const g = new THREE.Group();
+  const cuts = [...openings].sort((a, b) => a.at - b.at);
+  let cursor = Math.min(from, to);
+  const end = Math.max(from, to);
+  const push = (a, b, y0, y1) => {
+    if (b - a < 0.001 || y1 - y0 < 0.001) return;
+    const w = b - a;
+    const h = y1 - y0;
+    const mid = (a + b) / 2;
+    const yMid = (y0 + y1) / 2;
+    if (axis === 'x') g.add(box(w, h, thickness, mat, mid, yMid, fixed));
+    else g.add(box(thickness, h, w, mat, fixed, yMid, mid));
+  };
+  for (const o of cuts) {
+    const o0 = o.at - o.w / 2;
+    const o1 = o.at + o.w / 2;
+    const bottom = o.bottom ?? 0;
+    const top = o.top ?? 2.05;
+    if (o0 > cursor) push(cursor, o0, 0, height);
+    if (bottom > 0) push(o0, o1, 0, bottom); // peitoril
+    if (top < height) push(o0, o1, top, height); // verga
+    cursor = Math.max(cursor, o1);
+  }
+  if (cursor < end) push(cursor, end, 0, height);
+  return g;
+}
+
+/** Portal/batente em volta de um vão (dá escala e "acabamento"). */
+function doorFrame(mats, axis, fixed, at, width, height = 2.05, t = 0.14) {
+  const g = new THREE.Group();
+  const jamb = 0.06;
+  if (axis === 'x') {
+    g.add(box(width + jamb * 2, jamb, t, mats.trim, at, height, fixed));
+    g.add(box(jamb, height, t, mats.trim, at - width / 2, height / 2, fixed));
+    g.add(box(jamb, height, t, mats.trim, at + width / 2, height / 2, fixed));
+  } else {
+    g.add(box(t, jamb, width + jamb * 2, mats.trim, fixed, height, at));
+    g.add(box(t, height, jamb, mats.trim, fixed, height / 2, at - width / 2));
+    g.add(box(t, height, jamb, mats.trim, fixed, height / 2, at + width / 2));
+  }
+  return g;
+}
+
+function windowUnit(mats, axis, fixed, at, w = 1.6, sill = 0.95, h = 1.25) {
+  const g = new THREE.Group();
+  const frame = 0.07;
+  const glass = new THREE.Mesh(
+    axis === 'x' ? new THREE.PlaneGeometry(w, h) : new THREE.PlaneGeometry(w, h),
+    mats.glass,
+  );
+  glass.rotation.y = axis === 'x' ? 0 : Math.PI / 2;
+  if (axis === 'x') glass.position.set(at, sill + h / 2, fixed);
+  else glass.position.set(fixed, sill + h / 2, at);
+  g.add(glass);
+  const bar = (bw, bh, bd, x, y, z) => g.add(box(bw, bh, bd, mats.trim, x, y, z));
+  if (axis === 'x') {
+    bar(w + frame * 2, frame, 0.1, at, sill, fixed);
+    bar(w + frame * 2, frame, 0.1, at, sill + h, fixed);
+    bar(frame, h, 0.1, at - w / 2, sill + h / 2, fixed);
+    bar(frame, h, 0.1, at + w / 2, sill + h / 2, fixed);
+    bar(frame * 0.8, h, 0.08, at, sill + h / 2, fixed);
+  } else {
+    bar(0.1, frame, w + frame * 2, fixed, sill, at);
+    bar(0.1, frame, w + frame * 2, fixed, sill + h, at);
+    bar(0.1, h, frame, fixed, sill + h / 2, at - w / 2);
+    bar(0.1, h, frame, fixed, sill + h / 2, at + w / 2);
+    bar(0.08, h, frame * 0.8, fixed, sill + h / 2, at);
+  }
+  // luz fria entrando (o "lado de fora" é sempre noite)
+  const glow = new THREE.Mesh(
+    axis === 'x' ? new THREE.PlaneGeometry(w, h) : new THREE.PlaneGeometry(w, h),
+    mats.windowLight,
+  );
+  glow.rotation.y = axis === 'x' ? 0 : Math.PI / 2;
+  if (axis === 'x') glow.position.set(at, sill + h / 2, fixed + (fixed > 0 ? 0.06 : -0.06));
+  else glow.position.set(fixed + (fixed > 0 ? 0.06 : -0.06), sill + h / 2, at);
+  g.add(glow);
+  return g;
+}
+
+// ────────────────────────────────────────────────────────────────── mobiliário
+export function sofa(mats, w = 2.5) {
+  const g = new THREE.Group();
+  g.add(box(w, 0.35, 0.95, mats.fabric, 0, 0.32, 0)); // assento
+  g.add(box(w, 0.75, 0.22, mats.fabric, 0, 0.72, -0.37)); // encosto
+  g.add(box(0.22, 0.55, 0.95, mats.fabric, -w / 2, 0.5, 0)); // braço
+  g.add(box(0.22, 0.55, 0.95, mats.fabric, w / 2, 0.5, 0));
+  for (const s of [-1, 1]) {
+    g.add(box(0.16, 0.06, 0.92, mats.darkMetal, s * (w / 2 - 0.08), 0.12, 0));
+  }
+  g.add(box(0.4, 0.3, 0.14, mats.fabricLight, -w * 0.28, 0.68, -0.24));
+  g.add(box(0.36, 0.26, 0.13, mats.fabricLight, w * 0.24, 0.66, -0.24));
+  return g;
+}
+
+export function coffeeTable(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.2, 0.07, 0.65, mats.wood, 0, 0.42, 0));
+  for (const [x, z] of [[-0.5, -0.24], [0.5, -0.24], [-0.5, 0.24], [0.5, 0.24]]) {
+    g.add(box(0.06, 0.4, 0.06, mats.darkMetal, x, 0.2, z));
+  }
+  g.add(box(0.24, 0.03, 0.16, mats.paper, -0.2, 0.47, 0.02));
+  g.add(cyl(0.045, 0.045, 0.1, mats.ceramic).translateX(0.3).translateY(0.5));
+  return g;
+}
+
+export function tvWall(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.9, 1.35, 0.6, mats.wood, 0, 0.3, 0.3));
+  g.add(box(1.5, 0.86, 0.05, mats.screen, 0, 1.55, 0.12));
+  g.add(box(1.56, 0.92, 0.04, mats.black, 0, 1.55, 0.16));
+  g.add(box(0.2, 0.22, 0.16, mats.black, 0, 1.05, 0.2));
+  return g;
+}
+
+export function shelfUnit(mats) {
+  const g = new THREE.Group();
+  const w = 1.4;
+  const h = 1.9;
+  g.add(box(0.05, h, 0.32, mats.wood, -w / 2, h / 2, 0));
+  g.add(box(0.05, h, 0.32, mats.wood, w / 2, h / 2, 0));
+  for (let i = 0; i < 5; i++) g.add(box(w, 0.04, 0.32, mats.wood, 0, 0.22 + i * 0.42, 0));
+  // livros
+  const r = rng(41);
+  for (let i = 0; i < 5; i++) {
+    const n = 4 + Math.floor(r() * 6);
+    for (let b = 0; b < n; b++) {
+      const bh = 0.18 + r() * 0.08;
+      const bm = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(0.05 + r() * 0.1, 0.35 + r() * 0.3, 0.2 + r() * 0.2),
+        roughness: 0.9,
+      });
+      g.add(box(0.035 + r() * 0.02, bh, 0.2, bm, -w / 2 + 0.1 + b * 0.05, 0.24 + i * 0.42 + bh / 2, 0));
+    }
+  }
+  return g;
+}
+
+export function plant(mats) {
+  const g = new THREE.Group();
+  g.add(cyl(0.19, 0.14, 0.36, mats.ceramic, 14).translateY(0.18));
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mats.plant);
+    leaf.scale.set(0.5, 1.5, 0.28);
+    leaf.position.set(Math.cos(a) * 0.16, 0.5 + (i % 3) * 0.12, Math.sin(a) * 0.16);
+    leaf.rotation.set(Math.cos(a) * 0.5, a, Math.sin(a) * 0.5);
+    leaf.castShadow = true;
+    g.add(leaf);
+  }
+  return g;
+}
+
+export function floorLamp(mats, lightGroup) {
+  const g = new THREE.Group();
+  g.add(cyl(0.16, 0.18, 0.03, mats.darkMetal, 16).translateY(0.015));
+  g.add(cyl(0.02, 0.02, 1.5, mats.darkMetal, 10).translateY(0.75));
+  const shade = cyl(0.2, 0.26, 0.26, mats.paper, 18);
+  shade.position.y = 1.55;
+  g.add(shade);
+  if (lightGroup) {
+    const l = new THREE.PointLight(0xffb066, 6, 6, 2);
+    l.position.set(0, 1.5, 0);
+    g.add(l);
+    lightGroup.push(l);
+  }
+  return g;
+}
+
+export function wallArt(mats, w = 0.7, h = 0.95, hue = 0.55) {
+  const g = new THREE.Group();
+  g.add(box(w + 0.06, h + 0.06, 0.04, mats.trim, 0, 0, 0));
+  const art = new THREE.MeshStandardMaterial({
+    color: new THREE.Color().setHSL(hue, 0.28, 0.35), roughness: 0.9,
+    emissive: new THREE.Color().setHSL(hue, 0.3, 0.1), emissiveIntensity: 0.4,
+  });
+  g.add(box(w, h, 0.02, art, 0, 0, 0.03));
+  return g;
+}
+
+export function kitchenRun(mats, len = 3.2) {
+  const g = new THREE.Group();
+  g.add(box(len, 0.86, 0.6, mats.cabinet, 0, 0.43, 0)); // inferior
+  g.add(box(len + 0.04, 0.06, 0.64, mats.counter, 0, 0.89, 0)); // bancada
+  for (let i = 0; i < Math.round(len / 0.6); i++) {
+    const x = -len / 2 + 0.3 + i * 0.6;
+    g.add(box(0.56, 0.01, 0.02, mats.black, x, 0.7, 0.31));
+    g.add(box(0.02, 0.16, 0.02, mats.metal, x + 0.2, 0.78, 0.32)); // puxador
+  }
+  g.add(box(len, 0.7, 0.34, mats.cabinet, 0, 2.1, -0.13)); // aéreo
+  for (let i = 0; i < Math.round(len / 0.6); i++) {
+    g.add(box(0.02, 0.7, 0.01, mats.black, -len / 2 + 0.3 + i * 0.6, 2.1, 0.05));
+  }
+  return g;
+}
+
+export function sinkUnit(mats) {
+  const g = new THREE.Group();
+  const basin = box(0.62, 0.16, 0.44, mats.metal, 0, 0.9, 0.02);
+  g.add(basin);
+  const inner = box(0.5, 0.1, 0.32, mats.darkMetal, 0, 0.94, 0.02);
+  g.add(inner);
+  const tap = cyl(0.02, 0.02, 0.3, mats.metal, 10);
+  tap.position.set(0, 1.02, -0.16);
+  g.add(tap);
+  const spout = cyl(0.018, 0.018, 0.22, mats.metal, 10);
+  spout.rotation.z = Math.PI / 2.4;
+  spout.position.set(0.07, 1.14, -0.14);
+  g.add(spout);
+  return g;
+}
+
+export function stove(mats) {
+  const g = new THREE.Group();
+  g.add(box(0.62, 0.05, 0.6, mats.black, 0, 0.9, 0));
+  for (const [x, z] of [[-0.16, -0.14], [0.16, -0.14], [-0.16, 0.16], [0.16, 0.16]]) {
+    g.add(cyl(0.1, 0.1, 0.02, mats.darkMetal, 16).translateX(x).translateY(0.93).translateZ(z));
+  }
+  // panela com tampa
+  const pot = cyl(0.15, 0.14, 0.16, mats.darkMetal, 18);
+  pot.position.set(-0.16, 1.02, 0.16);
+  g.add(pot);
+  const lid = cyl(0.155, 0.155, 0.03, mats.metal, 18);
+  lid.position.set(-0.16, 1.11, 0.16);
+  g.add(lid);
+  g.add(box(0.6, 0.35, 0.02, mats.glass, 0, 0.68, 0.31)); // forno
+  g.add(box(0.6, 0.02, 0.02, mats.metal, 0, 0.88, 0.31));
+  return g;
+}
+
+export function fridge(mats) {
+  const g = new THREE.Group();
+  g.add(box(0.72, 1.85, 0.68, mats.metal, 0, 0.93, 0));
+  g.add(box(0.72, 0.02, 0.7, mats.darkMetal, 0, 1.24, 0));
+  g.add(box(0.02, 0.5, 0.03, mats.darkMetal, 0.3, 1.0, 0.35));
+  g.add(box(0.02, 0.4, 0.03, mats.darkMetal, 0.3, 1.5, 0.35));
+  // ímãs
+  const r = rng(13);
+  for (let i = 0; i < 5; i++) {
+    const m = new THREE.Mesh(
+      new THREE.CircleGeometry(0.035, 10),
+      new THREE.MeshStandardMaterial({color: new THREE.Color().setHSL(r(), 0.6, 0.5), roughness: 0.6}),
+    );
+    m.position.set(-0.24 + r() * 0.4, 1.3 + r() * 0.4, 0.345);
+    g.add(m);
+  }
+  return g;
+}
+
+export function kitchenIsland(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.6, 0.9, 0.9, mats.cabinet, 0, 0.45, 0));
+  g.add(box(1.7, 0.07, 1.0, mats.counter, 0, 0.93, 0));
+  // tigela + pote de mel (o prop do roteiro)
+  const bowl = cyl(0.16, 0.1, 0.09, mats.ceramic, 18);
+  bowl.position.set(-0.4, 1.0, 0.1);
+  g.add(bowl);
+  return g;
+}
+
+/** Pote de mel em vidro — o objeto que o roteiro inteiro persegue. */
+export function honeyPot(mats, withLid = true) {
+  const g = new THREE.Group();
+  const jar = cyl(0.075, 0.065, 0.16, mats.glass, 20);
+  jar.position.y = 0.08;
+  g.add(jar);
+  const honey = cyl(0.066, 0.057, 0.1, mats.honey, 20);
+  honey.position.y = 0.06;
+  g.add(honey);
+  if (withLid) {
+    const lid = cyl(0.08, 0.08, 0.025, mats.metal, 20);
+    lid.position.y = 0.172;
+    g.add(lid);
+  }
+  g.userData.isHoney = true;
+  return g;
+}
+
+export function diningSet(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.3, 0.06, 0.85, mats.wood, 0, 0.74, 0));
+  for (const [x, z] of [[-0.58, -0.36], [0.58, -0.36], [-0.58, 0.36], [0.58, 0.36]]) {
+    g.add(box(0.06, 0.72, 0.06, mats.wood, x, 0.36, z));
+  }
+  for (const side of [-1, 1]) {
+    const chair = new THREE.Group();
+    chair.add(box(0.44, 0.05, 0.44, mats.wood, 0, 0.45, 0));
+    chair.add(box(0.44, 0.5, 0.05, mats.wood, 0, 0.7, -0.2));
+    for (const [x, z] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) {
+      chair.add(box(0.045, 0.45, 0.045, mats.wood, x, 0.22, z));
+    }
+    chair.position.set(0, 0, side * 0.72);
+    chair.rotation.y = side > 0 ? 0 : Math.PI;
+    g.add(chair);
+  }
+  return g;
+}
+
+export function bed(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.5, 0.28, 2.05, mats.wood, 0, 0.2, 0)); // base
+  g.add(box(1.46, 0.22, 1.96, mats.bedding, 0, 0.44, 0)); // colchão
+  g.add(box(1.5, 0.06, 1.2, mats.rug, 0, 0.56, 0.36)); // manta
+  g.add(box(1.5, 0.9, 0.1, mats.wood, 0, 0.55, -1.02)); // cabeceira
+  for (const s of [-1, 1]) {
+    const p = box(0.62, 0.16, 0.36, mats.fabricLight, s * 0.34, 0.62, -0.78);
+    p.rotation.x = -0.12;
+    g.add(p);
+  }
+  return g;
+}
+
+export function nightstand(mats, lightGroup) {
+  const g = new THREE.Group();
+  g.add(box(0.44, 0.5, 0.4, mats.wood, 0, 0.25, 0));
+  g.add(box(0.4, 0.02, 0.36, mats.darkMetal, 0, 0.34, 0));
+  const lampBase = cyl(0.06, 0.08, 0.22, mats.metal, 12);
+  lampBase.position.y = 0.6;
+  g.add(lampBase);
+  const shade = cyl(0.1, 0.14, 0.16, mats.paper, 16);
+  shade.position.y = 0.78;
+  g.add(shade);
+  if (lightGroup) {
+    const l = new THREE.PointLight(0xffb478, 2.4, 4, 2);
+    l.position.set(0, 0.78, 0);
+    g.add(l);
+    lightGroup.push(l);
+  }
+  return g;
+}
+
+export function wardrobe(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.5, 2.1, 0.6, mats.wood, 0, 1.05, 0));
+  g.add(box(0.02, 2.0, 0.02, mats.darkMetal, 0, 1.05, 0.31));
+  for (const s of [-1, 1]) g.add(box(0.03, 0.4, 0.04, mats.metal, s * 0.12, 1.1, 0.32));
+  return g;
+}
+
+export function bathtub(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.7, 0.55, 0.8, mats.ceramic, 0, 0.28, 0));
+  g.add(box(1.52, 0.34, 0.64, mats.wallTiled, 0, 0.42, 0.02));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.62), mats.glass);
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(0, 0.44, 0.02);
+  g.add(water);
+  const tap = cyl(0.02, 0.02, 0.24, mats.metal, 10);
+  tap.position.set(0.72, 0.68, 0);
+  g.add(tap);
+  return g;
+}
+
+export function toilet(mats) {
+  const g = new THREE.Group();
+  g.add(box(0.38, 0.4, 0.62, mats.ceramic, 0, 0.2, 0));
+  g.add(box(0.4, 0.1, 0.44, mats.ceramic, 0, 0.44, 0.04));
+  g.add(box(0.4, 0.42, 0.16, mats.ceramic, 0, 0.62, -0.28));
+  g.add(box(0.34, 0.03, 0.3, mats.metal, 0, 0.7, -0.28));
+  return g;
+}
+
+export function vanity(mats) {
+  const g = new THREE.Group();
+  g.add(box(0.9, 0.8, 0.5, mats.wood, 0, 0.4, 0));
+  g.add(box(0.86, 0.08, 0.46, mats.ceramic, 0, 0.84, 0));
+  const bowl = cyl(0.16, 0.13, 0.12, mats.ceramic, 18);
+  bowl.position.y = 0.9;
+  g.add(bowl);
+  const tap = cyl(0.015, 0.015, 0.2, mats.metal, 10);
+  tap.position.set(0, 1.0, -0.18);
+  g.add(tap);
+  return g;
+}
+
+export function car(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.85, 0.55, 4.2, mats.carBody, 0, 0.62, 0)); // carroceria
+  g.add(box(1.6, 0.5, 2.1, mats.carBody, 0, 1.1, -0.15)); // cabine
+  g.add(box(1.52, 0.34, 0.03, mats.glass, 0, 1.12, 0.92)); // para-brisa
+  g.add(box(1.52, 0.34, 0.03, mats.glass, 0, 1.12, -1.22));
+  for (const s of [-1, 1]) {
+    g.add(box(0.03, 0.3, 1.6, mats.glass, s * 0.8, 1.12, -0.1));
+    g.add(box(0.16, 0.12, 0.1, mats.metal, s * 0.72, 0.95, 1.0)); // farol
+  }
+  for (const [x, z] of [[-0.9, 1.35], [0.9, 1.35], [-0.9, -1.35], [0.9, -1.35]]) {
+    const w = cyl(0.33, 0.33, 0.24, mats.rubber, 18);
+    w.rotation.z = Math.PI / 2;
+    w.position.set(x, 0.34, z);
+    g.add(w);
+    const rim = cyl(0.18, 0.18, 0.26, mats.metal, 16);
+    rim.rotation.z = Math.PI / 2;
+    rim.position.set(x, 0.34, z);
+    g.add(rim);
+  }
+  return g;
+}
+
+export function workbench(mats) {
+  const g = new THREE.Group();
+  g.add(box(1.9, 0.08, 0.7, mats.wood, 0, 0.9, 0));
+  for (const [x, z] of [[-0.85, -0.26], [0.85, -0.26], [-0.85, 0.26], [0.85, 0.26]]) {
+    g.add(box(0.07, 0.88, 0.07, mats.darkMetal, x, 0.44, z));
+  }
+  g.add(box(1.86, 0.04, 0.66, mats.darkMetal, 0, 0.3, 0));
+  // ferramentas soltas
+  g.add(box(0.1, 0.06, 0.28, mats.metal, -0.5, 0.96, 0));
+  g.add(box(0.06, 0.3, 0.06, mats.metal, 0.2, 1.08, 0.1));
+  g.add(box(0.3, 0.16, 0.2, mats.carBody, 0.62, 1.0, 0));
+  return g;
+}
+
+export function shelfRack(mats) {
+  const g = new THREE.Group();
+  const h = 2.0;
+  for (const s of [-1, 1]) {
+    for (const z of [-0.3, 0.3]) g.add(box(0.06, h, 0.06, mats.darkMetal, s * 1.1, h / 2, z));
+  }
+  const r = rng(77);
+  for (let i = 0; i < 4; i++) {
+    const y = 0.4 + i * 0.5;
+    g.add(box(2.3, 0.05, 0.62, mats.metal, 0, y, 0));
+    for (let b = 0; b < 3; b++) {
+      if (r() > 0.75) continue;
+      const bh = 0.16 + r() * 0.14;
+      const bm = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(0.08, 0.15, 0.28 + r() * 0.2), roughness: 0.95,
+      });
+      g.add(box(0.4 + r() * 0.3, bh, 0.36, bm, -0.7 + b * 0.7, y + 0.03 + bh / 2, 0));
+    }
+  }
+  return g;
+}
+
+// ──────────────────────────────────────────────────────────────────── o URSO
+/**
+ * Bear3D — o personagem em 3D.
+ *
+ * É um urso de pelúcia ORIGINAL: âmbar-dourado, camiseta vermelha de manga
+ * curta, barriga grande, focinho claro, nariz preto, orelhas pequenas. Não é
+ * o personagem da Disney (camiseta vermelha e urso amarelo são lugar-comum);
+ * os traços de desenho são meus, e o pelo tem costura visível.
+ */
+export function makeBear({height = 2.0} = {}) {
+  const mats = {
+    fur: new THREE.MeshStandardMaterial({color: PAL.fur, roughness: 0.9, metalness: 0}),
+    furDark: new THREE.MeshStandardMaterial({color: PAL.furDark, roughness: 0.95}),
+    muzzle: new THREE.MeshStandardMaterial({color: PAL.muzzle, roughness: 0.88}),
+    shirt: new THREE.MeshStandardMaterial({color: PAL.shirt, roughness: 0.82}),
+    shirtDark: new THREE.MeshStandardMaterial({color: PAL.shirtDark, roughness: 0.88}),
+    nose: new THREE.MeshStandardMaterial({color: PAL.nose, roughness: 0.3}),
+    eye: new THREE.MeshStandardMaterial({color: 0x100b07, roughness: 0.1, metalness: 0.15}),
+    white: new THREE.MeshBasicMaterial({color: 0xf8f4ea}),
+  };
+
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+
+  // ── TRONCO: barriga esférica grande (a silhueta do urso é a barriga) ─────
+  const BELLY = {r: 0.6, y: 0.95, s: [1.06, 1.1, 0.9]};
+  const belly = sphere(BELLY.r, mats.fur, 32);
+  belly.scale.set(...BELLY.s);
+  belly.position.y = BELLY.y;
+  body.add(belly);
+
+  // ── CAMISETA: calota esférica colada no tronco (não é "faixa") ──────────
+  const TH = 1.6;
+  const shirt = new THREE.Mesh(
+    new THREE.SphereGeometry(BELLY.r * 1.012, 32, 24, 0, Math.PI * 2, 0, TH),
+    mats.shirt,
+  );
+  shirt.scale.set(...BELLY.s);
+  shirt.position.y = BELLY.y;
+  shirt.castShadow = true;
+  shirt.receiveShadow = true;
+  body.add(shirt);
+  // barra da camiseta (segue a borda da calota)
+  const hemY = BELLY.y + BELLY.r * BELLY.s[1] * Math.cos(TH);
+  const hemR = BELLY.r * Math.sin(TH) * BELLY.s[0];
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(hemR, 0.022, 8, 40), mats.shirtDark);
+  hem.rotation.x = Math.PI / 2;
+  hem.scale.set(1, (BELLY.s[2] / BELLY.s[0]), 1);
+  hem.position.set(0, hemY, 0);
+  body.add(hem);
+  // gola
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.032, 8, 28), mats.shirtDark);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = 1.52;
+  body.add(collar);
+
+  // ── CABEÇA ─────────────────────────────────────────────────────────────
+  const head = new THREE.Group();
+  head.position.y = 1.76;
+  body.add(head);
+  const skull = sphere(0.43, mats.fur, 32);
+  skull.scale.set(1.04, 0.98, 0.96);
+  head.add(skull);
+
+  for (const s of [-1, 1]) {
+    const ear = sphere(0.155, mats.fur, 20);
+    ear.position.set(s * 0.31, 0.32, -0.02);
+    ear.scale.set(1, 1, 0.66);
+    head.add(ear);
+    const inner = sphere(0.092, mats.furDark, 16);
+    inner.position.set(s * 0.32, 0.33, 0.05);
+    inner.scale.set(1, 1, 0.36);
+    head.add(inner);
+  }
+
+  // focinho saliente
+  const muzzle = sphere(0.255, mats.muzzle, 26);
+  muzzle.scale.set(1.28, 0.9, 0.78);
+  muzzle.position.set(0, -0.1, 0.31);
+  head.add(muzzle);
+  const nose = sphere(0.078, mats.nose, 18);
+  nose.scale.set(1.25, 0.92, 0.85);
+  nose.position.set(0, -0.015, 0.5);
+  head.add(nose);
+  // boca: arco fino sob o focinho
+  // sorriso desenhado no plano da cara (o toro já nasce no plano XY)
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.017, 8, 26, Math.PI * 0.95), mats.nose);
+  mouth.rotation.z = Math.PI * 1.03;
+  mouth.position.set(0, -0.12, 0.515);
+  head.add(mouth);
+
+  for (const s of [-1, 1]) {
+    const eye = sphere(0.057, mats.eye, 18);
+    eye.position.set(s * 0.155, 0.075, 0.385);
+    head.add(eye);
+    const spark = sphere(0.018, mats.white, 8);
+    spark.position.set(s * 0.14, 0.1, 0.428);
+    head.add(spark);
+  }
+
+  // ── BRAÇOS (manga curta + pata) ────────────────────────────────────────
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Group();
+    arm.position.set(s * 0.55, 1.3, 0.08);
+    // manga curta: cilindro curto abraçando o ombro (não é bola solta)
+    const sleeve = cyl(0.185, 0.165, 0.3, mats.shirt, 18);
+    sleeve.position.y = -0.09;
+    arm.add(sleeve);
+    const sleeveCap = sphere(0.185, mats.shirt, 16);
+    sleeveCap.position.y = 0.02;
+    sleeveCap.scale.set(1, 0.8, 1);
+    arm.add(sleeveCap);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.32, 6, 14), mats.fur);
+    upper.position.y = -0.42;
+    arm.add(upper);
+    const paw = sphere(0.17, mats.furDark, 18);
+    paw.position.y = -0.64;
+    paw.scale.set(1, 0.95, 1.05);
+    arm.add(paw);
+    arm.rotation.z = s * -0.13;
+    arm.rotation.x = -0.05;
+    body.add(arm);
+    arms.push(arm);
+  }
+
+  // ── PERNAS curtas + pés grandes ────────────────────────────────────────
+  for (const s of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.185, 0.26, 6, 14), mats.fur);
+    leg.position.set(s * 0.26, 0.36, 0);
+    body.add(leg);
+    const foot = sphere(0.21, mats.furDark, 20);
+    foot.scale.set(1, 0.72, 1.35);
+    foot.position.set(s * 0.26, 0.13, 0.05);
+    body.add(foot);
+    const sole = sphere(0.185, mats.muzzle, 16);
+    sole.scale.set(0.92, 0.32, 1.2);
+    sole.position.set(s * 0.26, 0.055, 0.08);
+    body.add(sole);
+  }
+
+  // costura de pelúcia no meio da barriga
+  const seam = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.007, 6, 34), mats.furDark);
+  seam.rotation.x = Math.PI / 2;
+  seam.scale.set(1, 0.86, 1);
+  seam.position.set(0, 0.78, 0.1);
+  body.add(seam);
+
+  const k = height / 2.1;
+  root.scale.setScalar(k);
+  root.userData.body = body;
+  root.userData.head = head;
+  root.userData.arms = arms;
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+  return root;
+}
+
+/** Patas em primeira pessoa, presas à câmera. */
+export function makePaws() {
+  const g = new THREE.Group();
+  const fur = new THREE.MeshStandardMaterial({color: PAL.furDark, roughness: 0.95});
+  const pad = new THREE.MeshStandardMaterial({color: 0xc7a678, roughness: 0.92});
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Group();
+    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.34, 6, 12), fur);
+    fore.rotation.x = Math.PI * 0.42;
+    fore.position.set(0, -0.16, 0.1);
+    arm.add(fore);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), fur);
+    hand.scale.set(1, 0.85, 1.1);
+    arm.add(hand);
+    for (let i = 0; i < 3; i++) {
+      const finger = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), pad);
+      finger.position.set(-0.05 + i * 0.05, 0.035, 0.1);
+      arm.add(finger);
+    }
+    const padBig = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), pad);
+    padBig.scale.set(1.2, 1, 0.4);
+    padBig.position.set(0, 0.015, 0.11);
+    arm.add(padBig);
+    arm.position.set(s * 0.33, -0.52, -0.95);
+    arm.rotation.set(-0.2, s * 0.18, s * 0.3);
+    g.add(arm);
+  }
+  g.traverse((o) => {
+    if (o.isMesh) o.castShadow = false;
+  });
+  return g;
+}

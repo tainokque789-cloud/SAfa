@@ -25,13 +25,15 @@
     "audio": "node scripts/make-audio.mjs",
     "check:audio": "node scripts/check-audio.mjs",
     "site": "node scripts/serve-site.mjs",
+    "site:shots": "node scripts/house-shots.mjs",
     "proof:cozinha": "bash scripts/render-proof.sh --story cozinha"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "remotion": "^4.0.0"
+    "remotion": "^4.0.0",
+    "three": "^0.169.0"
   },
   "devDependencies": {
     "@types/node": "^20.12.0",
