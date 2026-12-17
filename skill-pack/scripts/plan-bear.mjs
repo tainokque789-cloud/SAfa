@@ -82,9 +82,10 @@ for (const cue of BEAR_CUES) {
   );
   if (minD < MIN_DIST) fail(`${cue.id}: urso a ${minD.toFixed(2)} m em ${minT.toFixed(2)} s (< ${MIN_DIST} m)`);
   // entrada/saída têm de estar escondidas: fora do quadro ou atrás de parede
-  const enterVis = firstIn !== null && firstIn - t0 < 0.5;
+  const enterVis = firstIn !== null && firstIn - t0 < 0.5 && !cue.occluded;
   const exitVis = lastIn !== null && t1 - lastIn < 0.5 && !cue.final;
   if (enterVis) fail(`${cue.id}: ENTRA dentro do quadro em ${firstIn.toFixed(2)} s (pop)`);
+  if (cue.occluded) console.log(`     (entrada/saída por OCLUSÃO: confirmar com analyze-path.mjs)`);
   if (exitVis) fail(`${cue.id}: SAI dentro do quadro em ${lastIn.toFixed(2)} s (pop)`);
 }
 

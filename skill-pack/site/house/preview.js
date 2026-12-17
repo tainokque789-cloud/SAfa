@@ -715,9 +715,10 @@ export function start() {
       }
     }
 
-    // FADE: 0,6 s abrindo e 0,9 s fechando. O vídeo termina com o urso em
-    // quadro (é o fim da história) — o fade fecha sem "pop".
-    const fade = Math.min(clamp((0.6 - t) / 0.6, 0, 1), clamp((TOTAL - t) / 0.9, 0, 1));
+    // FADE de saída nos últimos 0,8 s: o vídeo termina com o urso em quadro, e
+    // o fade fecha sem "pop" (o primeiro quadro NÃO escurece: é ele que decide
+    // se a pessoa assiste).
+    const fade = 1 - clamp((TOTAL - t) / 0.8, 0, 1);
     if (fade > 0.001) {
       ctx.globalAlpha = fade;
       ctx.shadowBlur = 0;

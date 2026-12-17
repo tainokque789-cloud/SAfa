@@ -82,19 +82,25 @@ export const PATH = [
   // da porta da garagem: o trajeto passa pela FOLGA ao norte dela (z ≈ -5,1),
   // senão a câmera atravessava armário e fogão (era o "atravessa a parede")
   {t: 48.5, pos: [-4.2, 1.72, -4.2], look: [-9.4, 1.4, -4.2]},
-  {t: 50.5, pos: [-8.0, 1.72, -4.2], look: [-12.8, 1.3, -4.4]},
-  {t: 52.667, pos: [-10.6, 1.72, -4.0], look: [-14.4, 1.2, -4.5]},
+  // A GARAGEM TEM UM CARRO NO MEIO (4,2 x 1,8 m em -13,-4,2). Mirando a -14,4,
+  // o carro tapava o urso: sobrava um borrão amarelo acima do teto do carro.
+  // A câmera contorna o carro pela FAIXA NORTE (z ≈ -2) e olha para o oeste —
+  // aí a linha de visão passa livre e o urso aparece inteiro, de frente.
+  {t: 50.0, pos: [-7.9, 1.72, -4.2], look: [-10.4, 1.35, -2.6]},
+  {t: 51.4, pos: [-10.05, 1.72, -4.0], look: [-13.4, 1.3, -2.2]}, // cruza o vão pelo MEIO
+  {t: 52.667, pos: [-11.55, 1.72, -2.4], look: [-15.2, 1.25, -1.65]},
   // ── pote vazio: volta pelo mesmo vão e encara a ilha
   // A virada é feita em DOIS tempos, com alvo longe da lente. Na v3 o alvo do
-  // olhar passava POR DENTRO da câmera em 53,6 s (de -14,4 para -6,4 com a
-  // câmera em -10,6): a direção girava 719°/s — era um "chicote" de câmera.
-  {t: 53.7, pos: [-10.4, 1.72, -4.1], look: [-12.2, 1.30, -6.2]},
-  {t: 54.7, pos: [-9.4, 1.72, -4.3], look: [-8.2, 1.25, -6.6]},
-  {t: 56.5, pos: [-7.2, 1.68, -4.2], look: [-5.9, 1.05, -3.3]},
+  // olhar passava POR DENTRO da câmera (de -14,4 para -6,4 com a lente em
+  // -10,6) e a direção girava 719°/s — era um "chicote" de câmera.
+  {t: 54.0, pos: [-11.7, 1.72, -2.2], look: [-15.3, 1.25, -1.6]},
+  {t: 55.1, pos: [-11.2, 1.70, -3.0], look: [-13.6, 1.3, -3.6]},
+  {t: 55.9, pos: [-10.2, 1.70, -3.7], look: [-11.2, 1.3, -5.8]},
+  {t: 56.7, pos: [-8.9, 1.68, -4.1], look: [-7.0, 1.25, -6.2]},
+  {t: 58.0, pos: [-6.4, 1.55, -3.9], look: [-5.45, 1.02, -3.2]},
   // O POTE: a câmera contorna a ilha pelo LESTE e se inclina até ~1,0 m do
   // vidro — é a distância em que a MÃO alcança. Do lado oeste (v3) a lente
   // ficava em cima da louça da ilha: um borrão branco no canto do quadro.
-  {t: 58.0, pos: [-5.9, 1.55, -4.0], look: [-5.45, 1.02, -3.2]},
   {t: 60.0, pos: [-4.85, 1.46, -3.75], look: [-5.45, 1.0, -3.15]},
   // o olhar sobe do pote (0,95 m) para a bancada (3,2 m) ANTES de girar: girar
   // com alvo curto é o que produz o chicote
@@ -179,14 +185,18 @@ export const BEAR_CUES = [
   },
   {
     id: 'garagem',
+    occluded: true, // entra/sai ESCONDIDO PELO CARRO — quem prova é analyze-path.mjs,
+    // que testa oclusão com os colliders; plan-bear só mede ângulo e distância
     nodes: [
-      // Já vinha andando no escuro. Entra pela direita, em diagonal, saindo de
-      // trás da parede que separa a cozinha da garagem.
-      {t: 49.4, x: -13.6, z: -1.6, off: true},
-      {t: 51.0, x: -14.3, z: -4.0},
-      {t: 53.2, x: -14.4, z: -4.5, face: 'cam'},
-      // e sai andando para o fundo do lado direito, fora do quadro
-      {t: 54.9, x: -15.6, z: -1.8, off: true},
+      // Ele está ATRÁS DO CARRO (a linha de visão passa por dentro do carro nos
+      // dois pontos de vista) e sai andando de lá para a faixa norte: o carro
+      // revela ele aos poucos, de frente para a câmera. Na v3 ele ficava de
+      // costas atrás do capô — sobrava um borrão amarelo sem cara de urso.
+      {t: 49.2, x: -15.5, z: -4.0, off: true},
+      {t: 51.2, x: -15.4, z: -2.6},
+      {t: 53.2, x: -15.3, z: -1.55, face: 'cam'},
+      {t: 54.4, x: -15.3, z: -1.55, face: 'cam'},
+      {t: 56.4, x: -15.6, z: -3.2, off: true},
     ],
   },
   {
@@ -196,7 +206,9 @@ export const BEAR_CUES = [
       {t: 85.6, x: 3.2, z: 6.2, off: true},
       {t: 88.4, x: 5.4, z: 5.6},
       {t: 90.6, x: 7.6, z: 5.0, face: 'cam'},
-      {t: 92.6, x: 7.6, z: 5.0, face: 'cam', final: true},
+      // fica em quadro até o ÚLTIMO quadro (sair em 92,6 deixava 0,4 s de
+      // sala vazia antes do fade — era o "urso some do nada" de novo)
+      {t: 93.0, x: 7.6, z: 5.0, face: 'cam', final: true},
     ],
     final: true, // o vídeo ACABA com ele em quadro (fade no fim), não é pop
   },

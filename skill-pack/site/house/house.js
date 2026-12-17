@@ -499,21 +499,26 @@ export function buildHouse() {
   run.position.set(-8.6, 0, -2.2);
   run.rotation.y = Math.PI / 2;
   scene.add(run);
+  addColliders(run); // bancada: a câmera NÃO pode passar por dentro dela
   const sink = sinkUnit();
   sink.position.set(-8.42, 0, -1.4);
   sink.rotation.y = Math.PI / 2;
   scene.add(sink);
+  addColliders(sink);
   const st = stove();
   st.position.set(-8.42, 0, -2.4);
   st.rotation.y = Math.PI / 2;
   scene.add(st);
+  addColliders(st);
   const fr = fridge();
   fr.position.set(-8.5, 0, -6.2);
   fr.rotation.y = -Math.PI / 2;
   scene.add(fr);
+  addColliders(fr);
   const island = kitchenIsland();
   island.position.set(-5.6, 0, -3.2);
   scene.add(island);
+  addColliders(island); // ilha do pote
   const pot = honeyPot(mats, true);
   pot.position.set(-5.45, 0.965, -3.15);
   pot.scale.setScalar(0.62); // pote de 9,5 x 12 cm: cabe numa palma de 7 cm (era 15 x 19 cm, um balde)
@@ -537,6 +542,7 @@ export function buildHouse() {
   dining.position.set(-4.6, 0, -5.9);
   dining.rotation.y = Math.PI * 0.06;
   scene.add(dining);
+  addColliders(dining);
   const kitchenPendant = new THREE.Group();
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.7, 6), mats.darkMetal);
   cord.position.y = -0.35;
@@ -661,6 +667,9 @@ export function buildHouse() {
   c.position.set(-13.0, 0, -4.2);
   c.rotation.y = Math.PI / 2;
   scene.add(c);
+  // o CARRO é collider: é ele que esconde/revela o urso na garagem e é nele que
+  // a câmera encostava sem ninguém perceber (só as paredes tinham collider)
+  addColliders(c);
   const wb = workbench();
   wb.position.set(-16.3, 0, -2.2);
   wb.rotation.y = Math.PI / 2;

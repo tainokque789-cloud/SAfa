@@ -1,4 +1,5 @@
 /** Sonda: quais colliders estão mais perto da lente em um instante t? (uso: node scripts/probe-clearance.mjs 66.9) */
+import {openBrowser} from "@remotion/renderer";
 import {readFileSync} from 'node:fs';
 const env = JSON.parse(readFileSync('out/browser/env.json', 'utf8'));
 process.env.LD_LIBRARY_PATH = [env.ldLibraryPath, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');

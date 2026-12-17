@@ -789,7 +789,16 @@ Arquitetura que impede a repetição (isto é o que a skill passa a exigir):
    encostar algo, esse objeto tem de sair de `scene` para a mão em cena — e com
    `userData.noMerge` em todas as peças, senão o merge estático deixa a tampa
    no balcão quando o pote sobe (aconteceu, e um still de 4 s mostrou).
-8. **Antes de renderizar, gere 6 stills no enquadramento do vídeo**
+9. **Móvel grande também é collider.** Até a v4 só PAREDE tinha collider: o
+   carro da garagem tapava o urso e a câmera podia atravessá-lo sem nenhum gate
+   reclamar. `addColliders(car|island|run|dining|…)` — sem isso o teste de
+   oclusão ("o urso entrou escondido?") é mentira, porque o que esconde não
+   existe para o teste.
+10. **Objeto grande é esconderijo, não obstáculo.** Na garagem o carro é o que
+   revela o urso: ele entra andando de trás do carro e aparece aos poucos, de
+   frente para a câmera. "Aparecer de trás de alguma coisa" é a única forma de
+   entrada que não parece pop sem precisar de fade.
+11. **Antes de renderizar, gere 6 stills no enquadramento do vídeo**
    (`node scripts/render-house.mjs --stills 25,30.5,51.5,59.9,62.5,92 --no-encode`):
    entrada do urso, urso parado, pegada, pote erguido, último plano, TV ligada.
    Still é 4 s; render é 60 min.
