@@ -1,0 +1,258 @@
+{
+  "ok": true,
+  "dir": "/home/user/SAfa/skill-pack/out/stills",
+  "glob": "proof-frame-*.png",
+  "results": [
+    {
+      "file": "proof-frame-0.png",
+      "frame": 0,
+      "ok": true,
+      "checks": [
+        "S1 ok",
+        "S2 1335 cores",
+        "S4 rex sapato 1236..1249",
+        "S4 mia sapato 1237..1249",
+        "S5 neon y 1220..1249"
+      ],
+      "characters": [
+        {
+          "id": "rex",
+          "topPixels": 2464,
+          "brightPixels": 5568,
+          "contrast": 231,
+          "shoeBottom": 1249
+        },
+        {
+          "id": "mia",
+          "topPixels": 2744,
+          "brightPixels": 3134,
+          "contrast": 238,
+          "shoeBottom": 1249
+        }
+      ],
+      "colorBuckets": 1335
+    },
+    {
+      "file": "proof-frame-40.png",
+      "frame": 40,
+      "ok": true,
+      "checks": [
+        "S1 ok",
+        "S2 1588 cores",
+        "S4 rex sapato 1237..1249",
+        "S4 mia sapato 1238..1249",
+        "S5 neon y 1220..1249"
+      ],
+      "characters": [
+        {
+          "id": "rex",
+          "topPixels": 2424,
+          "brightPixels": 5609,
+          "contrast": 231,
+          "shoeBottom": 1249
+        },
+        {
+          "id": "mia",
+          "topPixels": 2477,
+          "brightPixels": 3326,
+          "contrast": 238,
+          "shoeBottom": 1249
+        }
+      ],
+      "colorBuckets": 1588
+    },
+    {
+      "file": "proof-frame-100.png",
+      "frame": 100,
+      "ok": true,
+      "checks": [
+        "S1 ok",
+        "S2 1470 cores",
+        "S4 rex sapato 1202..1249",
+        "S4 mia sapato 1236..1249",
+        "S5 neon y 1219..1249"
+      ],
+      "characters": [
+        {
+          "id": "rex",
+          "topPixels": 2728,
+          "brightPixels": 6684,
+          "contrast": 231,
+          "shoeBottom": 1249
+        },
+        {
+          "id": "mia",
+          "topPixels": 2662,
+          "brightPixels": 3768,
+          "contrast": 238,
+          "shoeBottom": 1249
+        }
+      ],
+      "colorBuckets": 1470
+    },
+    {
+      "file": "proof-frame-190.png",
+      "frame": 190,
+      "ok": true,
+      "checks": [
+        "S1 ok",
+        "S2 1478 cores",
+        "S4 rex sapato 1230..1249",
+        "S4 mia sapato 1232..1249",
+        "S5 neon y 1215..1249"
+      ],
+      "characters": [
+        {
+          "id": "rex",
+          "topPixels": 3266,
+          "brightPixels": 8364,
+          "contrast": 231,
+          "shoeBottom": 1249
+        },
+        {
+          "id": "mia",
+          "topPixels": 3453,
+          "brightPixels": 6935,
+          "contrast": 238,
+          "shoeBottom": 1249
+        }
+      ],
+      "colorBuckets": 1478
+    },
+    {
+      "file": "proof-frame-260.png",
+      "frame": 260,
+      "ok": true,
+      "checks": [
+        "S1 ok",
+        "S2 1480 cores",
+        "S4 rex sapato 1213..1232 (pulo de pose 24px)",
+        "S4 mia sapato 1236..1249",
+        "S5 neon y 1220..1249"
+      ],
+      "characters": [
+        {
+          "id": "rex",
+          "topPixels": 2526,
+          "brightPixels": 6358,
+          "contrast": 231,
+          "shoeBottom": 1232
+        },
+        {
+          "id": "mia",
+          "topPixels": 2644,
+          "brightPixels": 3845,
+          "contrast": 238,
+          "shoeBottom": 1249
+        }
+      ],
+      "colorBuckets": 1480
+    },
+    {
+      "file": "proof-frame-300.png",
+      "frame": 300,
+      "ok": true,
+      "checks": [
+        "S1 ok",
+        "S2 1517 cores",
+        "S4 rex sapato 1208..1233 (pulo de pose 24px)",
+        "S4 mia sapato 1235..1249",
+        "S5 neon y 1220..1249"
+      ],
+      "characters": [
+        {
+          "id": "rex",
+          "topPixels": 2525,
+          "brightPixels": 6623,
+          "contrast": 231,
+          "shoeBottom": 1233
+        },
+        {
+          "id": "mia",
+          "topPixels": 2658,
+          "brightPixels": 3824,
+          "contrast": 238,
+          "shoeBottom": 1249
+        }
+      ],
+      "colorBuckets": 1517
+    },
+    {
+      "file": "proof-frame-370.png",
+      "frame": 370,
+      "ok": true,
+      "checks": [
+        "S1 ok",
+        "S2 1713 cores",
+        "S4 rex sapato 1246..1249",
+        "S3 sombra silhueta escura, 140 px claros no corpo (olhos/acento)",
+        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)",
+        "S4 mia sapato 1238..1249",
+        "S5 neon y 1217..1249"
+      ],
+      "characters": [
+        {
+          "id": "rex",
+          "topPixels": 2861,
+          "brightPixels": 7676,
+          "contrast": 233,
+          "shoeBottom": 1249
+        },
+        {
+          "id": "sombra",
+          "topPixels": 33560,
+          "brightPixels": 140,
+          "contrast": 18,
+          "shoeBottom": 1235
+        },
+        {
+          "id": "mia",
+          "topPixels": 3134,
+          "brightPixels": 3928,
+          "contrast": 236,
+          "shoeBottom": 1249
+        }
+      ],
+      "colorBuckets": 1713
+    },
+    {
+      "file": "proof-frame-430.png",
+      "frame": 430,
+      "ok": true,
+      "checks": [
+        "S1 ok",
+        "S2 1667 cores",
+        "S4 rex sapato 1232..1249",
+        "S3 sombra silhueta escura, 120 px claros no corpo (olhos/acento)",
+        "S4 sombra n/a (sapato e piso não se distinguem por cor; chão provado em L1/L2)",
+        "S4 mia sapato 1233..1249",
+        "S5 neon y 1220..1249"
+      ],
+      "characters": [
+        {
+          "id": "rex",
+          "topPixels": 2482,
+          "brightPixels": 7641,
+          "contrast": 233,
+          "shoeBottom": 1249
+        },
+        {
+          "id": "sombra",
+          "topPixels": 29347,
+          "brightPixels": 120,
+          "contrast": 18,
+          "shoeBottom": 1252
+        },
+        {
+          "id": "mia",
+          "topPixels": 2712,
+          "brightPixels": 3406,
+          "contrast": 236,
+          "shoeBottom": 1249
+        }
+      ],
+      "colorBuckets": 1667
+    }
+  ],
+  "problems": []
+}

@@ -107,8 +107,8 @@ export const BEATS: Beat[] = [
     stage: 'door-closed',
     title: 'A PORTA QUE NÃO DEVIA ABRIR',
     actions: [
-      {characterId: 'rex', pose: 'idle', expression: 'focus', fromX: -1.35, toX: -1.35, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 1.35, toX: 1.35, facing: -1, depth: 0.4},
+      {characterId: 'rex', pose: 'idle', expression: 'focus', fromX: -0.65, toX: -0.65, facing: 1, depth: 0.7},
+      {characterId: 'mia', pose: 'idle', expression: 'deadpan', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -119,12 +119,12 @@ export const BEATS: Beat[] = [
     emphasis: ['não abre'],
     caption: 'A MIA disse: não abre isso',
     sfx: [],
-    camera: {type: 'pan', fromX: -1.4, toX: 0.6, scale: 1.08},
+    camera: {type: 'pan', fromX: -0.2, toX: 0.5, scale: 1.04},
     stage: 'door-closed',
     actions: [
       // Passa ATRÁS da coluna (depth 0.55 < 0.9): oclusão real no compositor.
-      {characterId: 'rex', pose: 'walk', expression: 'focus', fromX: -1.35, toX: -0.45, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'point', expression: 'smirk', fromX: 1.35, toX: 1.35, facing: -1, depth: 0.4},
+      {characterId: 'rex', pose: 'walk', expression: 'focus', fromX: -1.14, toX: -0.35, facing: 1, depth: 0.7},
+      {characterId: 'mia', pose: 'point', expression: 'smirk', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -138,8 +138,8 @@ export const BEATS: Beat[] = [
     camera: {type: 'push', from: 1.0, to: 1.22, targetX: 0.55},
     stage: 'door-closed',
     actions: [
-      {characterId: 'rex', pose: 'point', expression: 'focus', fromX: 0.55, toX: 0.55, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'angry', fromX: 1.35, toX: 1.35, facing: -1, depth: 0.4},
+      {characterId: 'rex', pose: 'point', expression: 'focus', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
+      {characterId: 'mia', pose: 'idle', expression: 'angry', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -154,8 +154,8 @@ export const BEATS: Beat[] = [
     stage: 'door-open',
     wipeAt: 240,
     actions: [
-      {characterId: 'rex', pose: 'shock', expression: 'shocked', fromX: 0.55, toX: 0.55, facing: 1, depth: 0.7},
-      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 1.35, toX: 1.35, facing: -1, depth: 0.4},
+      {characterId: 'rex', pose: 'shock', expression: 'shocked', fromX: 0.35, toX: 0.35, facing: 1, depth: 0.7},
+      {characterId: 'mia', pose: 'idle', expression: 'surprised', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -166,13 +166,13 @@ export const BEATS: Beat[] = [
     emphasis: ['gato', 'avisei'],
     caption: 'Era só o gato dele. Eu avisei',
     sfx: ['meow.mp3'],
-    camera: {type: 'pull', from: 1.18, to: 1.0, targetX: 0.0},
+    camera: {type: 'pull', from: 1.14, to: 1.0, targetX: 0.0},
     stage: 'room',
     wipeAt: 336,
     actions: [
       {characterId: 'rex', pose: 'celebrate', expression: 'happy', fromX: -0.6, toX: -0.6, facing: 1, depth: 0.7},
       {characterId: 'sombra', pose: 'idle', expression: 'happy', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},
-      {characterId: 'mia', pose: 'wave', expression: 'smirk', fromX: -1.35, toX: -1.35, facing: 1, depth: 0.4},
+      {characterId: 'mia', pose: 'wave', expression: 'smirk', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
     ],
   },
   {
@@ -189,7 +189,7 @@ export const BEATS: Beat[] = [
     actions: [
       {characterId: 'rex', pose: 'wave', expression: 'happy', fromX: -0.6, toX: -0.6, facing: 1, depth: 0.7},
       {characterId: 'sombra', pose: 'idle', expression: 'smirk', fromX: 0.1, toX: 0.1, facing: 1, depth: 0.5},
-      {characterId: 'mia', pose: 'idle', expression: 'smirk', fromX: -1.35, toX: -1.35, facing: 1, depth: 0.4},
+      {characterId: 'mia', pose: 'idle', expression: 'smirk', fromX: 1.05, toX: 1.05, facing: -1, depth: 0.4},
     ],
   },
 ];

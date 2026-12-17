@@ -38,10 +38,12 @@ export interface StageDef {
   note: string;
 }
 
+// Retângulo derivado do próprio .sculta (align(x, center, -1.45) + box 0.42):
+// x0/x1 = centro -/+ largura/2. Nunca "no olho" — se o .sculta mudar, isto muda.
 const COLUNA: Occluder = {
   id: 'coluna',
-  x0: -1.41,
-  x1: -0.99,
+  x0: -1.66,
+  x1: -1.24,
   z0: 0,
   z1: 5,
   depth: 0.9,

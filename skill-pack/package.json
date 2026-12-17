@@ -13,10 +13,12 @@
     "key": "node scripts/key-still.mjs --all",
     "proof": "bash scripts/render-proof.sh",
     "proof:quick": "bash scripts/render-proof.sh --quick",
-    "studio": "remotion studio src/index.ts",
-    "bundle": "remotion bundle src/index.ts --out-dir=out/bundle",
-    "still": "remotion still src/index.ts ProofTest15s out/stills/proof-frame-300.png --frame=300",
-    "render": "remotion render src/index.ts ProofTest15s out/video/proof.mp4 --codec=h264 --pixel-format=yuv420p"
+    "studio": "node scripts/run-remotion.mjs studio src/index.ts",
+    "bundle": "node scripts/run-remotion.mjs bundle src/index.ts --out-dir=out/bundle",
+    "still": "node scripts/run-remotion.mjs still src/index.ts ProofTest15s out/stills/proof-frame-300.png --frame=300",
+    "render": "node scripts/run-remotion.mjs render src/index.ts ProofTest15s out/video/proof.mp4 --codec=h264 --pixel-format=yuv420p",
+    "browser": "node scripts/setup-browser.mjs",
+    "check:stills": "node scripts/check-stills.mjs"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",

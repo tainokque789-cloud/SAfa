@@ -58,9 +58,13 @@ export const SafeCaption: React.FC<SafeCaptionProps> = ({beat, frame}) => {
         key={`w-${idx}`}
         style={{
           display: 'inline-block',
-          margin: '0 9px',
+          margin: '0 11px',
           color: isActive ? COLORS.captionActive : isPast ? COLORS.textDim : COLORS.captionIdle,
-          transform: `scale(${isActive ? 1 + 0.16 * pop : 1}) translateY(${isActive ? -4 * pop : 0}px)`,
+          // Só escala VERTICAL: `scale()` em inline-block cresce por cima da
+          // palavra vizinha (o layout não reflow) e a legenda vira borrão —
+          // erro clássico já visto em render (verification.md).
+          transform: `scaleY(${isActive ? 1 + 0.16 * pop : 1}) translateY(${isActive ? -4 * pop : 0}px)`,
+          transformOrigin: '50% 100%',
           fontWeight: isActive ? 900 : 700,
           textShadow: isActive
             ? '0 3px 0 rgba(0,0,0,0.6), 0 0 22px rgba(255,210,63,0.5)'

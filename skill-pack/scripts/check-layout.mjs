@@ -9,7 +9,8 @@
  * prova, numericamente, que o palco está montado:
  *
  *   L1 FLOOR_LOCK          pés do stickman exatamente em STAGE.floorY
- *   L2 IN_FRAME            personagem inteiro dentro do frame em todo o beat
+ *   L2 IN_FRAME            personagem inteiro dentro do frame em TODO frame e
+ *                          SOB a transformada da câmera (push/pull/pan/punch)
  *   L3 OCCLUSION_EXERCISED existe frame em que a oclusão 2D/3D é acionada
  *   L4 STAGE_COVERAGE      o still cobre a largura do frame e o piso fica
  *                          acima da UI do TikTok
@@ -97,16 +98,6 @@ for (const beat of timing.BEATS) {
 
     for (const x of positions) {
       const px = worldToFrame(x, 0, PPM);
-      const left = px.x - w / 2;
-      const right = px.x + w / 2;
-      if (left < 0 || right > WIDTH) {
-        add(
-          'L2',
-          'error',
-          `beat "${beat.id}": ${action.characterId} em x=${x}m sai do frame ` +
-            `(${left.toFixed(0)}..${right.toFixed(0)}px, frame 0..${WIDTH})`,
-        );
-      }
       if (Math.abs(px.y - floorY) > 0.001) {
         add('L1', 'error', `beat "${beat.id}": ${action.characterId} não está no chão (y=${px.y})`);
       }
@@ -156,6 +147,67 @@ for (const beat of timing.BEATS) {
 const occlusionExercised = notes.some((n) => n.startsWith('L3'));
 if (!occlusionExercised) {
   add('L3', 'error', 'nenhum personagem passa atrás de um oclusor — a integração 2D/3D não é exercitada');
+}
+
+// ---------------------------------------------------------------------------
+// L2 — IN_FRAME sob a câmera, frame a frame
+// ---------------------------------------------------------------------------
+// A câmera é aplicada ao palco inteiro (Scene3D): `originX + (px - originX) *
+// scale + tx`. Checar só em scale=1 esconde o erro clássico "personagem
+// cortado na borda durante o push" — então a varredura usa a MESMA função que
+// o render usa (cameraFor) e o MESMO characterX do timing.
+const FRAME_MARGIN = 16; // px de respiro na borda (nada de silhueta colada)
+const cam = require(join(TSC_OUT, 'src/components/CameraRig.js'));
+const camPpm = PPM;
+
+const projectX = (px, t) => t.originX + (px - t.originX) * t.scale + t.tx;
+const projectY = (py, t) => t.originY + (py - t.originY) * t.scale + t.ty;
+
+for (const beat of timing.BEATS) {
+  const worst = new Map();
+  for (let f = beat.start; f < beat.end; f += 1) {
+    const t = cam.cameraFor(beat.camera, f, beat.start, beat.end, calibration, camPpm);
+    const progress = timing.beatProgress(beat, f);
+    for (const action of beat.actions) {
+      // No reveal a ameaça é só o olho emissivo do still 3D (regra do roteiro).
+      if (action.characterId === 'sombra' && beat.id === 'reveal') continue;
+      const cfg = require(join(TSC_OUT, 'src/characters/cast.js')).CAST[action.characterId];
+      if (!cfg) continue;
+      const isCat = action.characterId === 'sombra';
+      const heightM = isCat ? 0.5 : cfg.heightM;
+      const h = heightM * PPM;
+      const w = h * (isCat ? 1.35 : 200 / 340);
+      const cx = timing.characterX(action, progress);
+      const p = worldToFrame(cx, 0, PPM);
+      const left = projectX(p.x - w / 2, t);
+      const right = projectX(p.x + w / 2, t);
+      const top = projectY(p.y - h, t);
+      // folga assinada: negativa = sai do frame (ou cola na margem)
+      const slack = Math.min(left - FRAME_MARGIN, WIDTH - FRAME_MARGIN - right, top - FRAME_MARGIN);
+      const key = action.characterId;
+      if (!worst.has(key) || slack < worst.get(key).slack) {
+        worst.set(key, {slack, f, left, right, top, cx, scale: t.scale});
+      }
+    }
+  }
+  for (const [id, v] of worst) {
+    if (v.slack >= 0) continue;
+    add(
+      'L2',
+      'error',
+      `beat "${beat.id}": ${id} sai do frame no frame ${v.f} ` +
+        `(x=${v.cx.toFixed(2)}m, câmera ${v.scale.toFixed(2)}×, ` +
+        `borda ${v.left.toFixed(0)}..${v.right.toFixed(0)}px / topo ${v.top.toFixed(0)}px, ` +
+        `margem exigida ${FRAME_MARGIN}px)`,
+    );
+  }
+  if (worst.size > 0) {
+    const s = [...worst.values()].reduce((a, b) => (b.slack < a.slack ? b : a));
+    notes.push(
+      `L2 beat "${beat.id}": folga mín. ${s.slack.toFixed(0)}px na borda ` +
+        `(${s.scale.toFixed(2)}× no frame ${s.f})`,
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

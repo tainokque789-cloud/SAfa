@@ -120,6 +120,83 @@ entra como proibição no `styles-guide.md`. Falha de código vira check novo no
   recesso; conferir no `--sheet`, não no .glb.**
 - Check: `npm run check:layout --sheet` (frame do reveal) + inspeção do PNG.
 
+### 2026-12-16 — G7/G8: render impossível porque o Chrome vem de remotion.media
+- Sintoma: `remotion still` morria com `ECONNRESET` ao baixar o headless shell;
+  G7/G8 ficavam `SKIP` e o vídeo nunca era verificado no sandbox.
+- Causa raiz: `npx remotion browser ensure` baixa de `remotion.media`, host
+  bloqueado nesta rede. O registry **npm** funciona.
+- Correção: `scripts/setup-browser.mjs` — Chrome do sistema → senão
+  `@sparticuz/chromium` (npm) inflado → shim NSS compilado a partir dos
+  símbolos não resolvidos do próprio binário → smoke test CDP. Remotion recebe
+  `--browser-executable` por `scripts/run-remotion.mjs`.
+- Regra nova: **nunca depender de download da remotion.media para provar vídeo;
+  browser ausente se resolve por npm + shim, e o gate só libera com pixel.**
+- Check: `npm run browser` (grava `out/browser/env.json`) + `npm run proof`.
+
+### 2026-12-16 — G0: `chromium --screenshot` trava, mas o binário renderiza
+- Sintoma: `--screenshot`, `--dump-dom`, `--single-process`, `--use-angle=swiftshader`
+  estouravam timeout (~25–90 s), log com `Network service crashed` e
+  `GPU process exited (exit_code=15)` — parecia binário quebrado.
+- Causa raiz: o CLI de screenshot do Chrome headless novo não sobrevive neste
+  container; **CDP** (o caminho que o Remotion usa) funciona normalmente.
+- Correção: testar por CDP (`Page.navigate` + `Page.captureScreenshot`) com
+  timeout curto; foi assim que o smoke passou (320x200, texto e cor pintados).
+- Regra nova: **teste de fumaça de browser é CDP, nunca `--screenshot`.**
+- Check: `node scripts/setup-browser.mjs` (seção smoke).
+
+### 2026-12-16 — NSS: `ldd` não vê libs dlopen'ed
+- Sintoma: `ldd` acusava só 3 libs faltando (`libnspr4`, `libnss3`,
+  `libnssutil3`); um stub com a lista "óbvia" de símbolos ainda quebrava em
+  `SECITEM_AllocItem, version NSS_3.2`.
+- Causa raiz: o loader exige **nome + versão** de cada símbolo. A lista tem que
+  sair do próprio executável (`objdump -T`: 43 símbolos, 7 nós de versão).
+- Correção: um `.c` com todos os símbolos e um *version script* em cadeia
+  (`NSS_STUB_BASE` → `NSS_3.2` → … → `NSS_3.30`), compilado para cada lib.
+- Regra nova: **shim de lib se deriva do binário (símbolo + versão), nunca de
+  `grep` no código.**
+- Check: `node scripts/setup-browser.mjs --force` (relata nº de símbolos/nós).
+
+### 2026-12-16 — L2: enquadramento era checado só em `scale=1`
+- Sintoma: no still do frame 190 a Mia aparecia cortada na borda direita; o
+  `check-layout` dizia APROVADO.
+- Causa raiz: L2 comparava `worldToFrame(x)` com 0..1080 sem aplicar a
+  transformada da câmera (`push` 1,22× amplia e corta quem está em |x| grande).
+- Correção: L2 varre **todo frame** do beat aplicando `cameraFor` (mesma função
+  do render) e exige margem de 16 px; posições/câmera foram recalculadas
+  (personagens a ±1,05 m; `pan` e `pull` mais suaves).
+- Regra nova: **checagem de enquadramento é sempre pós-câmera, frame a frame.**
+- Check: `node scripts/check-layout.mjs` (linhas `L2 beat ...: folga mín.`).
+
+### 2026-12-16 — G5/SafeCaption: palavra ativa escalada invadia a vizinha
+- Sintoma: no render, a legenda saía `Parte 2?Comentaai` com as duas últimas
+  palavras sobrepostas.
+- Causa raiz: `transform: scale()` em `inline-block` cresce por cima do vizinho
+  — o layout não reflow.
+- Correção: pop vertical (`scaleY` + `transform-origin: 50% 100%`), margem 11 px.
+- Regra nova: **destaque de legenda nunca escala horizontalmente.**
+- Check: stills do G7 (frame 430) + inspeção do crop da legenda.
+
+### 2026-12-16 — S4: pose que pula era lida como "pé flutuando"
+- Sintoma: frames 260/300 reprovavam com "sapato em y=1232 (chão 1250)".
+- Causa raiz: `shock` tem `jump = sin(π·poseT)·20` unidades — o personagem pula
+  de propósito; a prova de pixel assumia pé sempre plantado. O número do pulo
+  vivia só dentro do componente.
+- Correção: `src/characters/poses.ts` (`poseLiftUnits`) virou fonte única usada
+  pelo render **e** pelo `check-stills`; S4 aceita a folga da pose.
+- Regra nova: **número de pose que o verificador precisa tem que ser exportado,
+  não duplicado.**
+- Check: `npm run check:stills`.
+
+### 2026-12-16 — L3: retângulo do oclusor digitado à mão não casava com o still
+- Sintoma: o patch de oclusão caía sobre o armário e escondia o tronco do
+  personagem (parecia recorte quebrado).
+- Causa raiz: `COLUNA` estava em `x0 -1,41 .. x1 -0,99`, mas o `.sculta` põe a
+  coluna em `center -1,45` com largura 0,42 → `-1,66 .. -1,24`.
+- Correção: derivar `x0/x1` de `center ∓ largura/2` do próprio `.sculta`.
+- Regra nova: **retângulo de oclusor vem do `.sculta`, nunca de estimativa.**
+- Check: `node scripts/check-layout.mjs` + still do beat onde o personagem
+  passa atrás do oclusor.
+
 ---
 
 ## Modelo para a próxima entrada

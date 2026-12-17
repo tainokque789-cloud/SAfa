@@ -31,7 +31,8 @@ roteiro cru → SDD → 3 cenários 3D → calibração medida → composição 
 [check:bbox] 3/3 cenas aprovadas
 [check:layout] APROVADO — pés no chão, ninguém fora do quadro, oclusão exercitada
 [audit] APROVADO — A1–A12, 0 erro, 0 warning
-[proof] APROVADO — G7/G8 SKIP (ambiente sem browser; declarado no relatório)
+[proof] APROVADO — G7 PASS (8 stills, prova de pixel) · G7b PASS (determinismo)
+[proof] G8 PASS — out/video/proof.mp4 1080x1920 h264 15,000 s
 ```
 
 Artefatos: `skill-pack/public/models/*.glb`, `skill-pack/public/stills/*-front.png`
@@ -50,15 +51,21 @@ npm run calibrate -- --verify out/sculta/room-front.png          # mesma escala?
 npm run check:bbox      # manifold, envelope, apoios
 npm run check:layout    # 2D-em-3D sem browser (+ sheets em out/proof/)
 npm run audit           # determinismo, beats, safe zones, cast
-npm run proof           # G0–G9, relatório em out/proof/report.md
-npm run render          # vídeo final (precisa de Chrome/ffmpeg)
+npm run browser         # Chrome p/ Remotion: sistema → @sparticuz/chromium (npm)
+npm run proof           # G0–G9 + G7b (determinismo) + vídeo em out/video/
+npm run render          # vídeo final em out/video/proof.mp4
 ```
 
-> **Vídeo**: o render do Remotion exige o Chrome Headless Shell, baixado na
-> primeira execução. Neste ambiente a rede bloqueia esse download, então G7/G8
-> aparecem como `SKIP` — nunca como "verde falso". A prova visual possível aqui
-> é `npm run check:layout` (sheets com caixas de personagem, oclusores, faixas de
-> legenda/título e a linha do chão).
+> **Vídeo sem Chrome instalado**: `npx remotion browser ensure` baixa o headless
+> shell de `remotion.media`, que é bloqueado em rede restrita. `npm run browser`
+> (`scripts/setup-browser.mjs`) contorna: usa Chrome do sistema, ou instala
+> `@sparticuz/chromium` do registry npm e gera um *shim* das libs NSS a partir
+> dos símbolos que o próprio binário exige — e só libera o gate depois de um
+> smoke test CDP que exige **pixels pintados**. Foi assim que G7/G8 passaram a
+> rodar aqui, sem máquina externa. Detalhe: `skill-pack/SKILL.md` §3.9.
+>
+> Se nem isso existir, G7/G8 ficam `SKIP` escrito no relatório — nunca "verde
+> falso". A prova visual alternativa é `npm run check:layout`.
 
 ## Como a skill evita os erros clássicos
 
@@ -82,7 +89,8 @@ README.md              este arquivo
 skill-pack/            a skill completa (SKILL.md, references, templates, src, scenes, scripts)
   src/                 Remotion: tokens, timing, cast, Stickman, Scene3D, SafeCaption...
   scenes/              cenários Sculta + envelope.json (contrato de escala)
-  scripts/             audit-code, check-bbox, check-layout, calibrate, key-still, *.sh
+  scripts/             audit, check-bbox, check-layout, check-stills, calibrate,
+                       key-still, setup-browser, run-remotion, render-proof.sh
   public/              stills com alfa, .glb, áudio
   out/                 renders, provas, relatórios
 ```

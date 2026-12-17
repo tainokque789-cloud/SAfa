@@ -12,7 +12,8 @@ assets/templates/            spec.md, plan.md, tasks.md (SDD)
 examples/                    "A Porta que Não Devia Abrir" ponta a ponta
 scenes/                      cenários Sculta + envelope.json (contrato de escala)
 src/                         Remotion: tokens, timing, cast, Stickman, Scene3D, ...
-scripts/                     audit, check-bbox, check-layout, calibrate, key, proof
+scripts/                     audit, check-bbox, check-layout, check-stills,
+                             calibrate, key, setup-browser, run-remotion, proof
 public/                      stills com alfa, .glb, áudio
 out/                         renders, provas e relatórios
 ```
@@ -21,10 +22,16 @@ out/                         renders, provas e relatórios
 
 ```bash
 npm install
-npm run proof            # G0–G9 (sem browser: G7/G8 SKIP explícito)
-npm run studio           # preview interativo (precisa de browser)
+npm run browser          # Chrome p/ Remotion: sistema → @sparticuz/chromium (npm)
+npm run proof            # G0–G9 + determinismo (G7b) + vídeo (G8)
+npm run studio           # preview interativo
 npm run render           # vídeo final em out/video/proof.mp4
 ```
+
+`npm run proof` **roda o vídeo de verdade** mesmo em sandbox sem Chrome
+instalado: `scripts/setup-browser.mjs` monta browser + shim NSS e prova o render
+por CDP antes de liberar G7/G8 (detalhe em `SKILL.md` §3.9). Nada é baixado de
+`remotion.media`.
 
 ## Regra de ouro
 

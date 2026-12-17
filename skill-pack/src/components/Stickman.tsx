@@ -11,7 +11,7 @@
 import React from 'react';
 import type {CharacterConfig} from '../characters/cast';
 import type {ExpressionName, PoseName} from '../timing';
-import {clamp01} from '../styles/tokens';
+import {poseLiftUnits} from '../characters/poses';
 
 export interface StickmanProps {
   config: CharacterConfig;
@@ -120,7 +120,7 @@ function computeSkeleton(
     case 'shock':
       armRaiseL = Math.PI + 0.35; // braços p/ cima
       armRaiseR = Math.PI - 0.35;
-      jump = Math.sin(Math.PI * clamp01(poseT)) * 20;
+      jump = poseLiftUnits('shock', poseT);
       lean = -0.1;
       break;
     case 'celebrate':

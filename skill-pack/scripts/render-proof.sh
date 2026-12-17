@@ -12,12 +12,14 @@
 #   G4  key-still            stills com alfa (public/stills)
 #   G5  check-layout         pés no chão, enquadramento, oclusão, legenda
 #   G6  audit-code           determinismo, beats, safe zones, cast, assets
-#   G7  remotion stills      frames-chave em out/stills (precisa de browser)
-#   G8  remotion render      vídeo + ffprobe (precisa de browser/ffmpeg)
+#   G7  remotion stills      frames-chave em out/stills + prova de PIXEL
+#                            (browser vem de scripts/setup-browser.mjs —
+#                            NÃO de remotion.media, que é bloqueado)
+#   G8  remotion render      vídeo 1080x1920 h264 + ffprobe (duração 15,0 s)
 #   G9  relatório            out/proof/report.md com veredito e artefatos
 #
 # Uso:
-#   bash scripts/render-proof.sh              # tudo (pula G7/G8 se não houver browser)
+#   bash scripts/render-proof.sh              # tudo (G7/G8 com Chrome local/npm)
 #   bash scripts/render-proof.sh --quick      # só gates estáticos (sem vídeo)
 #   bash scripts/render-proof.sh --frames 0,120,240,420
 #
@@ -123,47 +125,103 @@ run_step G6 "audit-code (determinismo, beats, safe zones, cast)" node scripts/au
 echo "── G2b envelope numérico ─────────────────────────────────"
 run_step G2 "check-bbox (água-tight, envelope, apoios, contatos)" node scripts/check-bbox.mjs
 
-echo "── G7 stills do Remotion ─────────────────────────────────"
+echo "── G7 browser + stills do Remotion ───────────────────────"
 BROWSER_OK=0
-if [[ -d node_modules ]] && node -e "require('remotion');" >/dev/null 2>&1; then
-  if npx remotion browser ensure >/dev/null 2>&1; then BROWSER_OK=1; fi
+BEXE=""
+BLD=""
+BVER=""
+if [[ $QUICK -eq 0 ]]; then
+  # setup-browser.mjs: Chrome do sistema → senão @sparticuz/chromium (npm),
+  # shim NSS derivado do próprio binário e smoke test CDP que exige pixels.
+  BJSON=$(node scripts/setup-browser.mjs --json 2>>"$LOG")
+  echo "$BJSON" >> "$LOG"
+  if [[ -n "$BJSON" ]] && node -e 'process.exit(JSON.parse(process.argv[1]).ok?0:1)' "$BJSON" >/dev/null 2>&1; then
+    BROWSER_OK=1
+    BEXE=$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).executable||"")' "$BJSON")
+    BLD=$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).ldLibraryPath||"")' "$BJSON")
+    BVER=$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).version||"")' "$BJSON")
+  fi
 fi
+
+# wrapper: LD_LIBRARY_PATH só quando existe shim (Chrome do sistema não precisa)
+render_env() {
+  if [[ -n "$BLD" ]]; then
+    env LD_LIBRARY_PATH="$BLD" "$@"
+  else
+    "$@"
+  fi
+}
 
 if [[ $QUICK -eq 1 ]]; then
   gate G7 SKIP "--quick: stills pulados"
   gate G8 SKIP "--quick: vídeo pulado"
 elif [[ $BROWSER_OK -eq 1 ]]; then
+  echo "$BVER" >> "$LOG"
   IFS=',' read -ra FRAME_ARR <<< "$FRAMES"
   STILL_OK=1
   for f in "${FRAME_ARR[@]}"; do
-    if ! npx remotion still src/index.ts ProofTest15s "out/stills/proof-frame-$f.png" --frame="$f" >> "$LOG" 2>&1; then
+    if ! render_env npx remotion still src/index.ts ProofTest15s "out/stills/proof-frame-$f.png" \
+        --frame="$f" --browser-executable="$BEXE" >> "$LOG" 2>&1; then
       STILL_OK=0
-      gate G7 FAIL "still do frame $f"
+      gate G7 FAIL "still do frame $f ($BVER)"
       break
     fi
   done
-  [[ $STILL_OK -eq 1 ]] && gate G7 PASS "${#FRAME_ARR[@]} stills em out/stills/"
+  if [[ $STILL_OK -eq 1 ]]; then
+    if node scripts/check-stills.mjs >> "$LOG" 2>&1; then
+      gate G7 PASS "${#FRAME_ARR[@]} stills, prova de pixel ok ($BVER)"
+    else
+      gate G7 FAIL "stills gerados mas a prova de pixel reprovou (out/proof/stills.json)"
+    fi
+  fi
+
+  echo "── G7b determinismo ──────────────────────────────────────"
+  # Mesmo frame, duas execuções independentes → mesmos BYTES. É a prova de que
+  # nenhum componente lê relógio/aleatório (o que quebraria o frame a frame).
+  rm -rf out/det/a out/det/b
+  if render_env npx remotion render src/index.ts ProofTest15s out/det/a \
+      --frames=0-9 --sequence --image-format=png --browser-executable="$BEXE" >> "$LOG" 2>&1 \
+     && render_env npx remotion render src/index.ts ProofTest15s out/det/b \
+      --frames=0-9 --sequence --image-format=png --browser-executable="$BEXE" >> "$LOG" 2>&1; then
+    HA=$(md5sum out/det/a/*.png 2>/dev/null | awk '{print $1}' | sort | md5sum | cut -d' ' -f1)
+    HB=$(md5sum out/det/b/*.png 2>/dev/null | awk '{print $1}' | sort | md5sum | cut -d' ' -f1)
+    NFILES=$(ls out/det/a/*.png 2>/dev/null | wc -l)
+    if [[ "$HA" == "$HB" && "$NFILES" -eq 10 ]]; then
+      gate G7b PASS "10 frames (0-9) idênticos byte a byte em 2 renders independentes"
+    else
+      gate G7b FAIL "frames divergiram entre renders (${NFILES} arquivos) — algo lê relógio/aleatório"
+    fi
+  else
+    gate G7b FAIL "segundo render de determinismo falhou — veja $LOG"
+  fi
 
   echo "── G8 vídeo ──────────────────────────────────────────────"
-  if npx remotion render src/index.ts ProofTest15s out/video/proof.mp4 --codec=h264 --pixel-format=yuv420p >> "$LOG" 2>&1; then
-    if command -v ffprobe >/dev/null 2>&1; then
-      DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null || echo "?")
-      WH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x out/video/proof.mp4 2>/dev/null || echo "?")
-      FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null || echo "?")
-      if [[ "$DUR" != "?" ]] && awk "BEGIN{exit !($DUR > 14.9 && $DUR < 15.1)}"; then
-        gate G8 PASS "proof.mp4 ${WH} ${FPS}fps ${DUR}s"
+  FFPROBE="$(command -v ffprobe || true)"
+  if [[ -z "$FFPROBE" && -x node_modules/@remotion/compositor-linux-x64-gnu/ffprobe ]]; then
+    FFPROBE="node_modules/@remotion/compositor-linux-x64-gnu/ffprobe"
+  fi
+  if render_env npx remotion render src/index.ts ProofTest15s out/video/proof.mp4 \
+      --codec=h264 --pixel-format=yuv420p --browser-executable="$BEXE" >> "$LOG" 2>&1; then
+    if [[ -n "$FFPROBE" ]]; then
+      DUR=$("$FFPROBE" -v error -show_entries format=duration -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null || echo "?")
+      WH=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null | paste -sd x - || echo "?")
+      FPS=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null || echo "?")
+      CODEC=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null || echo "?")
+      if [[ "$DUR" != "?" ]] && awk "BEGIN{exit !($DUR > 14.9 && $DUR < 15.1)}" \
+         && [[ "$WH" == "1080x1920" ]] && [[ "$CODEC" == "h264" ]]; then
+        gate G8 PASS "proof.mp4 ${WH} ${FPS}fps ${DUR}s ${CODEC} ($(du -h out/video/proof.mp4 | cut -f1))"
       else
-        gate G8 FAIL "duração inesperada: ${DUR}s (esperado 15,0)"
+        gate G8 FAIL "vídeo fora do spec: ${WH:-?} ${FPS:-?}fps ${DUR:-?}s codec=${CODEC:-?} (esperado 1080x1920, 15,0 s, h264)"
       fi
     else
-      gate G8 PASS "proof.mp4 gerado (ffprobe ausente: duração não verificada)"
+      gate G8 FAIL "proof.mp4 gerado mas sem ffprobe para verificar duração/tamanho"
     fi
   else
     gate G8 FAIL "remotion render — veja $LOG"
   fi
 else
-  gate G7 SKIP "sem browser (Chrome do Remotion indisponível) — use a prova de layout em out/proof/"
-  gate G8 SKIP "sem browser — rode este script numa máquina com Chrome/ffmpeg para o vídeo"
+  gate G7 SKIP "sem browser: setup-browser.mjs não conseguiu um Chrome utilizável (veja out/browser/env.json)"
+  gate G8 SKIP "sem browser: render de vídeo indisponível — a prova de layout em out/proof/ continua válida"
 fi
 
 # ---------------------------------------------------------------------------
@@ -175,6 +233,7 @@ fi
   echo "- Data: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "- Veredito: $([[ $FAILED -eq 0 ]] && echo 'APROVADO' || echo 'REPROVADO')"
   echo "- Node: $(node -v) | Sculta: $(npx -y sculta-3d version 2>/dev/null | head -1)"
+  echo "- Browser: ${BVER:-não preparado} via scripts/setup-browser.mjs"
   echo ""
   echo "| Gate | Status | Detalhe |"
   echo "|------|--------|---------|"
@@ -187,13 +246,15 @@ fi
   echo "- Renders crus + iso + blueprint: \`out/sculta/\`"
   echo "- Prova de layout: \`out/proof/layout-frame-*.png\`"
   echo "- Auditoria: \`out/proof/audit.md\`, \`out/proof/sculta-bbox.json\`"
-  echo "- Stills do Remotion: \`out/stills/\` | vídeo: \`out/video/proof.mp4\`"
+  echo "- Stills do Remotion: \`out/stills/proof-frame-*.png\` | prova de pixel: \`out/proof/stills.json\`"
+  echo "- Vídeo: \`out/video/proof.mp4\` | browser: \`out/browser/env.json\`"
+  echo "- Determinismo: 2 renders de frames 0-9 comparados byte a byte (gate G7b)"
   echo ""
   echo "## Leitura obrigatória antes do render final"
   echo ""
   echo "1. Abra 2 ou 3 \`out/proof/layout-frame-*.png\`: personagem tem que estar com o pé na linha branca e dentro das caixas verdes."
   echo "2. Abra \`out/proof/audit.md\`: qualquer ERRO é bloqueante."
-  echo "3. Se G7/G8 estiverem SKIP, o vídeo NÃO foi verificado — rode de novo numa máquina com browser."
+  echo "3. Se G7/G8 estiverem SKIP, o vídeo NÃO foi verificado: rode \`node scripts/setup-browser.mjs\` e veja o motivo em \`out/browser/env.json\`."
 } > "$REPORT"
 
 echo ""

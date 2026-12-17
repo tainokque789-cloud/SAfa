@@ -1,10 +1,12 @@
 # dependências
 node_modules/
 
-# builds e artefatos regeneráveis
-out/bundle/
-out/video/
-out/tsc/
+# builds e artefatos regeneráveis (qualquer profundidade)
+**/out/bundle/
+**/out/tsc/
+**/out/browser/
+**/out/stills/
+**/out/video/
+**/out/det/
 *.log
 .DS_Store
-

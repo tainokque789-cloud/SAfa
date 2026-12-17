@@ -17,12 +17,15 @@ no mesmo commit.
 | G4 | alfa | `key-still.mjs --all` | still sem geometria detectável |
 | G5 | layout | `check-layout.mjs --sheet` | pé fora do chão, personagem fora do quadro, legenda/piso, oclusão nunca exercitada, alfa inconsistente |
 | G6 | código | `audit-code.mjs` | qualquer A1–A12 |
-| G7 | stills | `remotion still` | frame quebrado / asset ausente (SKIP sem browser) |
-| G8 | vídeo | `remotion render` + `ffprobe` | duração ≠ 15 s, formato divergente (SKIP sem browser) |
+| G7 | stills + pixel | `remotion still` + `check-stills.mjs` | frame quebrado, PNG chapado, personagem ausente, pé fora do chão na imagem (S1–S5) |
+| G7b | determinismo | 2 renders de frames 0–9 (`--sequence`) | qualquer byte diferente entre as duas execuções |
+| G8 | vídeo | `remotion render` + `ffprobe` | duração ≠ 15,0 s, frame ≠ 1080x1920, codec ≠ h264 |
 | G9 | relatório | geração de `out/proof/report.md` | — |
 
 Regra: **G7/G8 em SKIP não é aprovação de vídeo**, é ausência de ambiente. O
-relatório sempre explicita.
+relatório sempre explicita — mas SKIP deixou de ser inevitável: `npm run browser`
+monta Chrome utilizável sem `remotion.media` (sistema → `@sparticuz/chromium` via
+npm → shim NSS do próprio binário → smoke test CDP). Detalhe em `SKILL.md` §3.9.
 
 ---
 
@@ -60,7 +63,7 @@ relatório sempre explicita.
 | ID | Verifica |
 |---|---|
 | L1 | pé do personagem em `STAGE.floorY`; cabeça não colada no topo |
-| L2 | personagem inteiro dentro do frame em todo beat |
+| L2 | personagem inteiro dentro do frame em **todo frame** e **sob a transformada da câmera** (`cameraFor`: push/pull/pan/punch/shake) |
 | L3 | existe pelo menos um frame com oclusão ativa (profundidade × oclusor) |
 | L4 | still cobre a largura do frame; piso acima da UI inferior |
 | L5 | legenda abaixo do piso e acima da UI; título dentro da faixa |
@@ -75,12 +78,33 @@ chão (branco) + área da UI (vermelho).
 
 ---
 
+## 4.1 `check-stills.mjs` (prova de PIXEL nos stills)
+
+G7 sai com exit 0 mesmo se o PNG vier preto. Este script lê os pixels de
+`out/stills/proof-frame-*.png` e exige, por frame:
+
+| ID | Verifica |
+|---|---|
+| S1 | PNG é 1080x1920 (frame do vídeo, não crop) |
+| S2 | imagem pintada (≥ 64 buckets de cor; não é cor chapada) |
+| S3 | cada personagem do beat aparece (≥ 120 px da cor da roupa; silhueta escura é provada por px claros no corpo) |
+| S4 | sapato encosta no chão `y=1250 ± 8` — com folga igual ao pulo da pose (`poseLiftUnits`, fonte única com o render) |
+| S5 | neon do rodapé cruza a linha do piso (ainda é o still certo) |
+
+Escreve `out/proof/stills.json`. A geometria esperada vem do **mesmo** código
+compilado que o render usa (`tokens`, `timing`, `stage`, `CameraRig`), nunca de
+números digitados.
+
+---
+
 ## 5. Evidência: o que colar no relatório
 
 ```bash
 npm run proof 2>&1 | tail -20      # tabela de gates
 npm run check:layout -- --json     # números do layout
 node scripts/audit-code.mjs --json # lista de erros/warnings por ID
+npm run check:stills               # S1–S5 por frame (out/proof/stills.json)
+node scripts/setup-browser.mjs     # browser + smoke CDP (out/browser/env.json)
 ```
 
 Nunca relate "está funcionando" sem uma dessas saídas.
@@ -102,6 +126,11 @@ Nunca relate "está funcionando" sem uma dessas saídas.
 | `L8 ... bbox opaco != blankBox` | keying errado ou still de outra cena |
 | `A1 API proibida` | determinismo quebrado: remover, não isolar |
 | `A7 linha ... não cabe` | encurtar legenda (não reduzir fonte abaixo de 46 px) |
+| `L2 ... sai do frame no frame N` | posição/câmera: o push amplia e corta a silhueta — corrija `x`/`scale`, não a margem |
+| `S4 ... pé flutuando` | ou a pose pula (ver `poseLiftUnits`) ou `heightM`/`floorY` divergiram |
+| `S3 ... quase invisível` | personagem atrás de prop grande, cor da roupa igual ao fundo, ou o beat não desenha o personagem |
+| `G7b frames divergiram` | alguém leu relógio/aleatório: A1 do audit pegou ou passou batido |
+| `browser NÃO está pronto` | ver `out/browser/env.json`: libs, shim ou smoke CDP |
 
 ---
 
@@ -114,3 +143,7 @@ Nunca relate "está funcionando" sem uma dessas saídas.
 * Comentar/remover um check, ou adicionar `| true` em script.
 * Trocar `depth`/`ppm`/`floorY` sem recalibrar e revalidar layout.
 * Declarar APROVADO com G7/G8 em SKIP e chamar isso de "vídeo verificado".
+* Trocar `remotion browser ensure` por "rode na sua máquina" quando o download
+  está bloqueado — o caminho `npm run browser` existe e é determinístico.
+* Escalar palavra da legenda com `scale()` (cresce por cima da vizinha);
+  o pop é vertical (`scaleY`) justamente para não invadir o vizinho.

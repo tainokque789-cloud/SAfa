@@ -134,7 +134,8 @@ acelere o áudio).
 
 ### F7 — Provas e entrega
 ```bash
-npm run proof           # G0..G9 (pula vídeo se não houver browser)
+npm run browser         # garante Chrome p/ o Remotion (sem remotion.media)
+npm run proof           # G0..G9 + determinismo (G7b) + vídeo (G8)
 ```
 Só entregue com `out/proof/report.md` = APROVADO. Entregue junto:
 `out/video/proof.mp4` (ou o caminho do render final), 3 stills-chave, o
@@ -275,6 +276,36 @@ cabelo por prop avulsa: se o roteiro muda o figurino, cria-se **outra ficha**
 beats contíguos cobrindo `[0, DURATION)`, sem buraco/sobreposição, cada beat com
 `narration`, `caption`, `camera`, `actions`, `stage`, e palavras em `emphasis`.
 
+### 3.9 Render sem Chrome do sistema (sandbox, CI, container)
+
+O caminho oficial do Remotion é `npx remotion browser ensure`, que baixa o
+headless shell de **`remotion.media`**. Em rede restrita isso morre com
+`ECONNRESET` e leva G7/G8 para `SKIP`. `scripts/setup-browser.mjs` resolve em
+três camadas, sempre nesta ordem:
+
+1. **Chrome do sistema** (`google-chrome`, `chromium`, ...) ou caminho em
+   `REMOTION_BROWSER_EXECUTABLE`/`CHROME_PATH`/`PUPPETEER_EXECUTABLE_PATH`.
+2. **`@sparticuz/chromium` via registry npm** (permitido onde a mídia do Remotion
+   não é): instala em `out/browser/pkg` e infla o binário (~220 MB).
+3. **Shim NSS** — o Chromium linka contra `libnspr4/libnss3/libnssutil3`; onde
+   elas não existem, o loader recusa o binário. O script lê os símbolos NÃO
+   resolvidos do próprio executável (`objdump -T`), agrupa por versão
+   (`NSS_3.2` … `NSS_3.30`) e compila `.so` vazios com *version script* em
+   `out/browser/shim`. NSS serve para validar certificado TLS; render local de
+   `file://` nunca usa isso.
+
+Fechamento: o script **não confia** no `--version`. Ele sobe o Chrome headless,
+fala CDP (`Page.navigate` + `Page.captureScreenshot`) e exige um PNG com caixa
+colorida **e** tinta de texto. Só então grava `out/browser/env.json` com
+`{ok, mode, executable, ldLibraryPath, version, smoke}`.
+
+`npm run still|render|studio` passam por `scripts/run-remotion.mjs`, que injeta
+`--browser-executable` e `LD_LIBRARY_PATH` — nenhum passo manual com `export`.
+
+Gotcha medido: neste sandbox `chromium --screenshot` e `--dump-dom` **travam**
+até o timeout, mas o mesmo binário renderiza normal por CDP (é o caminho que o
+Remotion usa). Nunca use o CLI de screenshot como teste de fumaça.
+
 ---
 
 ## 4. Regras de código (o que o audit reprova)
@@ -371,14 +402,20 @@ Detalhes e exemplos visuais: `references/styles-guide.md` §4.
 | G4 | `key-still.mjs --all` | still sem geometria detectável |
 | G5 | `check-layout.mjs --sheet` | pé fora do chão, personagem fora do frame, legenda sobre os pés, oclusão nunca exercitada |
 | G6 | `audit-code.mjs` | qualquer A1–A12 |
-| G7 | `remotion still` (frames-chave) | frame quebrado, asset faltando |
-| G8 | `remotion render` + `ffprobe` | duração/formatos divergentes |
+| G7 | `remotion still` + `check-stills.mjs` | frame quebrado, PNG vazio, personagem ausente, pé fora do chão na imagem (S1–S5) |
+| G7b | 2 renders de frames 0–9 comparados byte a byte | qualquer divergência = algo lê relógio/aleatório |
+| G8 | `remotion render` + `ffprobe` | duração ≠ 15,0 s, frame ≠ 1080x1920, codec ≠ h264 |
 | G9 | relatório | agrega tudo em `out/proof/report.md` |
 
-**Sem browser** (CI/sandbox): G7/G8 ficam `SKIP` — explicitamente no relatório,
-nunca "verde falso". A prova visual possível é `check-layout --sheet`
-(`out/proof/layout-frame-*.png`: still + caixas de personagem + oclusores +
-faixas de legenda/título + linha do chão).
+**Browser**: NUNCA `npx remotion browser ensure` (baixa de `remotion.media`, que
+é bloqueado em sandbox/CI e mata G7/G8). Use `npm run browser`
+(`scripts/setup-browser.mjs`): Chrome do sistema → senão `@sparticuz/chromium`
+do registry npm → shim NSS gerado a partir dos símbolos do próprio binário →
+**smoke test CDP que exige pixels**. Detalhe em §3.9.
+
+Se nem isso funcionar, G7/G8 ficam `SKIP` no relatório (nunca "verde falso") e a
+prova possível é `check-layout --sheet` (`out/proof/layout-frame-*.png`: still +
+caixas de personagem + oclusores + faixas de legenda/título + linha do chão).
 
 Hierarquia de evidência (do mais forte ao mais fraco):
 1. saída de comando determinístico (exit code + números);
@@ -479,7 +516,7 @@ Regras de economia:
 - [ ] `src/scene-calibration.json` medido (não digitado)
 - [ ] `cast.ts` com identidade fixa; nenhuma cor avulsa em composição
 - [ ] `timing.ts` contíguo, com `emphasis` e `sfx`
-- [ ] `npm run proof` APROVADO (G7/G8 explícitos se SKIP)
+- [ ] `npm run proof` APROVADO com G7 **e** G8 PASS (SKIP só com motivo escrito no relatório)
 - [ ] Narração ≤ 85% do beat, SFX nos cues, mixagem conferida
 - [ ] `references/failure-memory.md` atualizado com o que apareceu
 - [ ] Entrega inclui: vídeo, 3 stills, `spec.md`, lista de `[ASSUMIDO]`
@@ -497,9 +534,12 @@ npm run calibrate           # G3 (mede o rodapé)
 npm run key                 # G4 (alfa nos stills)
 npm run check:layout        # G5 + PNGs de prova em out/proof/
 npm run audit               # G6 (relatório em out/proof/audit.md)
-npm run proof               # G0..G9 + out/proof/report.md
-npm run studio              # preview interativo (precisa de browser)
+npm run browser             # prepara Chrome p/ Remotion (sistema|npm+shim NSS)
+npm run proof               # G0..G9 + determinismo + out/proof/report.md
+npm run check:stills        # prova de pixel dos stills (S1–S5)
+npm run studio              # preview interativo
 npm run render              # vídeo final em out/video/proof.mp4
+npm run still               # 1 frame em PNG (out/stills/proof-frame-300.png)
 ```
 
 Estrutura:
@@ -530,6 +570,9 @@ scripts/
   audit-code.mjs             avaliador de código (A1–A12)
   check-bbox.mjs             avaliador de geometria (G1–G6)
   check-layout.mjs           prova de layout sem browser (L1–L9) + sheets
+  check-stills.mjs           prova de PIXEL nos stills do Remotion (S1–S5)
+  setup-browser.mjs          Chrome util p/ Remotion sem remotion.media
+  run-remotion.mjs           injeta browser/shim em still|render|studio
   calibrate.mjs              mede px/m e origem do still
   key-still.mjs              alfa recortado por calibração
   sculta-scene.sh            cena: eval strict -> glb -> stills -> alfa
