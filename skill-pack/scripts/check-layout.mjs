@@ -69,6 +69,17 @@ const tokens = require(join(TSC_OUT, 'src/styles/tokens.js'));
 const timing = require(join(TSC_OUT, 'src/timing.js'));
 const stage = require(join(TSC_OUT, 'src/scenes/stage.js'));
 const calibration = JSON.parse(readFileSync(join(ROOT, 'src/scene-calibration.json'), 'utf8'));
+const cidade = require(join(TSC_OUT, 'src/stories/cidade.js'));
+
+/**
+ * Todas as histórias do projeto. Cada beat map é auditado (audit-code) e
+ * provado aqui — a skill faz vídeo, no plural: 15 s de exemplo e 1 min de
+ * TikTok correm pelo mesmo motor (StoryPlayer).
+ */
+const MAPS = [
+  {name: 'porta', beats: timing.BEATS, beatAt: timing.beatAt, duration: timing.DURATION_FRAMES},
+  {name: 'cidade', beats: cidade.CIDADE_BEATS, beatAt: cidade.cidadeBeatAt, duration: cidade.CIDADE_DURATION_FRAMES},
+];
 
 const {STAGE, WIDTH, HEIGHT, SAFE, CAPTION_BAND, TITLE_BAND, FONT_SIZE, worldToFrame, stageImageRect} = tokens;
 const PPM = STAGE.ppm;
@@ -84,7 +95,8 @@ const add = (id, level, msg) => (level === 'error' ? problems : notes).push(`${i
 const charWidth = (heightM) => heightM * PPM * (200 / 340);
 const floorY = worldToFrame(0, 0, PPM).y;
 
-for (const beat of timing.BEATS) {
+for (const map of MAPS) {
+for (const beat of map.beats) {
   for (const action of beat.actions) {
     const cfg = require(join(TSC_OUT, 'src/characters/cast.js')).CAST[action.characterId];
     if (!cfg) {
@@ -144,6 +156,8 @@ for (const beat of timing.BEATS) {
   }
 }
 
+}
+
 const occlusionExercised = notes.some((n) => n.startsWith('L3'));
 if (!occlusionExercised) {
   add('L3', 'error', 'nenhum personagem passa atrás de um oclusor — a integração 2D/3D não é exercitada');
@@ -163,7 +177,8 @@ const camPpm = PPM;
 const projectX = (px, t) => t.originX + (px - t.originX) * t.scale + t.tx;
 const projectY = (py, t) => t.originY + (py - t.originY) * t.scale + t.ty;
 
-for (const beat of timing.BEATS) {
+for (const map of MAPS) {
+for (const beat of map.beats) {
   const worst = new Map();
   for (let f = beat.start; f < beat.end; f += 1) {
     const t = cam.cameraFor(beat.camera, f, beat.start, beat.end, calibration, camPpm);
@@ -204,10 +219,11 @@ for (const beat of timing.BEATS) {
   if (worst.size > 0) {
     const s = [...worst.values()].reduce((a, b) => (b.slack < a.slack ? b : a));
     notes.push(
-      `L2 beat "${beat.id}": folga mín. ${s.slack.toFixed(0)}px na borda ` +
+      `L2 ${map.name} beat "${beat.id}": folga mín. ${s.slack.toFixed(0)}px na borda ` +
         `(${s.scale.toFixed(2)}× no frame ${s.f})`,
     );
   }
+}
 }
 
 // ---------------------------------------------------------------------------
@@ -238,7 +254,8 @@ function STAGE_ENVELOPE_MAXZ() {
 
 // L7 — título em no máximo 3 linhas
 const titlePerLine = Math.floor((WIDTH - SAFE.left - SAFE.right) / (FONT_SIZE.title * 0.55));
-for (const beat of timing.BEATS) {
+for (const map of MAPS) {
+for (const beat of map.beats) {
   if (!beat.title) continue;
   const words = beat.title.split(/\s+/);
   let lines = 1;
@@ -252,7 +269,8 @@ for (const beat of timing.BEATS) {
     if (word.length > titlePerLine) add('L7', 'error', `beat "${beat.id}": palavra "${word}" maior que a linha`);
   }
   if (lines > 3) add('L7', 'error', `beat "${beat.id}": título em ${lines} linhas (máx 3)`);
-  else notes.push(`L7 ${beat.id}: título em ${lines} linha(s) a ${FONT_SIZE.title}px`);
+  else notes.push(`L7 ${map.name}/${beat.id}: título em ${lines} linha(s) a ${FONT_SIZE.title}px`);
+}
 }
 
 // L9 — assets
@@ -264,7 +282,7 @@ for (const def of Object.values(stage.STAGES)) {
     add('L9', 'warn', `.glb ausente: public/${def.glb}`);
   }
 }
-for (const stageName of timing.stagesUsed()) {
+for (const stageName of new Set(MAPS.flatMap((m) => m.beats.map((b) => b.stage)))) {
   if (!stage.STAGES[stageName]) add('L9', 'error', `beat aponta para cenário inexistente: ${stageName}`);
 }
 
@@ -313,8 +331,8 @@ for (const def of Object.values(stage.STAGES)) {
 // Prova visual (--sheet): desenha o palco no frame
 // ---------------------------------------------------------------------------
 
-function drawSheet(frameNumber) {
-  const beat = timing.beatAt(frameNumber);
+function drawSheet(frameNumber, map = MAPS[0]) {
+  const beat = map.beatAt(frameNumber);
   if (!beat) return null;
   const def = stage.STAGES[beat.stage];
   const stillPath = join(ROOT, 'public', def.still);
@@ -392,7 +410,10 @@ function drawSheet(frameNumber) {
   // 7) origem do mundo
   rect(WIDTH / 2 - 6, floorY - 6, WIDTH / 2 + 6, floorY + 6, 255, 255, 255, 255);
 
-  const file = join(ROOT, `out/proof/layout-frame-${String(frameNumber).padStart(3, '0')}.png`);
+  const file = join(
+    ROOT,
+    `out/proof/layout-${map.name}-${String(frameNumber).padStart(4, '0')}.png`,
+  );
   mkdirSync(dirname(file), {recursive: true});
   writeFileSync(file, encodePng(WIDTH, HEIGHT, out));
   return file.replace(ROOT + '/', '');
@@ -400,9 +421,18 @@ function drawSheet(frameNumber) {
 
 const sheets = [];
 if (wantSheet) {
-  for (const frameNumber of [0, 40, 100, 190, 260, 300, 370, 430]) {
-    const f = drawSheet(frameNumber);
-    if (f) sheets.push(f);
+  // Duas amostras por beat (início + meio): cobre a entrada e o clímax de cada
+  // beat sem gerar 60 PNGs. O nome do arquivo carrega a história.
+  for (const map of MAPS) {
+    const frames = [];
+    for (const beat of map.beats) {
+      frames.push(beat.start);
+      frames.push(Math.floor((beat.start + beat.end) / 2));
+    }
+    for (const frameNumber of [...new Set(frames)].sort((a, b) => a - b)) {
+      const f = drawSheet(frameNumber, map);
+      if (f) sheets.push(f);
+    }
   }
 }
 
@@ -419,7 +449,7 @@ const report = {
   floorY,
   calibration: {scale: calibration.scale, originX: calibration.originX, originY: calibration.originY},
   stageRect: {left: Math.round(img.left), top: Math.round(img.top), width: Math.round(img.width), height: Math.round(img.height)},
-  beats: timing.BEATS.length,
+  beats: Object.fromEntries(MAPS.map((m) => [m.name, m.beats.length])),
   problems,
   notes,
   sheets,
@@ -431,7 +461,10 @@ if (jsonOut) {
   console.log('Prova de layout (sem browser) — mesmas fórmulas do Remotion');
   console.log(`  frame ${WIDTH}x${HEIGHT} @${tokens.FPS}fps | ${PPM} px/m | chão y=${floorY}`);
   console.log(`  still posicionado em ${Math.round(img.left)},${Math.round(img.top)} (${Math.round(img.width)}x${Math.round(img.height)})`);
-  console.log(`  beats: ${timing.BEATS.length} | calibração ${calibration.scale} px/m`);
+  console.log(
+    `  histórias: ${MAPS.map((m) => `${m.name} ${m.beats.length} beats/${m.duration}f`).join(' | ')}` +
+      ` | calibração ${calibration.scale} px/m`,
+  );
   for (const n of notes) console.log(`  · ${n}`);
   for (const p of problems) console.log(`  ERRO ${p}`);
   if (sheets.length) {

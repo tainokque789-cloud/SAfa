@@ -63,7 +63,7 @@
 - [x] **T8.5** `npm run check:layout --sheet` (L1–L9 verdes)
 - [x] **T8.6** `npm run audit` (A1–A12 verdes)
 - [x] **T8.7** `npm run proof` → APROVADO, G7/G8 **SKIP** (sandbox sem browser)
-- [x] **T8.8** Revisão dos sheets `out/proof/layout-frame-*.png`
+- [x] **T8.8** Revisão dos sheets `out/proof/layout-<história>-*.png`
 - [x] **T8.9** `references/failure-memory.md` atualizado (9 entradas)
 - [ ] **T8.10** Render final de vídeo em máquina com Chrome/ffmpeg
 

@@ -31,8 +31,8 @@ roteiro cru → SDD → 3 cenários 3D → calibração medida → composição 
 [check:bbox] 3/3 cenas aprovadas
 [check:layout] APROVADO — pés no chão, ninguém fora do quadro, oclusão exercitada
 [audit] APROVADO — A1–A12, 0 erro, 0 warning
-[proof] APROVADO — G7 PASS (8 stills, prova de pixel) · G7b PASS (determinismo)
-[proof] G8 PASS — out/video/proof.mp4 1080x1920 h264 15,000 s
+[proof] APROVADO — G7 PASS (prova de pixel) · G7b PASS (determinismo)
+[proof] G8 PASS — 1080x1920 h264 15,000 s (15 s) e 60,000 s (1 min)
 ```
 
 Artefatos: `skill-pack/public/models/*.glb`, `skill-pack/public/stills/*-front.png`
@@ -52,8 +52,10 @@ npm run check:bbox      # manifold, envelope, apoios
 npm run check:layout    # 2D-em-3D sem browser (+ sheets em out/proof/)
 npm run audit           # determinismo, beats, safe zones, cast
 npm run browser         # Chrome p/ Remotion: sistema → @sparticuz/chromium (npm)
-npm run proof           # G0–G9 + G7b (determinismo) + vídeo em out/video/
+npm run proof           # G0–G9 + G7b (determinismo) + vídeo de 15 s
+npm run proof:cidade    # mesmo pipeline para o vídeo de 1 min
 npm run render          # vídeo final em out/video/proof.mp4
+npm run render:cidade   # vídeo de 1 min em out/video/cidade.mp4
 ```
 
 > **Vídeo sem Chrome instalado**: `npx remotion browser ensure` baixa o headless

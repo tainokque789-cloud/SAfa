@@ -91,7 +91,7 @@
 - [ ] **T8.5** `npm run check:layout` (com `--sheet`)
 - [ ] **T8.6** `npm run audit`
 - [ ] **T8.7** `npm run proof` (G0–G9) → APROVADO em `out/proof/report.md`
-- [ ] **T8.8** Revisar 3 `out/proof/layout-frame-*.png` (pé no chão, caixas)
+- [ ] **T8.8** Revisar 3 `out/proof/layout-<história>-*.png` (pé no chão, caixas)
 - [ ] **T8.9** Atualizar `references/failure-memory.md` com o que apareceu
 - [ ] **T8.10** Rodar o render final **em máquina com browser** e checar duração
 

@@ -8,6 +8,9 @@ no mesmo commit.
 
 ## 1. Portões do `render-proof.sh`
 
+`--story porta|cidade` escolhe a história (15 s / 1 min). Composição, frames de
+prova e **duração esperada** são lidos do beat map compilado, não digitados.
+
 | Gate | Nome | Comando | Exit != 0 quando |
 |---|---|---|---|
 | G0 | ambiente | `node -v`, `npx sculta-3d version` | falta Node ou Sculta |
@@ -72,7 +75,7 @@ npm → shim NSS do próprio binário → smoke test CDP). Detalhe em `SKILL.md`
 | L8 | still RGBA com alfa recortado e bbox == `blankBox` |
 | L9 | stills e `.glb` existem; todo cenário usado no beat map existe |
 
-Com `--sheet`, gera `out/proof/layout-frame-XXX.png`: still + caixas de
+Com `--sheet`, gera `out/proof/layout-<história>-XXXX.png`: still + caixas de
 personagem (verde) + oclusores (amarelo) + faixas de título/legenda + linha do
 chão (branco) + área da UI (vermelho).
 
@@ -91,7 +94,8 @@ G7 sai com exit 0 mesmo se o PNG vier preto. Este script lê os pixels de
 | S4 | sapato encosta no chão `y=1250 ± 8` — com folga igual ao pulo da pose (`poseLiftUnits`, fonte única com o render) |
 | S5 | neon do rodapé cruza a linha do piso (ainda é o still certo) |
 
-Escreve `out/proof/stills.json`. A geometria esperada vem do **mesmo** código
+`--story cidade` usa o beat map de 1 min (mesmos checks). Escreve
+`out/proof/stills.json`. A geometria esperada vem do **mesmo** código
 compilado que o render usa (`tokens`, `timing`, `stage`, `CameraRig`), nunca de
 números digitados.
 

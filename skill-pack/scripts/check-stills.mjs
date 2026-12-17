@@ -16,7 +16,8 @@
  * CameraRig compilados em out/tsc) — nenhum número copiado "no olho".
  *
  * Uso:
- *   node scripts/check-stills.mjs                     # out/stills/proof-frame-*.png
+ *   node scripts/check-stills.mjs                        # história de 15 s
+ *   node scripts/check-stills.mjs --story cidade --glob "cidade-*.png"
  *   node scripts/check-stills.mjs --dir out/stills --glob "v3-*.png"
  *   node scripts/check-stills.mjs --json
  *
@@ -36,7 +37,9 @@ const asJson = argv.includes('--json');
 const dirArg = argv.indexOf('--dir');
 const globArg = argv.indexOf('--glob');
 const DIR = join(ROOT, dirArg >= 0 ? argv[dirArg + 1] : 'out/stills');
-const GLOB = globArg >= 0 ? argv[globArg + 1] : 'proof-frame-*.png';
+const storyArg = argv.indexOf('--story');
+const STORY = storyArg >= 0 ? argv[storyArg + 1] : 'porta';
+const GLOB = globArg >= 0 ? argv[globArg + 1] : STORY === 'porta' ? 'proof-frame-*.png' : `${STORY}-*.png`;
 const WIDTH = 1080;
 const HEIGHT = 1920;
 
@@ -58,6 +61,10 @@ const timing = require(join(TSC, 'timing.js'));
 const stage = require(join(TSC, 'scenes/stage.js'));
 const cast = require(join(TSC, 'characters/cast.js'));
 const poses = require(join(TSC, 'characters/poses.js'));
+const cidade = require(join(TSC, 'stories/cidade.js'));
+
+/** Beat map da história escolhida — mesma função que a composição usa. */
+const beatAt = STORY === 'cidade' ? cidade.cidadeBeatAt : timing.beatAt;
 const cam = require(join(TSC, 'components/CameraRig.js'));
 const calibration = JSON.parse(readFileSync(join(ROOT, 'src/scene-calibration.json'), 'utf8'));
 
@@ -115,7 +122,7 @@ for (const {file, frame} of selected) {
   }
 
   // Varredura única: mapa de cores e paleta por personagem
-  const beat = timing.beatAt(frame);
+  const beat = beatAt(frame);
   if (!beat) {
     fail(`frame ${frame} não pertence a nenhum beat`);
     results.push(entry);
@@ -254,7 +261,7 @@ for (const {file, frame} of selected) {
 
 if (!asJson) {
   console.log('Prova de pixel dos stills do Remotion');
-  console.log(`  dir ${DIR} | ${selected.length} still(s) | glob "${GLOB}"`);
+  console.log(`  história ${STORY} | dir ${DIR} | ${selected.length} still(s) | glob "${GLOB}"`);
   console.log(`  frame ${WIDTH}x${HEIGHT} | chão y=${FLOOR}`);
   for (const r of results) {
     console.log(`  ${r.ok ? '✓' : '✗'} ${r.file} (frame ${r.frame}, beat) — ${r.checks.join(' | ')}`);
@@ -271,7 +278,7 @@ if (!asJson) {
 mkdirSync(join(ROOT, 'out/proof'), {recursive: true});
 writeFileSync(
   join(ROOT, 'out/proof/stills.json'),
-  `${JSON.stringify({ok: problems.length === 0, dir: DIR, glob: GLOB, results, problems}, null, 2)}\n`,
+  `${JSON.stringify({ok: problems.length === 0, story: STORY, dir: DIR, glob: GLOB, results, problems}, null, 2)}\n`,
 );
 if (asJson) process.stdout.write(`${JSON.stringify({ok: problems.length === 0, problems})}\n`);
 process.exit(problems.length === 0 ? 0 : 1);

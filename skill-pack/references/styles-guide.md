@@ -289,7 +289,7 @@ Trilha: loop de 8–15 s, ducking −3/−4 dB sob fala; fade de 6 frames no fim
 
 - [ ] Consigo reconhecer cada personagem **em silhueta preta**.
 - [ ] Nenhuma roupa/cor/cabelo mudou entre cenas (comparar 3 stills).
-- [ ] Pé no chão em todos os stills (`layout-frame-*.png`).
+- [ ] Pé no chão em todos os stills (`layout-<história>-*.png`).
 - [ ] Oclusão acontece de verdade (personagem passa atrás da coluna).
 - [ ] Legenda legível no celular e fora da UI.
 - [ ] Gancho resolve "por que eu continuo assistindo?" em 1,2 s.

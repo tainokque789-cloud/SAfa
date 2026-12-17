@@ -135,7 +135,8 @@ acelere o áudio).
 ### F7 — Provas e entrega
 ```bash
 npm run browser         # garante Chrome p/ o Remotion (sem remotion.media)
-npm run proof           # G0..G9 + determinismo (G7b) + vídeo (G8)
+npm run proof           # G0..G9 + determinismo (G7b) + vídeo (G8) — 15 s
+npm run proof:cidade    # o mesmo, para a história de 1 minuto
 ```
 Só entregue com `out/proof/report.md` = APROVADO. Entregue junto:
 `out/video/proof.mp4` (ou o caminho do render final), 3 stills-chave, o
@@ -391,7 +392,10 @@ Detalhes e exemplos visuais: `references/styles-guide.md` §4.
 
 ## 7. Verificação determinística (portões G0–G9)
 
-`bash scripts/render-proof.sh` roda tudo em ordem, **fail-fast**:
+`bash scripts/render-proof.sh [--story porta|cidade]` roda tudo em ordem,
+**fail-fast**, para a história escolhida. Duração esperada, composição e frames
+de prova saem do próprio beat map (`out/tsc`), nunca de número digitado no
+shell: a mesma porta aprova 15 s e 60 s.
 
 | Gate | Comando | Reprova quando |
 |---|---|---|
@@ -414,7 +418,7 @@ do registry npm → shim NSS gerado a partir dos símbolos do próprio binário 
 **smoke test CDP que exige pixels**. Detalhe em §3.9.
 
 Se nem isso funcionar, G7/G8 ficam `SKIP` no relatório (nunca "verde falso") e a
-prova possível é `check-layout --sheet` (`out/proof/layout-frame-*.png`: still +
+prova possível é `check-layout --sheet` (`out/proof/layout-<história>-*.png`: still +
 caixas de personagem + oclusores + faixas de legenda/título + linha do chão).
 
 Hierarquia de evidência (do mais forte ao mais fraco):
@@ -520,6 +524,7 @@ Regras de economia:
 - [ ] Narração ≤ 85% do beat, SFX nos cues, mixagem conferida
 - [ ] `references/failure-memory.md` atualizado com o que apareceu
 - [ ] Entrega inclui: vídeo, 3 stills, `spec.md`, lista de `[ASSUMIDO]`
+- [ ] Se o vídeo for > 30 s: `npm run proof:cidade` (ou `--story <nome>`) APROVADO
 
 ---
 
@@ -535,7 +540,8 @@ npm run key                 # G4 (alfa nos stills)
 npm run check:layout        # G5 + PNGs de prova em out/proof/
 npm run audit               # G6 (relatório em out/proof/audit.md)
 npm run browser             # prepara Chrome p/ Remotion (sistema|npm+shim NSS)
-npm run proof               # G0..G9 + determinismo + out/proof/report.md
+npm run proof               # G0..G9 + determinismo (história de 15 s)
+npm run proof:cidade        # idem para a história de 1 min (--story cidade)
 npm run check:stills        # prova de pixel dos stills (S1–S5)
 npm run studio              # preview interativo
 npm run render              # vídeo final em out/video/proof.mp4
@@ -565,7 +571,10 @@ src/
   components/                Stickman, Scene3D, CameraRig, SafeCaption,
                              FlowParticles, TechBackground, Wipe
   scenes/stage.ts            catálogo de cenários + oclusores
-  scenes/ProofTest15s.tsx    composição de exemplo (15 s)
+  stories/cidade.ts          beat map de 1 min ("Na minha cidade...")
+  scenes/StoryPlayer.tsx     motor de composição (uma história = um beat map)
+  scenes/ProofTest15s.tsx    história de exemplo (15 s)
+  scenes/NaMinhaCidade.tsx   história de 1 min (60 s)
 scripts/
   audit-code.mjs             avaliador de código (A1–A12)
   check-bbox.mjs             avaliador de geometria (G1–G6)

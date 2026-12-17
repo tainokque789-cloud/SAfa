@@ -19,7 +19,8 @@
 #   G9  relatório            out/proof/report.md com veredito e artefatos
 #
 # Uso:
-#   bash scripts/render-proof.sh              # tudo (G7/G8 com Chrome local/npm)
+#   bash scripts/render-proof.sh              # história de 15 s (ProofTest15s)
+#   bash scripts/render-proof.sh --story cidade   # 1 min (NaMinhaCidade)
 #   bash scripts/render-proof.sh --quick      # só gates estáticos (sem vídeo)
 #   bash scripts/render-proof.sh --frames 0,120,240,420
 #
@@ -29,17 +30,45 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 QUICK=0
-FRAMES="0,40,100,190,260,300,370,430"
+STORY="porta"
+FRAMES=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --quick) QUICK=1; shift ;;
+    --story) STORY="$2"; shift 2 ;;
     --frames) FRAMES="$2"; shift 2 ;;
     -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     *) echo "flag desconhecida: $1" >&2; exit 2 ;;
   esac
 done
 
+# História alvo: composição, mapa de beats e duração esperada saem do CÓDIGO
+# (out/tsc compilado no G5), nunca de número digitado no shell.
+resolve_story() {
+  node -e '
+    const t = require("./out/tsc/src/timing.js");
+    const c = require("./out/tsc/src/stories/cidade.js");
+    const story = process.argv[1];
+    const cfg = {
+      porta: {id: "ProofTest15s", frames: t.DURATION_FRAMES, beats: t.BEATS, prefix: "proof-frame", out: "out/video/proof.mp4"},
+      cidade: {id: "NaMinhaCidade", frames: c.CIDADE_DURATION_FRAMES, beats: c.CIDADE_BEATS, prefix: "cidade", out: "out/video/cidade.mp4"},
+    }[story];
+    if (!cfg) { console.error(`história desconhecida: ${story}`); process.exit(3); }
+    const what = process.argv[2];
+    if (what === "id") process.stdout.write(cfg.id);
+    if (what === "out") process.stdout.write(cfg.out);
+    if (what === "prefix") process.stdout.write(cfg.prefix);
+    if (what === "seconds") process.stdout.write((cfg.frames / 30).toFixed(1));
+    if (what === "frames") {
+      const f = [];
+      for (const b of cfg.beats) { f.push(b.start); f.push(Math.floor((b.start + b.end) / 2)); }
+      process.stdout.write([...new Set(f)].sort((a, b) => a - b).join(","));
+    }
+  ' "$STORY" "$1"
+}
+
 mkdir -p out/proof out/stills out/video out/sculta public/stills public/models
+
 REPORT="out/proof/report.md"
 LOG="out/proof/pipeline.log"
 : > "$LOG"
@@ -125,6 +154,18 @@ run_step G6 "audit-code (determinismo, beats, safe zones, cast)" node scripts/au
 echo "── G2b envelope numérico ─────────────────────────────────"
 run_step G2 "check-bbox (água-tight, envelope, apoios, contatos)" node scripts/check-bbox.mjs
 
+# Alvo resolvido AQUI (depois do G5, que compila out/tsc): composição, arquivo
+# de vídeo, prefixo dos stills, frames de prova e duração esperada vêm do código.
+if ! COMP_ID=$(resolve_story id 2>>"$LOG"); then
+  echo "história inválida: $STORY (use porta|cidade)" >&2
+  exit 2
+fi
+VIDEO_OUT=$(resolve_story out)
+STILL_PREFIX=$(resolve_story prefix)
+EXPECTED_DUR=$(resolve_story seconds)
+if [[ -z "$FRAMES" ]]; then FRAMES=$(resolve_story frames); fi
+echo "história: $STORY ($COMP_ID, ${EXPECTED_DUR}s) | stills: out/stills/$STILL_PREFIX-*.png | vídeo: $VIDEO_OUT" | tee -a "$LOG"
+
 echo "── G7 browser + stills do Remotion ───────────────────────"
 BROWSER_OK=0
 BEXE=""
@@ -160,7 +201,7 @@ elif [[ $BROWSER_OK -eq 1 ]]; then
   IFS=',' read -ra FRAME_ARR <<< "$FRAMES"
   STILL_OK=1
   for f in "${FRAME_ARR[@]}"; do
-    if ! render_env npx remotion still src/index.ts ProofTest15s "out/stills/proof-frame-$f.png" \
+    if ! render_env npx remotion still src/index.ts "$COMP_ID" "out/stills/$STILL_PREFIX-$f.png" \
         --frame="$f" --browser-executable="$BEXE" >> "$LOG" 2>&1; then
       STILL_OK=0
       gate G7 FAIL "still do frame $f ($BVER)"
@@ -168,8 +209,8 @@ elif [[ $BROWSER_OK -eq 1 ]]; then
     fi
   done
   if [[ $STILL_OK -eq 1 ]]; then
-    if node scripts/check-stills.mjs >> "$LOG" 2>&1; then
-      gate G7 PASS "${#FRAME_ARR[@]} stills, prova de pixel ok ($BVER)"
+    if node scripts/check-stills.mjs --story "$STORY" --glob "$STILL_PREFIX-*.png" >> "$LOG" 2>&1; then
+      gate G7 PASS "${#FRAME_ARR[@]} stills de $COMP_ID, prova de pixel ok ($BVER)"
     else
       gate G7 FAIL "stills gerados mas a prova de pixel reprovou (out/proof/stills.json)"
     fi
@@ -179,9 +220,9 @@ elif [[ $BROWSER_OK -eq 1 ]]; then
   # Mesmo frame, duas execuções independentes → mesmos BYTES. É a prova de que
   # nenhum componente lê relógio/aleatório (o que quebraria o frame a frame).
   rm -rf out/det/a out/det/b
-  if render_env npx remotion render src/index.ts ProofTest15s out/det/a \
+  if render_env npx remotion render src/index.ts "$COMP_ID" out/det/a \
       --frames=0-9 --sequence --image-format=png --browser-executable="$BEXE" >> "$LOG" 2>&1 \
-     && render_env npx remotion render src/index.ts ProofTest15s out/det/b \
+     && render_env npx remotion render src/index.ts "$COMP_ID" out/det/b \
       --frames=0-9 --sequence --image-format=png --browser-executable="$BEXE" >> "$LOG" 2>&1; then
     HA=$(md5sum out/det/a/*.png 2>/dev/null | awk '{print $1}' | sort | md5sum | cut -d' ' -f1)
     HB=$(md5sum out/det/b/*.png 2>/dev/null | awk '{print $1}' | sort | md5sum | cut -d' ' -f1)
@@ -200,21 +241,21 @@ elif [[ $BROWSER_OK -eq 1 ]]; then
   if [[ -z "$FFPROBE" && -x node_modules/@remotion/compositor-linux-x64-gnu/ffprobe ]]; then
     FFPROBE="node_modules/@remotion/compositor-linux-x64-gnu/ffprobe"
   fi
-  if render_env npx remotion render src/index.ts ProofTest15s out/video/proof.mp4 \
+  if render_env npx remotion render src/index.ts "$COMP_ID" "$VIDEO_OUT" \
       --codec=h264 --pixel-format=yuv420p --browser-executable="$BEXE" >> "$LOG" 2>&1; then
     if [[ -n "$FFPROBE" ]]; then
-      DUR=$("$FFPROBE" -v error -show_entries format=duration -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null || echo "?")
-      WH=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null | paste -sd x - || echo "?")
-      FPS=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null || echo "?")
-      CODEC=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 out/video/proof.mp4 2>/dev/null || echo "?")
-      if [[ "$DUR" != "?" ]] && awk "BEGIN{exit !($DUR > 14.9 && $DUR < 15.1)}" \
+      DUR=$("$FFPROBE" -v error -show_entries format=duration -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
+      WH=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null | paste -sd x - || echo "?")
+      FPS=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
+      CODEC=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
+      if [[ "$DUR" != "?" ]] && awk "BEGIN{exit !($DUR > $EXPECTED_DUR - 0.1 && $DUR < $EXPECTED_DUR + 0.1)}" \
          && [[ "$WH" == "1080x1920" ]] && [[ "$CODEC" == "h264" ]]; then
-        gate G8 PASS "proof.mp4 ${WH} ${FPS}fps ${DUR}s ${CODEC} ($(du -h out/video/proof.mp4 | cut -f1))"
+        gate G8 PASS "$(basename "$VIDEO_OUT") ${WH} ${FPS}fps ${DUR}s ${CODEC} ($(du -h "$VIDEO_OUT" | cut -f1))"
       else
-        gate G8 FAIL "vídeo fora do spec: ${WH:-?} ${FPS:-?}fps ${DUR:-?}s codec=${CODEC:-?} (esperado 1080x1920, 15,0 s, h264)"
+        gate G8 FAIL "vídeo fora do spec: ${WH:-?} ${FPS:-?}fps ${DUR:-?}s codec=${CODEC:-?} (esperado 1080x1920, ${EXPECTED_DUR}s, h264)"
       fi
     else
-      gate G8 FAIL "proof.mp4 gerado mas sem ffprobe para verificar duração/tamanho"
+      gate G8 FAIL "vídeo gerado mas sem ffprobe para verificar duração/tamanho"
     fi
   else
     gate G8 FAIL "remotion render — veja $LOG"
@@ -234,6 +275,7 @@ fi
   echo "- Veredito: $([[ $FAILED -eq 0 ]] && echo 'APROVADO' || echo 'REPROVADO')"
   echo "- Node: $(node -v) | Sculta: $(npx -y sculta-3d version 2>/dev/null | head -1)"
   echo "- Browser: ${BVER:-não preparado} via scripts/setup-browser.mjs"
+  echo "- História: ${STORY} (${COMP_ID:-?}, ${EXPECTED_DUR:-?} s)"
   echo ""
   echo "| Gate | Status | Detalhe |"
   echo "|------|--------|---------|"
@@ -244,7 +286,7 @@ fi
   echo "- Cenas: \`scenes/*.sculta\` -> \`public/models/*.glb\`"
   echo "- Stills com alfa: \`public/stills/*-front.png\`"
   echo "- Renders crus + iso + blueprint: \`out/sculta/\`"
-  echo "- Prova de layout: \`out/proof/layout-frame-*.png\`"
+  echo "- Prova de layout: \`out/proof/layout-<história>-*.png\`"
   echo "- Auditoria: \`out/proof/audit.md\`, \`out/proof/sculta-bbox.json\`"
   echo "- Stills do Remotion: \`out/stills/proof-frame-*.png\` | prova de pixel: \`out/proof/stills.json\`"
   echo "- Vídeo: \`out/video/proof.mp4\` | browser: \`out/browser/env.json\`"
@@ -252,7 +294,7 @@ fi
   echo ""
   echo "## Leitura obrigatória antes do render final"
   echo ""
-  echo "1. Abra 2 ou 3 \`out/proof/layout-frame-*.png\`: personagem tem que estar com o pé na linha branca e dentro das caixas verdes."
+  echo "1. Abra 2 ou 3 \`out/proof/layout-<história>-*.png\`: personagem tem que estar com o pé na linha branca e dentro das caixas verdes."
   echo "2. Abra \`out/proof/audit.md\`: qualquer ERRO é bloqueante."
   echo "3. Se G7/G8 estiverem SKIP, o vídeo NÃO foi verificado: rode \`node scripts/setup-browser.mjs\` e veja o motivo em \`out/browser/env.json\`."
 } > "$REPORT"

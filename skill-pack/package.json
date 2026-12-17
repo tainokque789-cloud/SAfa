@@ -18,7 +18,9 @@
     "still": "node scripts/run-remotion.mjs still src/index.ts ProofTest15s out/stills/proof-frame-300.png --frame=300",
     "render": "node scripts/run-remotion.mjs render src/index.ts ProofTest15s out/video/proof.mp4 --codec=h264 --pixel-format=yuv420p",
     "browser": "node scripts/setup-browser.mjs",
-    "check:stills": "node scripts/check-stills.mjs"
+    "check:stills": "node scripts/check-stills.mjs",
+    "proof:cidade": "bash scripts/render-proof.sh --story cidade",
+    "render:cidade": "node scripts/run-remotion.mjs render src/index.ts NaMinhaCidade out/video/cidade.mp4 --codec=h264 --pixel-format=yuv420p"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",

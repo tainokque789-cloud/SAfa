@@ -297,15 +297,27 @@ for (const file of sourceFiles) {
 // A3 / A4 — beat map
 // ---------------------------------------------------------------------------
 
-const timing = read('src/timing.ts');
-let beats = [];
+// Cada história tem o seu beat map; todos passam pelas MESMAS regras.
+const BEAT_MAPS = [
+  {file: 'src/timing.ts', arrayName: 'export const BEATS', durationName: 'DURATION_FRAMES'},
+  {
+    file: 'src/stories/cidade.ts',
+    arrayName: 'export const CIDADE_BEATS',
+    durationName: 'CIDADE_DURATION_FRAMES',
+  },
+];
+
 let fps = 30;
+
+function auditBeatMap({file, arrayName, durationName}) {
+  const timing = read(file);
+  let beats = [];
 if (!timing) {
-  add('A3', 'error', 'src/timing.ts ausente', 'src/timing.ts');
+  add('A3', 'error', 'src/timing.ts ausente', file);
 } else {
-  const literal = extractArray(timing, 'export const BEATS');
+  const literal = extractArray(timing, arrayName);
   if (!literal) {
-    add('A3', 'error', 'não encontrei `export const BEATS: Beat[] = [...]`', 'src/timing.ts');
+    add('A3', 'error', `não encontrei \`${arrayName}: Beat[] = [...]\``, file);
   } else {
     const raw = splitTopLevelObjects(literal);
     beats = raw.map((obj, i) => ({
@@ -324,29 +336,29 @@ if (!timing) {
     }));
 
     // DURATION_FRAMES (aceita `15 * FPS`) e `end: DURATION_FRAMES` nos beats.
-    const durationLiteral = timing.match(/export const DURATION_FRAMES\s*=\s*([^;]+);/);
+    const durationLiteral = timing.match(new RegExp(`export const ${durationName}\\s*=\\s*([^;]+);`));
     const dur = durationLiteral ? evalExpr(durationLiteral[1].replace(/\bFPS\b/g, '30').trim()) : null;
     for (const b of beats) {
       if (b.end === null) {
         const pos = timing.indexOf(`id: '${b.id}'`);
         const raw = pos >= 0 ? timing.slice(pos, pos + 900) : '';
-        if (/\bend\s*:\s*DURATION_FRAMES/.test(raw)) b.end = dur;
+        if (/\bend\s*:\s*[A-Z_]*DURATION_FRAMES/.test(raw)) b.end = dur;
       }
     }
 
     // A3 — continuidade
-    if (beats.length < 2) add('A3', 'error', 'beat map com menos de 2 beats', 'src/timing.ts');
+    if (beats.length < 2) add('A3', 'error', 'beat map com menos de 2 beats', file);
     if (beats[0]?.start !== 0) {
-      add('A3', 'error', `primeiro beat começa em ${beats[0]?.start}, esperado 0`, 'src/timing.ts');
+      add('A3', 'error', `primeiro beat começa em ${beats[0]?.start}, esperado 0`, file);
     }
     for (let i = 0; i < beats.length; i += 1) {
       const b = beats[i];
       if (b.start === null || b.end === null) {
-        add('A3', 'error', `beat "${b.id}" sem start/end numérico`, 'src/timing.ts');
+        add('A3', 'error', `beat "${b.id}" sem start/end numérico`, file);
         continue;
       }
       if (b.end <= b.start) {
-        add('A3', 'error', `beat "${b.id}" com end<=start (${b.start}..${b.end})`, 'src/timing.ts');
+        add('A3', 'error', `beat "${b.id}" com end<=start (${b.start}..${b.end})`, file);
       }
       const next = beats[i + 1];
       if (next && next.start !== b.end) {
@@ -354,34 +366,40 @@ if (!timing) {
           'A3',
           'error',
           `buraco/sobreposição entre "${b.id}" (fim ${b.end}) e "${next.id}" (início ${next.start})`,
-          'src/timing.ts',
+          file,
         );
       }
     }
     if (dur !== null && beats.length && beats[beats.length - 1].end !== dur) {
-      add('A3', 'error', `último beat termina em ${beats[beats.length - 1].end}, DURATION=${dur}`, 'src/timing.ts');
+      add('A3', 'error', `último beat termina em ${beats[beats.length - 1].end}, DURATION=${dur}`, file);
     }
 
     // A4 — campos
     for (const b of beats) {
-      if (!b.narration) add('A4', 'error', `beat "${b.id}" sem narration`, 'src/timing.ts');
-      if (!b.caption) add('A4', 'error', `beat "${b.id}" sem caption`, 'src/timing.ts');
-      if (!b.camera) add('A4', 'error', `beat "${b.id}" sem camera`, 'src/timing.ts');
-      if (!b.actions) add('A4', 'error', `beat "${b.id}" sem actions`, 'src/timing.ts');
-      if (!b.emphasis) add('A4', 'warn', `beat "${b.id}" sem emphasis (locução sem ênfase)`, 'src/timing.ts');
+      if (!b.narration) add('A4', 'error', `beat "${b.id}" sem narration`, file);
+      if (!b.caption) add('A4', 'error', `beat "${b.id}" sem caption`, file);
+      if (!b.camera) add('A4', 'error', `beat "${b.id}" sem camera`, file);
+      if (!b.actions) add('A4', 'error', `beat "${b.id}" sem actions`, file);
+      if (!b.emphasis) add('A4', 'warn', `beat "${b.id}" sem emphasis (locução sem ênfase)`, file);
       if (b.caption && b.caption.length > 52) {
-        add('A4', 'warn', `beat "${b.id}": caption com ${b.caption.length} chars (>52)`, 'src/timing.ts');
+        add('A4', 'warn', `beat "${b.id}": caption com ${b.caption.length} chars (>52)`, file);
       }
       if (b.narration && b.end - b.start > 0) {
         const target = ((b.end - b.start) / 30) * 2.8; // ~2.8 palavras/s (narração TikTok ágil)
         const words = b.narration.split(/\s+/).filter(Boolean).length;
         if (words > target * 1.6) {
-          add('A4', 'warn', `beat "${b.id}": ${words} palavras não cabem em ${((b.end - b.start) / 30).toFixed(1)}s`, 'src/timing.ts');
+          add('A4', 'warn', `beat "${b.id}": ${words} palavras não cabem em ${((b.end - b.start) / 30).toFixed(1)}s`, file);
         }
       }
     }
   }
 }
+  return beats;
+}
+
+
+let beats = BEAT_MAPS.flatMap(auditBeatMap);
+void beats;
 
 // ---------------------------------------------------------------------------
 // A5 / A6 / A7 — formato, safe zones, legenda
@@ -462,8 +480,12 @@ const root = read('src/Root.tsx');
 if (!root) {
   add('A5', 'error', 'src/Root.tsx ausente', 'src/Root.tsx');
 } else {
-  if (!/durationInFrames=\{DURATION_FRAMES\}/.test(root)) {
-    add('A5', 'error', 'Composition sem durationInFrames={DURATION_FRAMES}', 'src/Root.tsx');
+  const compositions = root.match(/durationInFrames=\{([A-Z_]*DURATION_FRAMES)\}/g) ?? [];
+  if (compositions.length === 0) {
+    add('A5', 'error', 'Composition sem durationInFrames={...DURATION_FRAMES}', 'src/Root.tsx');
+  }
+  if (!/durationInFrames=\{CIDADE_DURATION_FRAMES\}/.test(root)) {
+    add('A5', 'warn', 'história de 1 min (NaMinhaCidade) não está registrada no Root', 'src/Root.tsx');
   }
   if (!/fps=\{FPS\}/.test(root) || !/width=\{WIDTH\}/.test(root) || !/height=\{HEIGHT\}/.test(root)) {
     add('A5', 'error', 'Composition não usa FPS/WIDTH/HEIGHT de tokens.ts', 'src/Root.tsx');
