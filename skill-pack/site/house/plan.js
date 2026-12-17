@@ -39,8 +39,12 @@ export const PATH = [
   // SENTADA no sofá, atrás do encosto, olhando a TV (é o que a narração diz:
   // "a televisão perde o sinal"). A versão anterior começava em (x=-3,4 z=6,2)
   // e o encosto do sofá cortava o quadro na diagonal.
-  {t: 0.0, pos: [-4.15, 1.54, 3.55], look: [-8.3, 1.12, 3.62]},
-  {t: 3.2, pos: [-4.25, 1.62, 3.62], look: [-8.3, 1.18, 3.54]},
+  // PUSH-IN: a primeira versão ficava 3,5 s parada na TV — o gate de retenção
+  // proíbe plano parado acima de 2 s, e os 3 primeiros segundos são justamente
+  // os que decidem se o vídeo é assistido. Agora a lente avança 0,67 m.
+  {t: 0.0, pos: [-4.05, 1.56, 3.64], look: [-8.3, 1.10, 3.60]},
+  {t: 1.6, pos: [-4.38, 1.58, 3.57], look: [-8.3, 1.13, 3.57]},
+  {t: 3.2, pos: [-4.72, 1.60, 3.48], look: [-8.3, 1.16, 3.54]},
   // levanta e GIRA no lugar (sem passar por cima do sofá): o olhar varre a
   // parede do fundo e para na porta do corredor
   // levantar e girar 180° em 4,4 s, com o alvo SEMPRE a 3 m: na v3 o alvo
@@ -59,6 +63,7 @@ export const PATH = [
   {t: 23.0, pos: [-2.0, 1.72, -4.2], look: [-4.4, 1.55, -4.2]},
   // ── aviso (23–33): o urso já está plantado entre a ilha e a bancada; a
   // câmera abre o quadro aos poucos e PARA (zoom só até o fim do movimento)
+  {t: 24.5, pos: [-2.5, 1.72, -4.12], look: [-5.0, 1.52, -3.3]},
   {t: 26.0, pos: [-3.0, 1.72, -4.0], look: [-6.4, 1.5, -2.9]},
   // a câmera PARA a 3,8 m do urso: na v3 ela avançava até 2,57 m e ele virava
   // um paredão de pelo no quadro ("se aproxima do urso demais")
@@ -94,9 +99,12 @@ export const PATH = [
   // olhar passava POR DENTRO da câmera (de -14,4 para -6,4 com a lente em
   // -10,6) e a direção girava 719°/s — era um "chicote" de câmera.
   {t: 54.0, pos: [-11.7, 1.72, -2.2], look: [-15.3, 1.25, -1.6]},
-  {t: 55.1, pos: [-11.2, 1.70, -3.0], look: [-13.6, 1.3, -3.6]},
-  {t: 55.9, pos: [-10.2, 1.70, -3.7], look: [-11.2, 1.3, -5.8]},
-  {t: 56.7, pos: [-8.9, 1.68, -4.1], look: [-7.0, 1.25, -6.2]},
+  // Segura o urso em quadro até o CORTE (56,4): antes a câmera voltava
+  // caminhando 5 s pelo vão — era o maior trecho sem nada acontecendo.
+  {t: 55.1, pos: [-11.25, 1.70, -3.05], look: [-15.2, 1.28, -1.9]},
+  {t: 56.4, pos: [-11.05, 1.70, -2.85], look: [-15.3, 1.28, -1.7]},
+  // ── CORTE 1 (56,4 s): garagem → cozinha, no pote do chão
+  {t: 56.4001, pos: [-7.2, 1.62, -3.95], look: [-5.5, 1.05, -3.25]},
   {t: 58.0, pos: [-6.4, 1.55, -3.9], look: [-5.45, 1.02, -3.2]},
   // O POTE: a câmera contorna a ilha pelo LESTE e se inclina até ~1,0 m do
   // vidro — é a distância em que a MÃO alcança. Do lado oeste (v3) a lente
@@ -106,23 +114,31 @@ export const PATH = [
   // com alvo curto é o que produz o chicote
   {t: 63.0, pos: [-4.7, 1.44, -3.7], look: [-7.4, 1.3, -4.6]},
   {t: 63.667, pos: [-4.6, 1.48, -3.62], look: [-6.6, 1.35, -5.4]},
-  // meia-volta do pote para o corredor em 3,2 s, com alvo sempre a 2 m+: o alvo
-  // do pote está a 0,95 m, e girar 210° com alvo curto dá chicote de 578°/s
-  {t: 64.1, pos: [-4.35, 1.55, -3.9], look: [-4.9, 1.45, -6.0]},
-  {t: 65.4, pos: [-3.9, 1.65, -3.85], look: [-1.4, 1.55, -5.95]},
-  {t: 66.8, pos: [-3.35, 1.72, -4.05], look: [0.4, 1.6, -4.5]},
-  // ── não olhe: corredor → banheiro
+  // ── CORTE 2 (63,667 s): pote → corredor, na virada do bloco "não olhe".
+  // Antes eram 3,2 s de meia-volta + 3 s caminhando num corredor vazio.
+  // O OLHAR VAI PELO EIXO DO CORREDOR (z ≈ -4,4). Mirar em z=-5,6 daqui
+  // atravessava a parede do fundo: o corte caía num retângulo de reboco.
+  // o corte cai JÁ DENTRO do vão do corredor, com a porta do banheiro no meio
+  // do quadro — cortar de fora deixava só reboco e batente na tela
+  // o corte salta 5 m: do pote (close) para o eixo do corredor, com a porta
+  // do banheiro no fim do quadro — é o enquadramento que já estava validado
+  {t: 63.6671, pos: [0.4, 1.72, -4.26], look: [3.4, 1.55, -4.8]},
   // passa pelo MEIO do vão do corredor (z = -4,2): pela beirada do batente a
   // folga caía para 0,23 m e a parede raspava na lente
-  {t: 68.6, pos: [-1.7, 1.72, -4.3], look: [2.2, 1.6, -4.6]},
-  {t: 70.0, pos: [-0.1, 1.72, -4.25], look: [3.6, 1.6, -4.9]},
-  {t: 71.6, pos: [2.2, 1.72, -4.4], look: [4.6, 1.55, -6.3]}, // atravessa o vão do banheiro pelo meio
-  {t: 73.333, pos: [4.3, 1.68, -5.7], look: [4.6, 1.5, -6.92]},
+  {t: 66.0, pos: [1.6, 1.72, -4.28], look: [3.8, 1.52, -5.2]},
+  {t: 68.4, pos: [2.8, 1.72, -4.32], look: [4.2, 1.5, -5.8]},
+  {t: 70.6, pos: [3.7, 1.72, -4.4], look: [4.5, 1.52, -6.4]},
+  {t: 73.333, pos: [4.3, 1.7, -5.72], look: [4.62, 1.5, -6.92]},
   // ── ele fareja: colado no espelho (é o momento em que o urso aparece no
   // reflexo — o espelho devolve QUEM ESTÁ ATRÁS de você, não você)
-  {t: 76.0, pos: [4.4, 1.66, -5.9], look: [4.6, 1.48, -6.94]},
-  {t: 79.0, pos: [4.45, 1.6, -5.97], look: [4.6, 1.45, -6.95]},
-  {t: 82.667, pos: [4.45, 1.58, -6.0], look: [4.6, 1.44, -6.95]},
+  {t: 76.0, pos: [4.42, 1.62, -6.02], look: [4.6, 1.46, -6.94]},
+  {t: 77.7, pos: [4.3, 1.66, -6.06], look: [4.58, 1.45, -6.95]},
+  {t: 79.3, pos: [4.48, 1.57, -6.1], look: [4.58, 1.44, -6.95]},
+  // ── CORTE 3 (79,3 s): o vidro bate e o filme PISCA — o quadro salta 0,35 m
+  // para o lado e o olhar desce para a pia. É o susto do bloco "ele fareja".
+  {t: 79.3001, pos: [4.52, 1.6, -6.1], look: [4.6, 1.44, -6.94]},
+  {t: 81.0, pos: [4.54, 1.58, -6.18], look: [4.6, 1.49, -6.94]},
+  {t: 82.667, pos: [4.56, 1.56, -6.26], look: [4.6, 1.53, -6.94]},
   // ── fim: quarto
   // o 180° do espelho para o quarto, em três tempos e com alvo sempre a 2,5 m+
   // (na v3 o alvo do espelho estava a 0,95 m da lente: qualquer giro virava
@@ -131,7 +147,68 @@ export const PATH = [
   {t: 85.0, pos: [4.7, 1.68, -4.6], look: [7.4, 1.6, -4.4]},
   {t: 86.4, pos: [5.4, 1.7, -3.4], look: [7.6, 1.6, -1.0]},
   {t: 87.5, pos: [6.95, 1.7, -1.2], look: [7.2, 1.5, 2.6]},
-  {t: 93.0, pos: [7.0, 1.7, 1.2], look: [7.4, 1.1, 4.6]},
+  // o urso aparece na porta e a lente avança nele: sem este nó eram 5,5 s
+  // com o mesmo enquadramento
+  {t: 90.4, pos: [7.02, 1.7, 0.2], look: [7.3, 1.42, 3.5]},
+  {t: 93.0, pos: [7.05, 1.7, 1.2], look: [7.4, 1.1, 4.6]},
+];
+
+/**
+ * CORTES SECOS (jump cuts). Cada nó daqui tem um gêmeo em t+0,0001 com outro
+ * enquadramento: o trajeto "salta" num quadro. Os gates de velocidade e de
+ * tranco IGNORAM esses quadros — senão o corte vira "aceleração infinita".
+ */
+export const CUTS = [56.4, 63.667, 79.3];
+
+/**
+ * Efeitos de luz presos ao tempo (determinísticos, sem Math.random):
+ *  · corredor: duas quedas curtas — "o corredor está mais escuro do que ontem";
+ *  · garagem: o pendente balança devagar (antes do urso aparecer, o quadro tem
+ *    de estar vivo; o gate proíbe plano parado em trecho sem personagem).
+ */
+export function lightFx(t) {
+  let corridor = 1;
+  for (const [at, dur] of [[12.1, 0.22], [12.46, 0.14], [14.75, 0.18]]) {
+    if (t >= at && t < at + dur) corridor = 0.16;
+  }
+  // cozinha: duas quedas no trecho "não há passos" (a câmera está na cozinha
+  // entre 42 e 48 s — piscar o corredor ali era piscar fora do quadro)
+  let kitchen = 1;
+  for (const [at, dur] of [[45.5, 0.2], [46.05, 0.12], [47.3, 0.16]]) {
+    if (t >= at && t < at + dur) kitchen = 0.2;
+  }
+  // garagem: o pendente balança quando ele está EM QUADRO (48,5–52,5 s)
+  const sway = t > 48.0 && t < 52.5 ? Math.sin((t - 48.0) * 1.45) * 0.1 : 0;
+  // exposição: a queda de luz tem de valer para o QUADRO inteiro. Só o
+  // SpotLight não bastava — a cozinha também é iluminada pela sala, e o bulbo
+  // emissivo é fundido no mergeStatic (não dá para apagar peça por peça).
+  const exposure = Math.min(corridor, kitchen) < 1 ? 0.38 : 1;
+  return {corridor, kitchen, garageSway: sway, exposure};
+}
+
+/**
+ * STORY-TO-SHOT: cada frase de ação da narração tem seu instante, e cada
+ * instante tem de virar um still de conferência em out/stills/. Os gates de
+ * vídeo medem câmera; só o olho confere se a AÇÃO narrada está na tela.
+ * `node scripts/action-stills.mjs` renderiza esta lista.
+ */
+export const ACTIONS = [
+  {t: 1.0, id: 'tv-sem-sinal', phrase: 'a televisão perde o sinal'},
+  {t: 11.5, id: 'corredor-escuro', phrase: 'o corredor está mais escuro que ontem'},
+  {t: 18.4, id: 'porta-cozinha', phrase: 'a porta da cozinha está aberta e a luz acesa'},
+  {t: 30.5, id: 'urso-na-cozinha', phrase: 'se você ver o urso na sua cozinha'},
+  {t: 33.4, id: 'urso-imovel', phrase: 'fique imóvel'},
+  {t: 37.2, id: 'mel-no-chao', phrase: 'encoste o mel no chão'},
+  {t: 45.2, id: 'chao-sem-passos', phrase: 'não há passos'},
+  {t: 47.6, id: 'dois-metros', phrase: 'ele está a dois metros de você'},
+  {t: 53.6, id: 'sorriso-nao-muda', phrase: 'o sorriso dele não muda'},
+  {t: 55.4, id: 'cabeca-vira', phrase: 'só a cabeça vira devagar na sua direção'},
+  {t: 59.9, id: 'pega-o-pote', phrase: 'a mão alcança o pote'},
+  {t: 66.6, id: 'nao-olhe-nos-olhos', phrase: 'não olhe nos olhos dele'},
+  {t: 76.6, id: 'espelho-urso', phrase: 'ele vai farejar a tampa'},
+  {t: 79.4, id: 'vidro-bate', phrase: 'se a sua mão tremer e o vidro bater'},
+  {t: 88.9, id: 'urso-na-porta', phrase: 'se você ver o urso na sua cozinha'},
+  {t: 92.2, id: 'nao-pisque', phrase: 'não pisque'},
 ];
 
 /** Câmera do tour: função pura de t (segundos) → {pos:[x,y,z], look:[x,y,z]}. */

@@ -802,12 +802,17 @@ export function buildHouse() {
 
   // Um spot POR AMBIENTE (cone largo, 1,35 rad ≈ 77°) — o suficiente para o
   // cômodo ler sem o custo de 9 luzes por fragmento no render por software.
-  scene.add(ceilingLight(mats, 0, H.h - 0.02, 4.6, 13, 11, 1.2));      // corredor
+  // guardados para o FX de luz: os dois que PISCAM no vídeo (corredor) e
+  // BALANÇAM (pendente da garagem) — ver lightFx() em plan.js
+  const corridorLamp = ceilingLight(mats, 0, H.h - 0.02, 4.6, 13, 11, 1.2); // corredor
+  const garageLamp = ceilingLight(mats, -13, H.garage.h - 0.1, -4.0, 34, 19, 1.25); // garagem
+  scene.add(corridorLamp);
   scene.add(ceilingLight(mats, -5.8, H.h - 0.02, 4.4, 38, 18, 1.35));  // sala
-  scene.add(ceilingLight(mats, -5.2, H.h - 0.02, -4.6, 38, 18, 1.35)); // cozinha
+  const kitchenLamp = ceilingLight(mats, -5.2, H.h - 0.02, -4.6, 38, 18, 1.35); // cozinha
+  scene.add(kitchenLamp);
   scene.add(ceilingLight(mats, 5.8, H.h - 0.02, 4.4, 25, 14, 1.3));    // quarto
   scene.add(ceilingLight(mats, 5.6, H.h - 0.02, -3.4, 18, 11, 1.2));   // banheiro
-  scene.add(ceilingLight(mats, -13, H.garage.h - 0.1, -4.0, 34, 19, 1.25)); // garagem
+  scene.add(garageLamp);
 
   // ── urso (o corpo de quem assiste) + reflexo no espelho ──────────────────
   const bear = makeBear({height: 1.95});
@@ -840,6 +845,7 @@ export function buildHouse() {
 
   return {
     scene, mats, colliders, bear, bearReflection, mirrorLamp, paws, pot, mergeStats, tvScreen, tvMat,
+    corridorLamp, garageLamp, kitchenLamp,
     rooms: {
       sala, quarto, cozinha, banheiro, corredor,
       garagem: {x0: H.garage.xMin, x1: H.garage.xMax, z0: H.garage.zMin, z1: H.garage.zMax},

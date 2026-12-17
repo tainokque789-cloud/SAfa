@@ -19,6 +19,7 @@
  */
 import {openBrowser} from '@remotion/renderer';
 import {readFileSync} from 'node:fs';
+import {CUTS} from '../site/house/plan.js';
 const env = JSON.parse(readFileSync('out/browser/env.json', 'utf8'));
 process.env.LD_LIBRARY_PATH = [env.ldLibraryPath, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
 const argv = process.argv.slice(2);
@@ -125,13 +126,17 @@ const bad = (m) => {
   console.log(`  ✗ ${m}`);
 };
 
-console.log(`quadros: ${rows.length} (${FPS} fps)\n`);
+console.log(`quadros: ${rows.length} (${FPS} fps)`);
+console.log(`cortes secos: ${CUTS.length} (${CUTS.join(', ')} s) — intencionais\n`);
 
 // ── A) câmera
 console.log('── câmera ──────────────────────────────────────────────');
 const speeds = rows.map((r) => r.speed).filter((s) => s > 0).sort((a, b) => a - b);
 console.log(`  velocidade: mediana ${fmt(speeds[Math.floor(speeds.length * 0.5)])} · p95 ${fmt(speeds[Math.floor(speeds.length * 0.95)])} · máx ${fmt(speeds[speeds.length - 1])} m/s`);
-const jerks = rows.filter((r) => r.accel > 25);
+// cortes secos: o trajeto SALTA num quadro de propósito; medir aceleração ali
+// é medir a tesoura, não o movimento
+const nearCut = (t) => CUTS.some((c) => Math.abs(t - c) < 0.12);
+const jerks = rows.filter((r) => r.accel > 25 && !nearCut(r.t));
 if (jerks.length) bad(`trancos |Δv|>25 m/s² em ${[...new Set(jerks.map((j) => j.t))].slice(0, 10).join(', ')} s`);
 else ok('sem trancos (|Δv| > 25 m/s² em nenhum quadro)');
 

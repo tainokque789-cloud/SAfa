@@ -162,6 +162,10 @@ const SFX = join(FRAMES, 'sfx.wav');
   }
   put('estalo', 4.18, 0.9);    // a TV perde o sinal
   put('chiado', 4.2, 1.0);
+  // o corredor PISCA em 12,1/12,46/14,75 e a cozinha em 45,5/46/47,3: o som
+  // tem de bater junto, senão a queda de luz parece falha de render
+  put('porta', 12.06, 0.34);
+  put('porta', 45.48, 0.3);
   put('porta', 16.35, 0.55);   // porta da cozinha abrindo
   put('porta', 84.6, 0.6);     // porta do quarto
   put('sting', 23.05, 0.75);   // o urso na cozinha

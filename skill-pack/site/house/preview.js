@@ -15,7 +15,7 @@
 import * as THREE from '../vendor/three.module.js';
 import {buildHouse} from './house.js';
 import {bearPose, POT_IN_HAND} from './world.js';
-import {PATH, BEAR_CUES, TOTAL as TOTAL_S, cameraAt as planCameraAt, bearAt, toCam, POT_BEAT} from './plan.js';
+import {PATH, BEAR_CUES, TOTAL as TOTAL_S, cameraAt as planCameraAt, bearAt, toCam, POT_BEAT, lightFx, CUTS} from './plan.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -93,7 +93,63 @@ function wordTimings(beat) {
   });
 }
 
-const TIMED = BEATS.map((b) => ({...b, words: wordTimings(b)}));
+/**
+ * FATIA em pedaços de 3–6 palavras (gate 1): o vídeo é TikTok, a legenda tem
+ * de trocar dentro do ritmo da fala, no máximo 2 linhas. Corta de preferência
+ * na pontuação; se sobrar 1–2 palavras no fim, reequilibra com o pedaço
+ * anterior em vez de deixar um "flah" de duas palavras sozinho.
+ */
+function chunkWords(words) {
+  const parts = [];
+  let cur = [];
+  for (const w of words) {
+    cur.push(w);
+    const pontua = /[.!?,;:]$/.test(w.word);
+    if (cur.length >= 6 || (pontua && cur.length >= 3)) {
+      parts.push(cur);
+      cur = [];
+    }
+  }
+  if (cur.length) parts.push(cur);
+  // reequilíbrio: nenhum pedaço com menos de 3 palavras
+  for (let i = parts.length - 1; i > 0; i--) {
+    while (parts[i].length < 3 && parts[i - 1].length > 4) parts[i].unshift(parts[i - 1].pop());
+    // ainda sobrou 1-2 (o vizinho também não pode ceder): FUNDE, e se passar de
+    // 6 divide no meio — melhor uma troca de 5 do que um "não corra." sozinho
+    if (parts[i].length < 3) {
+      const merged = [...parts[i - 1], ...parts[i]];
+      if (merged.length <= 6) {
+        parts.splice(i - 1, 2, merged); // 4 ou 5 juntas: um pedaço só
+      } else {
+        const half = Math.ceil(merged.length / 2);
+        parts.splice(i - 1, 2, merged.slice(0, half), merged.slice(half));
+      }
+    }
+  }
+  if (parts.length > 1 && parts[0].length < 3) parts[1].unshift(...parts.shift());
+  return parts;
+}
+
+const TIMED = BEATS.map((b, bi) => {
+  const words = wordTimings(b);
+  const parts = chunkWords(words);
+  const chunks = parts.map((ws, i) => ({
+    beat: b.id,
+    bi,
+    i,
+    words: ws,
+    t0: ws[0].t0 - 0.05,
+    // o fim é FECHADO depois, no pedaço seguinte: sem isso sobrava um buraco
+    // de 0,23 s sem legenda em toda troca de bloco
+    t1: b.end,
+  }));
+  return {...b, words, chunks};
+});
+
+/** Todos os pedaços, em ordem — é o que a legenda do quadro procura. */
+const CHUNKS = TIMED.flatMap((b) => b.chunks);
+// legenda CONTÍNUA: cada pedaço dura até o começo do próximo (sem buraco)
+for (let i = 0; i < CHUNKS.length - 1; i++) CHUNKS[i].t1 = CHUNKS[i + 1].t0;
 
 /** Câmera do tour (reexportada do plano): {pos:[x,y,z], look:[x,y,z]}. */
 export const cameraAt = planCameraAt;
@@ -431,6 +487,22 @@ export function start() {
       // abaixo do quadro, e balançam em função de t (determinístico).
       paws.visible = true;
       poseHands(state.t);
+      // FX de luz preso ao tempo: corredor pisca, pendente da garagem balança
+      {
+        const fx = lightFx(state.t);
+        // a lâmpada acesa é uma esfera EMISSIVA: apagar só o SpotLight deixa o
+        // bulbo brilhando e o flicker não convence. Dim o bulbo junto.
+        const dimLamp = (group, base, k) => {
+          const spot = group?.children?.[2];
+          const bulb = group?.children?.[1];
+          if (spot) spot.intensity = base * k;
+          if (bulb?.material?.color) bulb.material.color.setScalar(k < 1 ? 0.18 : 1);
+        };
+        dimLamp(world.corridorLamp, 13, fx.corridor);
+        dimLamp(world.kitchenLamp, 38, fx.kitchen);
+        renderer.toneMappingExposure = 1.5 * fx.exposure;
+        if (world.garageLamp) world.garageLamp.position.x = -13 + fx.garageSway;
+      }
       updateCaption(state.t);
       const where = roomAt(camera.position.x, camera.position.z);
       if (where !== lastRoom) {
@@ -604,6 +676,36 @@ export function start() {
   };
   // estado do urso em t (mesma função que o render usa) — o portão confere
   window.__bearAt = (t) => bearAt(t);
+  window.__cuts = CUTS;
+  /**
+   * Auditoria da LEGENDA (gate 1): devolve cada pedaço com nº de palavras,
+   * nº de linhas de verdade (medindo a fonte) e a largura. É o que
+   * scripts/audit-captions.mjs valida — 3 a 6 palavras, no máximo 2 linhas.
+   */
+  window.__captionAudit = (w = 1080, h = 1920) => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    const bottom = h * 0.8;
+    return CHUNKS.map((c) => {
+      const L = layoutChunk(ctx, c, w);
+      const widest = Math.max(...L.lines.map((l) => l.w));
+      const top = bottom - (L.lines.length - 1) * L.size * 1.32 - L.size;
+      return {
+        beat: c.beat,
+        t0: +c.t0.toFixed(2),
+        t1: +c.t1.toFixed(2),
+        dur: +(c.t1 - c.t0).toFixed(2),
+        words: c.words.length,
+        text: c.words.map((x) => x.word).join(' '),
+        lines: L.lines.length,
+        size: L.size,
+        widest: Math.round(widest),
+        maxW: Math.round(w * 0.84),
+        topPct: +((top / h) * 100).toFixed(1),
+        bottomPct: +((bottom / h) * 100).toFixed(1),
+      };
+    });
+  };
+  window.__captionCoverage = () => CHUNKS.map((c) => [c.t0, c.t1]);
 
   // ──────────────────────────────────────── RENDER OFFLINE (vídeo de entrega)
   // O ffmpeg deste ambiente não tem fontconfig, então legenda queimada por
@@ -636,6 +738,37 @@ export function start() {
     g.fillRect(0, 0, w, h);
     typo = {W: 0, key: null, lines: null};
     return {w, h};
+  }
+
+  /**
+   * Layout do PEDAÇO (3–6 palavras): escolhe o maior corpo de fonte em que
+   * tudo caiba em no máximo 2 linhas. Antes a frase inteira do bloco virava
+   * 4 linhas de texto pequeno no meio da ação.
+   */
+  function layoutChunk(ctx, chunk, W) {
+    const maxW = W * 0.84;
+    let best = null;
+    for (let size = Math.round(W * 0.056); size >= Math.round(W * 0.032); size -= 2) {
+      const font = `700 ${size}px "DejaVu Sans", system-ui, sans-serif`;
+      ctx.font = font;
+      const space = ctx.measureText(' ').width;
+      const lines = [];
+      let cur = {items: [], w: 0};
+      for (const wd of chunk.words) {
+        const w = ctx.measureText(wd.word).width;
+        if (cur.items.length && cur.w + space + w > maxW) {
+          lines.push(cur);
+          cur = {items: [{wd, w}], w};
+        } else {
+          cur.w += (cur.items.length ? space : 0) + w;
+          cur.items.push({wd, w});
+        }
+      }
+      if (cur.items.length) lines.push(cur);
+      best = {lines, size, font, space};
+      if (lines.length <= 2) break;
+    }
+    return best;
   }
 
   /** Quebra a frase do beat em linhas, medindo de verdade a fonte. */
@@ -673,30 +806,17 @@ export function start() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
 
-    if (beat && beat.title) {
-      // título entra crescendo, some quando a frase acaba
-      const inA = clamp((t - beat.start) / 0.4, 0, 1);
-      const outA = clamp((beat.end - t) / 0.35, 0, 1);
-      const a = Math.min(inA, outA);
-      if (a > 0.01) {
-        ctx.globalAlpha = a * 0.95;
-        ctx.font = `700 ${Math.round(W * 0.075)}px "DejaVu Sans", system-ui, sans-serif`;
-        ctx.letterSpacing = `${Math.round(W * 0.006)}px`;
-        ctx.fillStyle = '#f6f7fb';
-        ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = W * 0.05;
-        ctx.fillText(beat.title.toUpperCase(), W / 2, H * 0.235);
-      }
-    }
-
-    if (beat) {
-      // letterSpacing ZERO antes de medir: medir com o espaçamento do título
-      // inflava a caixa de cada palavra e abria buracos na linha
+    // Nada de título de capítulo: o gate 1 proíbe texto na faixa central
+    // (35–65% da altura) durante cena com personagem, e um rótulo de 1,2 s no
+    // topo competia com a legenda. A narração já nomeia o bloco.
+    const chunk = CHUNKS.find((c) => t >= c.t0 && t < c.t1) ?? null;
+    const L = chunk ? layoutChunk(ctx, chunk, W) : null;
+    if (L) {
       ctx.letterSpacing = '0px';
-      const L = layoutCaption(ctx, beat, W);
       ctx.font = L.font;
-      const lineH = L.size * 1.36;
-      const bottom = H * 0.845;
+      const lineH = L.size * 1.32;
+      // acima da UI do TikTok (a rodinha de botões ocupa o pé do quadro)
+      const bottom = H * 0.80;
       const startY = bottom - (L.lines.length - 1) * lineH;
       for (let li = 0; li < L.lines.length; li++) {
         const line = L.lines[li];

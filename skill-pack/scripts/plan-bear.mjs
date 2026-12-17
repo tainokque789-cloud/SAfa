@@ -10,7 +10,7 @@
  * Uso:  node scripts/plan-bear.mjs
  * Saída: exit 0 se tudo passar, exit 1 com a lista de violações.
  */
-import {PATH, BEAR_CUES, TOTAL, HALF_FOV_H, cameraAt, bearAngle} from '../site/house/plan.js';
+import {PATH, BEAR_CUES, TOTAL, HALF_FOV_H, cameraAt, bearAngle, CUTS} from '../site/house/plan.js';
 
 const DEG = (r) => (r * 180) / Math.PI;
 const MIN_DIST = 3.4; // a regra do usuário é 3,0 m; 0,4 m de margem para o corpo do urso
@@ -35,7 +35,8 @@ for (let t = 0; t <= TOTAL + 1e-9; t += 1 / FPS) {
   const fx = cam.look[0] - cam.pos[0];
   const fz = cam.look[2] - cam.pos[2];
   const yaw = Math.atan2(fx, fz);
-  if (prev) {
+  if (prev && !CUTS.some((c) => Math.abs(t - c) < 0.12)) {
+    // cortes secos: a tesoura muda o olhar 180° num quadro de propósito
     let dy = Math.abs(yaw - prev);
     if (dy > Math.PI) dy = 2 * Math.PI - dy;
     const rate = dy * FPS;
@@ -50,6 +51,7 @@ for (let t = 0; t <= TOTAL + 1e-9; t += 1 / FPS) {
 rates.sort((a, b) => a - b);
 const p99 = rates[Math.floor(rates.length * 0.99)] ?? 0;
 console.log(`  giro: máx ${DEG(maxTurn).toFixed(1)}°/s em ${turnAt.toFixed(2)} s · p99 ${DEG(p99).toFixed(1)}°/s`);
+console.log(`  cortes secos: ${CUTS.join(', ')} s (intencionais, fora da conta)`);
 // Um giro de cabeça rápido passa de 100°/s e é legítimo. Acima de 150°/s não é
 // giro: é CHICOTE (o alvo do olhar passando pelo eixo da lente). Foi isso que a
 // v3 tinha em 45,2 s (587°/s) e 83,3 s (317°/s).
