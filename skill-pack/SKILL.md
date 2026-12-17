@@ -709,6 +709,38 @@ custam ~1h40. Três coisas mudam esse número em ordem de grandeza:
    apontado para baixo, um por ambiente;
 3. parede/piso/teto não precisam de PBR: Lambert na área grande da tela.
 
+### 13.3.3 Checklist que REPROVOU o vídeo (prove cada item antes de renderizar)
+
+O primeiro render de 93 s foi reprovado com cinco defeitos. Todos eram visíveis
+num único still — e todos custam 1h40 se descobertos depois do render. Viraram
+gate: **não renderize sem passar por esta lista**.
+
+| defeito | causa real | como provar que está resolvido |
+|---|---|---|
+| "o urso nem aparece" | em 1ª pessoa o corpo do urso é escondido; só sobrava o espelho | `BEAR_CUES` em `preview.js` põe o OUTRO urso na cozinha (23 s), garagem (50 s) e quarto (86 s) — um still em cada um |
+| "as mãos do personagem nem aparecem" | o tour fazia `paws.visible = false` | still de qualquer beat: as patas aparecem no terço de baixo, com balanço em função de `t` |
+| "a câmera atravessa a parede" | o trajeto cruzava a parede do corredor fora do vão; a bancada da cozinha ficava na frente da porta da garagem | `node scripts/audit-path.mjs` (compara a posição do olho com as caixas de colisão a cada 0,1 s; exit 1 se houver qualquer instante dentro de geometria) |
+| "o vídeo não tem SFX" | só havia VO + trilha | `node scripts/make-sfx.mjs` (passos, porta, sting, coração, respiro, vidro, arrasto, chiado de TV — DSP puro, sem banco de som) e a faixa somada no mix |
+| "a TV já começa apagada" | a moldura preta ficava À FRENTE do painel e maior que ele; a tela era Standard escura | a tela é `MeshBasicMaterial` com textura de chuvisco, `noMerge`, e a moldura fica atrás; still do primeiro plano com a TV LIGADA |
+
+Regras que ficam valendo para qualquer roteiro nesta casa:
+
+1. **Roteiro manda no cenário.** Se a narração diz "a televisão perde o sinal",
+   a TV tem de estar ligada no primeiro plano e apagar no beat em que a frase é
+   dita (aqui: chiado até 4,2 s, estalo, preta a partir de 5 s).
+2. **Personagem tem de aparecer em quadro** pelo menos 3 vezes em 90 s — mesmo
+   em primeira pessoa. Sem isso o vídeo é um tour de casa vazia.
+3. **Primeira pessoa é mãos + câmera.** Esconder as patas no tour tira a única
+   coisa que diz "tem alguém aqui".
+4. **Câmera dentro de parede/móvel é bug, não estilo.** `audit-path.mjs` roda
+   antes de todo render e é obrigatório.
+5. **Objeto que cobre outro:** antes de culpar a luz, conferir a ORDEM dos
+   volumes (a moldura em z = 0,16 na frente do painel em z = 0,12 apagava a
+   TV). Um still resolve mais rápido que qualquer raciocínio sobre shader.
+6. **SFX não é opcional:** 61 passos nas caminhadas, porta, sting nos
+   aparecimentos, coração no fim. Silêncio em vídeo de terror parece arquivo
+   corrompido.
+
 ### 13.3.1 Personagem 3D original (o limite de IP continua valendo)
 
 O urso é um **teddy original**: pelúcia dourada, camiseta vermelha de manga

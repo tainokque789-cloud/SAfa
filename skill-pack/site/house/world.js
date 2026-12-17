@@ -360,11 +360,41 @@ export function coffeeTable(mats) {
   return g;
 }
 
+/** Chuvisco de TV: ruído cinza + faixas de varredura. Some quando a TV desliga. */
+function tvStaticTex() {
+  const t = canvasTex(128, (ctx, s) => {
+    const r = rng(83);
+    for (let y = 0; y < s; y += 2) {
+      for (let x = 0; x < s; x += 2) {
+        const v = 40 + Math.floor(r() * 200);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+      ctx.fillStyle = `rgba(0,0,0,${0.12 + r() * 0.2})`;
+      ctx.fillRect(0, y, s, 1);
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1, 1);
+  return t;
+}
+
 export function tvWall(mats) {
   const g = new THREE.Group();
   g.add(box(1.9, 1.35, 0.6, mats.wood, 0, 0.3, 0.3));
-  g.add(box(1.5, 0.86, 0.05, mats.screen, 0, 1.55, 0.12));
-  g.add(box(1.56, 0.92, 0.04, mats.black, 0, 1.55, 0.16));
+  // TELA: material próprio e Basic (não entra no merge, não depende de luz).
+  // Antes ela nascia apagada — o vídeo abria com a TV preta mesmo com a
+  // narração dizendo "a televisão perde o sinal".
+  const screenMat = new THREE.MeshBasicMaterial({map: tvStaticTex(), color: 0x8fa3ae});
+  const screen = box(1.5, 0.86, 0.05, screenMat, 0, 1.55, 0.12);
+  screen.userData.noMerge = true;
+  g.add(screen);
+  g.userData.screen = screen;
+  g.userData.screenMat = screenMat;
+  // moldura ATRÁS da tela (z menor): estava em 0,16, na frente do painel em
+  // 0,12 e maior que ele — cobria a tela inteira. Era por isso que a TV
+  // aparecia apagada mesmo estando ligada.
+  g.add(box(1.56, 0.92, 0.04, mats.black, 0, 1.55, 0.07));
   g.add(box(0.2, 0.22, 0.16, mats.black, 0, 1.05, 0.2));
   return g;
 }

@@ -424,6 +424,8 @@ export function buildHouse() {
   const {sofa, coffeeTable, tvWall, shelfUnit, plant, floorLamp, wallArt} = furnitureKit(mats);
 
   const tv = tvWall();
+  const tvScreen = tv.userData.screen;
+  const tvMat = tv.userData.screenMat;
   tv.position.set(-8.5, 0, 3.6);
   tv.rotation.y = Math.PI / 2;
   scene.add(tv);
@@ -822,7 +824,7 @@ export function buildHouse() {
   mergeStats.reflection = reflGroups;
 
   return {
-    scene, mats, colliders, bear, bearReflection, mirrorLamp, paws, pot, mergeStats,
+    scene, mats, colliders, bear, bearReflection, mirrorLamp, paws, pot, mergeStats, tvScreen, tvMat,
     rooms: {
       sala, quarto, cozinha, banheiro, corredor,
       garagem: {x0: H.garage.xMin, x1: H.garage.xMax, z0: H.garage.zMin, z1: H.garage.zMax},

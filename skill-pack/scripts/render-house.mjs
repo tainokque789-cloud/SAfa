@@ -160,6 +160,8 @@ const SFX = join(FRAMES, 'sfx.wav');
       foot += 1;
     }
   }
+  put('estalo', 4.18, 0.9);    // a TV perde o sinal
+  put('chiado', 4.2, 1.0);
   put('porta', 16.35, 0.55);   // porta da cozinha abrindo
   put('porta', 84.6, 0.6);     // porta do quarto
   put('sting', 23.05, 0.75);   // o urso na cozinha

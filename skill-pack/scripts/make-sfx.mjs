@@ -200,5 +200,29 @@ const log = [];
   log.push(write('arrasto', normalize(fadeEnds(x), -12)));
 }
 
+// ── CHIADO de TV fora do ar (some quando a imagem cai)
+{
+  const x = buf(0.9);
+  const r = rng(71);
+  for (let i = 0; i < x.length; i++) {
+    const t = i / SR;
+    const env = Math.min(1, t * 12) * Math.exp(-t * 2.2);
+    x[i] = (r() * 2 - 1) * env;
+  }
+  lowpass(x, 7000);
+  log.push(write('chiado', normalize(fadeEnds(x), -8)));
+}
+
+// ── ESTALO seco (o "tec" quando o sinal cai)
+{
+  const x = buf(0.18);
+  const r = rng(79);
+  for (let i = 0; i < x.length; i++) {
+    const t = i / SR;
+    x[i] = ((r() * 2 - 1) * 0.8 + Math.sin(2 * Math.PI * 900 * t) * 0.4) * Math.exp(-t * 60);
+  }
+  log.push(write('estalo', normalize(fadeEnds(x), -8)));
+}
+
 console.log(log.join('\n'));
 console.log('em', OUT.replace(`${ROOT}/`, ''));

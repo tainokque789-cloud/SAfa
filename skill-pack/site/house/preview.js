@@ -541,6 +541,22 @@ export function start() {
       scene.fog = null;
     }
 
+    // TV: ligada com imagem fraca até 4,2 s, chuvisco até 5,0 s, depois preta.
+    // A narração diz "a televisão perde o sinal" — então ela precisa começar
+    // LIGADA. A tela é MeshBasic com textura de chuvisco: não depende de luz.
+    if (world.tvScreen && world.tvMat) {
+      const tt = state.mode === 'tour' ? state.t : performance.now() / 1000;
+      const on = state.mode !== 'bear' && tt < 5.0;
+      const hiss = tt >= 4.2 && tt < 5.0;
+      world.tvScreen.visible = state.mode !== 'bear';
+      world.tvMat.color.setHex(on ? (hiss ? 0xdfe6ea : 0x76858f) : 0x04070a);
+      if (on) {
+        const k = hiss ? 3.4 : 0.5;
+        world.tvMat.map.offset.y = (tt * k) % 1;
+        world.tvMat.map.offset.x = Math.sin(tt * (hiss ? 11 : 1.6)) * 0.06;
+      }
+    }
+
     // ESPELHO: o reflexo é o corpo de quem assiste — ele é a imagem espelhada
     // da câmera em relação ao plano do espelho. Custa um set por quadro.
     const MZ = -6.9;
