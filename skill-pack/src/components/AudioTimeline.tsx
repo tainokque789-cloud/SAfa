@@ -25,6 +25,8 @@ export interface AudioTimelineProps {
   beats: Beat[];
   /** Pasta da locução em public/audio/vo/<story>/ (ex.: "cidade"). */
   story: string;
+  /** Arquivo da trilha em public/ (default: audio/bed.mp3). */
+  bed?: string;
   /** Volume da trilha parada (0..1). */
   bedVolume?: number;
   /** Volume do SFX (0..1). */
@@ -53,6 +55,7 @@ const SFX_OFFSET: Record<string, number> = {
 export const AudioTimeline: React.FC<AudioTimelineProps> = ({
   beats,
   story,
+  bed = 'audio/bed.mp3',
   bedVolume = 0.3,
   sfxVolume = 0.55,
   voVolume = 1,
@@ -63,7 +66,7 @@ export const AudioTimeline: React.FC<AudioTimelineProps> = ({
     <>
       {/* Trilha: entra em 1 s, sai em 1,5 s e abaixa quando a voz fala. */}
       <Audio
-        src={staticFile('audio/bed.mp3')}
+        src={staticFile(bed)}
         volume={(frame) => {
           const fadeIn = Math.min(1, frame / 30);
           const fadeOut = Math.min(1, (durationInFrames - frame) / 45);

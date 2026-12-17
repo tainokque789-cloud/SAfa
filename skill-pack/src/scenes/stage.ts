@@ -13,7 +13,7 @@
  * desenhada à mão e sem z-index chutado.
  */
 
-export type StageName = 'door-closed' | 'door-open' | 'room';
+export type StageName = 'door-closed' | 'door-open' | 'room' | 'cozinha';
 
 export interface Occluder {
   id: string;
@@ -97,6 +97,20 @@ export const STAGES: Record<StageName, StageDef> = {
       {x: 0.67, z: 0.82, rM: 0.26, color: 'rgba(255,70,90,0.55)'},
     ],
     note: 'Ato 2: porta aberta 100° e olhos no vão escuro (reveal).',
+  },
+  cozinha: {
+    id: 'cozinha',
+    still: 'stills/cozinha-front.png',
+    source: 'scenes/cozinha.sculta',
+    glb: 'models/cozinha.glb',
+    occluders: [],
+    // Luz quente da fresta da porta + arandela fria: é o que dá "cozinha à
+    // noite" sem iluminação real (o render do Sculta é flat).
+    glow: [
+      {x: 1.75, z: 0.06, rM: 0.42, color: 'rgba(255,168,80,0.42)'},
+      {x: 0.55, z: 2.0, rM: 0.55, color: 'rgba(150,190,255,0.20)'},
+    ],
+    note: 'Horror: cozinha escura (bancada, pia, pote de mel, porta ao fundo).',
   },
   room: {
     id: 'room',

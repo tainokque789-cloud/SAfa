@@ -524,9 +524,12 @@ if (!cast) {
   }
 
   const used = new Set();
-  for (const b of beats) {
-    if (!b.actions) continue;
-    for (const m of b.actions.matchAll(/characterId\s*:\s*['"]([a-z0-9_]+)['"]/g)) used.add(m[1]);
+  // o CAST é global: um personagem usado em QUALQUER história está em uso
+  const STORIES = readdirSync(join(SRC, 'stories')).filter((f) => f.endsWith('.ts'));
+  const beatSources = [beats.map((b) => b.actions || '').join('\n'), ...STORIES.map((f) => read(`src/stories/${f}`) || '')];
+  for (const b of beatSources) {
+    if (!b) continue;
+    for (const m of b.matchAll(/characterId\s*:\s*['"]([a-z0-9_]+)['"]/g)) used.add(m[1]);
   }
   for (const id of used) {
     if (!ids.includes(id)) {
@@ -549,6 +552,19 @@ for (const file of sourceFiles) {
   for (const m of code.matchAll(/['"`](stills\/[a-z0-9\-]+\.png)['"`]/g)) referenced.add(m[1]);
 }
 for (const rel of referenced) {
+  // Caminho DINÂMICO (template literal com ${...}): não dá para provar arquivo
+  // por arquivo aqui — prova-se o DIRETÓRIO (o gate G9 prova cada beat).
+  if (rel.includes('${')) {
+    const dir = rel
+      .split('/')
+      .filter((seg) => !seg.includes('${'))
+      .join('/')
+      .replace(/\/[^/]*$/, '');
+    if (!existsSync(join(PUBLIC, dir))) {
+      add('A9', 'error', `diretório de áudio referenciado não existe: public/${dir}`, 'public/');
+    }
+    continue;
+  }
   if (!existsSync(join(PUBLIC, rel))) {
     add('A9', 'error', `still referenciado não existe: public/${rel} (rode npm run sculta:scene)`, 'public/');
   }

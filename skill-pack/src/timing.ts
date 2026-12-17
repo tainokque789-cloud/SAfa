@@ -55,8 +55,27 @@ export type CameraMove =
   | {type: 'punch'; scale: number; at: number} // zoom rápido no frame `at`
   | {type: 'shake'; intensity: number}; // tremida curta (reveal)
 
+/**
+ * Vocabulário do Urso (personagem original, src/components/Bear.tsx). Vive
+ * separado de PoseName/ExpressionName de propósito: o stickman tem 12 poses e
+ * o urso tem 4 — misturar os dois vocabulários fazia o beat map "mentir" sobre
+ * o que o desenho sabe fazer.
+ */
+export interface BearAction {
+  pose: 'stand' | 'reach' | 'crouch' | 'lift';
+  mood: 'grin' | 'stare' | 'sniff' | 'dead';
+}
+
 export interface CharacterAction {
   characterId: string;
+  /** Só para `characterId: 'urso'` — pose/cara do urso. */
+  bear?: BearAction;
+  /**
+   * Corte INTENCIONAL pela câmera (close-up de horror). O gate L2 exige o
+   * personagem inteiro no quadro; com `crop: true` o beat declara "pode cortar"
+   * — assim o default continua rígido e o corte vira decisão, não acidente.
+   */
+  crop?: boolean;
   pose: PoseName;
   expression: ExpressionName;
   /** Posição no mundo Sculta (metros, x). Interpola linearmente no beat. */

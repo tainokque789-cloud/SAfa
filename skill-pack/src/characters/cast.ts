@@ -122,8 +122,34 @@ export const SOMBRA: CharacterConfig = {
   heightM: 1.6,
 };
 
+/**
+ * O Urso — pelúcia âmbar da cozinha (personagem ORIGINAL, ver Bear.tsx).
+ * 2,0 m: ele tem de dominar o quadro quando entra.
+ */
+export const URSO: CharacterConfig = {
+  id: 'urso',
+  name: 'O Urso',
+  palette: {
+    // Cores REAIS do Bear.tsx: a prova de pixel (S3/S4) procura a cor da
+    // pelúcia no corpo e a cor da pata no chão. Divergir daqui = gate falha.
+    skin: '#c9a871',
+    hair: '#6d4c1f',
+    top: '#b07f3c',
+    bottom: '#8d6329',
+    shoes: '#3a2a18',
+    accent: '#ffb347',
+  },
+  hair: 'bald',
+  outfit: 'tee',
+  accessory: 'none',
+  proportions: BASE_PROPS,
+  heightM: 2.0,
+};
+
 export const CAST: Record<string, CharacterConfig> = {
   rex: REX,
   mia: MIA,
   sombra: SOMBRA,
+
+  urso: URSO,
 };

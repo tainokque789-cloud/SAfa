@@ -1,0 +1,130 @@
+# =============================================================================
+# cozinha.sculta — cozinha escura do horror "o urso na cozinha" (70 s)
+# Rode:  npm run sculta:scene -- scenes/cozinha.sculta
+#
+# ENVELOPE (scenes/envelope.json): x[-5,5] y[-3.5,3.5] z[-0.4,5]. Mesmo chão,
+# parede e rodapé neon das outras cenas — é o que mantém px/m e calibração
+# idênticos (G3) e deixa o palco trocar de cenário sem "pular" de escala.
+#
+# LEITURA DE ARTE (render `front` é ORTOGONAL: não existe perspectiva, só
+# camadas). Então tudo tem de ler pela silhueta: bancada como bloco escuro,
+# azulejos como grade, pia/torneira como recorte, pote como cilindro claro,
+# porta como retângulo mais escuro que a parede. Chão de cerâmica = faixa clara
+# no rodapé + piso em perspectiva desenhado pelo compositor.
+#
+# FRAME (STAGE.ppm=300): x visível ∈ [-1,8, +1,8]; tudo que conta fica aí.
+# =============================================================================
+
+# --- ENVELOPE ---------------------------------------------------------------
+chao = box(10, 7, 0.4)
+  | mat("chao", color=(0.07, 0.08, 0.11), roughness=0.98)
+  | align_z0(-0.4)
+
+parede = box(10, 0.3, 5)
+  | mat("parede", color=(0.13, 0.14, 0.20), roughness=0.92)
+  | on(chao)
+  | align(y, max, 3.5)
+
+rodape = box(10, 0.12, 0.12)
+  | mat("neon", color=(0.10, 0.90, 0.95), roughness=0.3, emissive=(0.10, 0.80, 0.90))
+  | on(chao)
+  | align(y, max, 3.14)
+
+# --- BALCÃO (bloco escuro à esquerda/centro) --------------------------------
+armario = box(3.4, 0.48, 0.86)
+  | mat("armario", color=(0.16, 0.13, 0.11), roughness=0.85)
+  | on(chao)
+  | align(x, center, -0.5)
+  | align(y, max, 3.02)
+
+bancada = box(3.5, 0.56, 0.06)
+  | mat("bancada", color=(0.30, 0.29, 0.27), roughness=0.6)
+  | on(armario)
+  | align(x, center, -0.5)
+  | align(y, max, 3.06)
+
+# Pia: recorte escuro na superfície (o render é ortogonal; bacia = mancha)
+pia = box(0.56, 0.4, 0.02)
+  | mat("pia", color=(0.04, 0.05, 0.07), roughness=0.5, metallic=0.6)
+  | on(bancada)
+  | align(x, center, -1.55)
+  | align(y, max, 3.05)
+
+# Torneira: tubo em L saindo da bancada
+torneira = tube([(-1.55, 2.99, 0.90), (-1.55, 2.99, 1.28), (-1.68, 2.96, 1.24)], r=0.022)
+  | mat("metal", color=(0.55, 0.57, 0.60), roughness=0.25, metallic=0.9)
+
+# Torneira pingando: gota pequena pendurada (some quando o beat tem respingo)
+gota = cyl(0.016, 0.05)
+  | mat("agua", color=(0.62, 0.82, 0.95), roughness=0.1, emissive=(0.16, 0.30, 0.42))
+  | move(-1.68, 2.96, 1.20)
+
+# --- POTE DE MEL (o objeto da história) -------------------------------------
+pote = cyl(0.115, 0.2)
+  | mat("mel", color=(0.86, 0.58, 0.16), roughness=0.35, emissive=(0.10, 0.05, 0.01))
+  | on(bancada)
+  | align(x, center, -0.72)
+  | align(y, max, 2.95)
+
+tampa = cyl(0.125, 0.035)
+  | mat("tampa", color=(0.52, 0.20, 0.12), roughness=0.5)
+  | on(pote)
+  | align(x, center, -0.72)
+  | align(y, max, 2.95)
+
+# Colher caída na bancada: o "reflexo metálico" do roteiro
+colher = box(0.045, 0.20, 0.012)
+  | mat("metal", color=(0.62, 0.64, 0.67), roughness=0.2, metallic=0.95)
+  | on(bancada)
+  | align(x, center, -0.30)
+  | align(y, max, 3.02)
+
+# --- AZULEJOS (grade = leitura imediata de "cozinha") -----------------------
+azulejo = box(0.56, 0.02, 0.5)
+  | mat("azulejo", color=(0.20, 0.23, 0.27), roughness=0.35)
+  | array(6, (0.6, 0, 0))
+  | on(bancada)
+  | align(x, min, -2.4)
+  | align(y, max, 3.2)
+
+azulejo2 = box(0.56, 0.02, 0.5)
+  | mat("azulejo", color=(0.19, 0.22, 0.26), roughness=0.35)
+  | array(6, (0.6, 0, 0))
+  | on(azulejo)
+  | align(x, min, -2.4)
+  | align(y, max, 3.2)
+
+# --- ARMÁRIO SUSPENSO (massa escura no alto) --------------------------------
+armario_alto = box(2.6, 0.32, 0.72)
+  | mat("armario_alto", color=(0.22, 0.19, 0.15), roughness=0.75)
+  | bevel(all, 0.015)
+  | on(azulejo2)
+  | align(x, center, -1.0)
+  | align(y, max, 3.2)
+
+# --- PORTA DE FUNDO (de onde ele vem / para onde ele sai) -------------------
+porta_vao = box(0.8, 0.02, 2.2)
+  | mat("porta_vao", color=(0.02, 0.02, 0.035), roughness=0.95, emissive=(0.015, 0.012, 0.010))
+  | on(chao)
+  | align(x, min, 1.35)
+  | align(y, max, 3.2)
+
+porta_batente = box(0.9, 0.06, 0.1)
+  | mat("batente", color=(0.28, 0.22, 0.17), roughness=0.7)
+  | on(porta_vao)
+  | align(x, min, 1.30)
+  | align(y, max, 3.19)
+
+# Fresta de luz vazando por baixo da porta: única fonte quente do cenário.
+fresta = box(0.78, 0.05, 0.035)
+  | mat("fresta", color=(1.0, 0.78, 0.40), roughness=0.4, emissive=(1.0, 0.62, 0.22))
+  | on(chao)
+  | align(x, min, 1.36)
+  | align(y, max, 3.0)
+
+# --- LUZ DA COZINHA (arandela na parede, fria) ------------------------------
+arandela = box(0.42, 0.10, 0.10)
+  | mat("arandela", color=(0.80, 0.88, 1.0), roughness=0.3, emissive=(0.55, 0.70, 0.95))
+  | on(bancada)
+  | align(x, center, -1.75)
+  | align(y, max, 3.19)

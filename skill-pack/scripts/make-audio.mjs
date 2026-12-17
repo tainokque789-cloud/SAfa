@@ -334,6 +334,149 @@ function makePop(dur = 0.28) {
 }
 
 // ---------------------------------------------------------------------------
+// HORROR — trilha e cues do "urso na cozinha"
+// ---------------------------------------------------------------------------
+
+/** Trilha de terror: drone grave + batidas de coração + swells de ruído. */
+function makeBedHorror(seconds = 70) {
+  const b = buf(seconds);
+  const r = rng(0x40f0);
+  // drone (D1 + A1 + D2) com batimento lento entre parciais
+  for (let i = 0; i < b.n; i += 1) {
+    const t = i / SR;
+    const swell = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(TAU * 0.021 * t - 1.2));
+    const d =
+      sine(t, 36.7) * 0.34 +
+      sine(t, 55.0) * 0.14 +
+      sine(t, 73.4) * 0.09 +
+      sine(t, 110.0) * 0.03 * Math.sin(TAU * 0.007 * t);
+    b.L[i] += d * swell * 0.9;
+    b.R[i] += d * swell * 0.9 * (1 + 0.04 * Math.sin(TAU * 0.011 * t + 2.1));
+  }
+  // coração: dois thumps a cada 3,4 s (≈ 18 bpm: errado de propósito)
+  for (let t = 1.2; t < seconds - 1; t += 3.4) {
+    const thump = (at, amp, f) => {
+      const start = Math.round(at * SR);
+      const len = Math.round(0.32 * SR);
+      for (let k = 0; k < len; k += 1) {
+        const tt = k / SR;
+        const e = Math.exp(-tt / 0.07);
+        const s = sine(tt, f - 14 * tt) * e * amp;
+        add(b, start + k, s, s);
+      }
+    };
+    thump(t, 0.5, 48);
+    thump(t + 0.22, 0.34, 42);
+  }
+  // swells de ar (ruído filtrado) a cada 7 s
+  for (let t = 3; t < seconds - 2; t += 7) {
+    const start = Math.round(t * SR);
+    const len = Math.round(1.8 * SR);
+    let lp = 0;
+    for (let k = 0; k < len; k += 1) {
+      const tt = k / SR;
+      lp = lp * 0.994 + (r() * 2 - 1) * 0.006;
+      const e = Math.sin(Math.PI * Math.min(1, tt / 1.8)) ** 2;
+      add(b, start + k, lp * e * 0.22, lp * e * 0.18);
+    }
+  }
+  return finish(b, 0.36, 1.0, 2.5);
+}
+
+/** Respiração pesada: dois tempos, ruído com formante grave. */
+function makeBreath(dur = 2.6) {
+  const b = buf(dur);
+  const r = rng(0x9a11);
+  let lp = 0;
+  for (let i = 0; i < b.n; i += 1) {
+    const t = i / SR;
+    const cycle = (t % 1.3) / 1.3; // 2 respirações no clipe
+    const e = Math.sin(Math.PI * Math.min(1, cycle)) ** 1.6;
+    lp = lp * 0.965 + (r() * 2 - 1) * 0.035;
+    const growl = sine(t, 82 + 6 * Math.sin(TAU * 3.1 * t)) * 0.18;
+    const s = (lp * 0.55 + growl) * e;
+    add(b, i, s, s * 0.94);
+  }
+  return finish(b, 0.5, 0.05, 0.3);
+}
+
+/** Gota caindo na pia: blip com cauda curta e ressonância metálica. */
+function makeDrop(dur = 0.9) {
+  const b = buf(dur);
+  for (let i = 0; i < b.n; i += 1) {
+    const t = i / SR;
+    const f = 1400 * Math.exp(-t / 0.02) + 380;
+    const s = (sine(t, f) * 0.5 + sine(t, f * 2.02) * 0.18) * Math.exp(-t / 0.07);
+    add(b, i, s, s);
+  }
+  return finish(b, 0.62, 0.001, 0.15);
+}
+
+/** Riser: sub-grave que sobe (tensão antes do corte). */
+function makeRiser(dur = 3.4) {
+  const b = buf(dur);
+  const r = rng(0x71ce);
+  for (let i = 0; i < b.n; i += 1) {
+    const t = i / SR;
+    const p = t / dur;
+    const f = 40 + 150 * p ** 2.2;
+    const e = p ** 1.4;
+    const s = (sine(t, f) * 0.5 + sine(t, f * 1.5) * 0.2 + (r() * 2 - 1) * 0.05 * p) * e;
+    add(b, i, s, s * 0.92);
+  }
+  return finish(b, 0.55, 0.02, 0.12);
+}
+
+/** Farejar: 3 inspirações curtas e úmidas. */
+function makeSniff(dur = 1.4) {
+  const b = buf(dur);
+  const r = rng(0x33dd);
+  let lp = 0;
+  for (let i = 0; i < b.n; i += 1) {
+    const t = i / SR;
+    const cycle = (t % 0.42) / 0.42;
+    const e = Math.sin(Math.PI * Math.min(1, cycle)) ** 2;
+    lp = lp * 0.9 + (r() * 2 - 1) * 0.1;
+    const s = lp * e * 0.7;
+    add(b, i, s, s * 0.9);
+  }
+  return finish(b, 0.5, 0.02, 0.2);
+}
+
+/** Vidro batendo: dois cliques com ressonância alta. */
+function makeClink(dur = 0.7) {
+  const b = buf(dur);
+  const hit = (at, amp) => {
+    const start = Math.round(at * SR);
+    const len = Math.round(0.5 * SR);
+    for (let k = 0; k < len; k += 1) {
+      const tt = k / SR;
+      const e = Math.exp(-tt / 0.05);
+      const s = (sine(tt, 2380) * 0.4 + sine(tt, 3160) * 0.25 + sine(tt, 1180) * 0.2) * e * amp;
+      add(b, start + k, s, s * 0.85);
+    }
+  };
+  hit(0.01, 0.9);
+  hit(0.16, 0.45);
+  return finish(b, 0.6, 0.001, 0.15);
+}
+
+/** Porta batendo: thump grave + cauda curta. */
+function makeSlam(dur = 1.3) {
+  const b = buf(dur);
+  const r = rng(0x5a1a);
+  for (let i = 0; i < b.n; i += 1) {
+    const t = i / SR;
+    const s =
+      sine(t, 62 - 10 * t) * Math.exp(-t / 0.22) * 0.7 +
+      (r() * 2 - 1) * Math.exp(-t / 0.05) * 0.35 +
+      sine(t, 31) * Math.exp(-t / 0.4) * 0.4;
+    add(b, i, s, s);
+  }
+  return finish(b, 0.85, 0.002, 0.35);
+}
+
+// ---------------------------------------------------------------------------
 // main
 // ---------------------------------------------------------------------------
 const args = process.argv.slice(2);
@@ -349,6 +492,14 @@ const JOBS = [
   ['sfx/sting', () => makeSting(1.9), '128k'],
   ['sfx/meow', () => makeMeow(0.95), '128k'],
   ['sfx/pop', () => makePop(0.28), '128k'],
+  // horror "o urso na cozinha"
+  ['bed-horror', () => makeBedHorror(70), '160k'],
+  ['sfx/breath', () => makeBreath(2.6), '128k'],
+  ['sfx/drop', () => makeDrop(0.9), '128k'],
+  ['sfx/riser', () => makeRiser(3.4), '128k'],
+  ['sfx/sniff', () => makeSniff(1.4), '128k'],
+  ['sfx/clink', () => makeClink(0.7), '128k'],
+  ['sfx/slam', () => makeSlam(1.3), '128k'],
 ];
 
 mkdirSync(join(OUT, 'sfx'), {recursive: true});

@@ -73,6 +73,7 @@ const timing = require(join(TSC_OUT, 'src/timing.js'));
 const stage = require(join(TSC_OUT, 'src/scenes/stage.js'));
 const calibration = JSON.parse(readFileSync(join(ROOT, 'src/scene-calibration.json'), 'utf8'));
 const cidade = require(join(TSC_OUT, 'src/stories/cidade.js'));
+const cozinha = require(join(TSC_OUT, 'src/stories/cozinha.js'));
 
 /**
  * Todas as histórias do projeto. Cada beat map é auditado (audit-code) e
@@ -82,6 +83,7 @@ const cidade = require(join(TSC_OUT, 'src/stories/cidade.js'));
 const MAPS = [
   {name: 'porta', beats: timing.BEATS, beatAt: timing.beatAt, duration: timing.DURATION_FRAMES},
   {name: 'cidade', beats: cidade.CIDADE_BEATS, beatAt: cidade.cidadeBeatAt, duration: cidade.CIDADE_DURATION_FRAMES},
+  {name: 'cozinha', beats: cozinha.COZINHA_BEATS, beatAt: cozinha.cozinhaBeatAt, duration: cozinha.COZINHA_DURATION_FRAMES},
 ];
 
 const {STAGE, WIDTH, HEIGHT, SAFE, CAPTION_BAND, TITLE_BAND, FONT_SIZE, worldToFrame, stageImageRect} = tokens;
@@ -95,7 +97,10 @@ const add = (id, level, msg) => (level === 'error' ? problems : notes).push(`${i
 // L1/L2/L3/L6 — personagens por beat
 // ---------------------------------------------------------------------------
 
-const charWidth = (heightM) => heightM * PPM * (200 / 340);
+// Aspecto do DESENHO por personagem (tem de casar com o componente):
+// stickman 200/340, gato 1.35, urso 300/430 (viewBox do Bear.tsx).
+const ASPECT = {sombra: 1.35, urso: 300 / 430};
+const charWidth = (heightM, id) => heightM * PPM * (ASPECT[id] ?? 200 / 340);
 const floorY = worldToFrame(0, 0, PPM).y;
 
 for (const map of MAPS) {
@@ -108,7 +113,7 @@ for (const beat of map.beats) {
     }
     const isCat = action.characterId === 'sombra';
     const heightM = isCat ? 0.5 : cfg.heightM;
-    const w = charWidth(heightM);
+    const w = charWidth(heightM, action.characterId);
     const positions = [action.fromX ?? 0, action.toX ?? action.fromX ?? 0];
 
     for (const x of positions) {
@@ -141,7 +146,7 @@ for (const beat of map.beats) {
       const h = isCat ? 0.5 : cfg?.heightM ?? 1.7;
       const from = a.fromX ?? 0;
       const to = a.toX ?? from;
-      return {id: a.characterId, x: (from + to) / 2, w: charWidth(h) / PPM};
+      return {id: a.characterId, x: (from + to) / 2, w: charWidth(h, a.characterId) / PPM};
     })
     .filter((c) => c.w > 0);
   for (let i = 0; i < chars.length; i += 1) {
@@ -194,7 +199,7 @@ for (const beat of map.beats) {
       const isCat = action.characterId === 'sombra';
       const heightM = isCat ? 0.5 : cfg.heightM;
       const h = heightM * PPM;
-      const w = h * (isCat ? 1.35 : 200 / 340);
+      const w = h * (ASPECT[action.characterId] ?? 200 / 340);
       const cx = timing.characterX(action, progress);
       const p = worldToFrame(cx, 0, PPM);
       const left = projectX(p.x - w / 2, t);
@@ -203,6 +208,8 @@ for (const beat of map.beats) {
       // folga assinada: negativa = sai do frame (ou cola na margem)
       const slack = Math.min(left - FRAME_MARGIN, WIDTH - FRAME_MARGIN - right, top - FRAME_MARGIN);
       const key = action.characterId;
+      // corte DECLARADO no beat (close-up de horror) não conta para L2
+      if (action.crop) continue;
       if (!worst.has(key) || slack < worst.get(key).slack) {
         worst.set(key, {slack, f, left, right, top, cx, scale: t.scale});
       }
@@ -413,7 +420,7 @@ function drawSheet(frameNumber, map = MAPS[0]) {
     if (!cfg) continue;
     const isCat = action.characterId === 'sombra';
     const h = (isCat ? 0.5 : cfg.heightM) * PPM;
-    const w = charWidth(isCat ? 0.5 : cfg.heightM);
+    const w = charWidth(isCat ? 0.5 : cfg.heightM, action.characterId);
     const progress = (frameNumber - beat.start) / Math.max(1, beat.end - beat.start);
     const x = timing.characterX(action, progress);
     const p = worldToFrame(x, 0, PPM);

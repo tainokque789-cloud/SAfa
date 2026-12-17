@@ -49,10 +49,12 @@ resolve_story() {
   node -e '
     const t = require("./out/tsc/src/timing.js");
     const c = require("./out/tsc/src/stories/cidade.js");
+    const k = require("./out/tsc/src/stories/cozinha.js");
     const story = process.argv[1];
     const cfg = {
       porta: {id: "ProofTest15s", frames: t.DURATION_FRAMES, beats: t.BEATS, prefix: "proof-frame", out: "out/video/proof.mp4"},
       cidade: {id: "NaMinhaCidade", frames: c.CIDADE_DURATION_FRAMES, beats: c.CIDADE_BEATS, prefix: "cidade", out: "out/video/cidade.mp4"},
+      cozinha: {id: "CozinhaDoUrso", frames: k.COZINHA_DURATION_FRAMES, beats: k.COZINHA_BEATS, prefix: "cozinha", out: "out/video/cozinha.mp4"},
     }[story];
     if (!cfg) { console.error(`história desconhecida: ${story}`); process.exit(3); }
     const what = process.argv[2];
@@ -158,7 +160,7 @@ run_step G2 "check-bbox (água-tight, envelope, apoios, contatos)" node scripts/
 # Alvo resolvido AQUI (depois do G5, que compila out/tsc): composição, arquivo
 # de vídeo, prefixo dos stills, frames de prova e duração esperada vêm do código.
 if ! COMP_ID=$(resolve_story id 2>>"$LOG"); then
-  echo "história inválida: $STORY (use porta|cidade)" >&2
+  echo "história inválida: $STORY (use porta|cidade|cozinha)" >&2
   exit 2
 fi
 VIDEO_OUT=$(resolve_story out)

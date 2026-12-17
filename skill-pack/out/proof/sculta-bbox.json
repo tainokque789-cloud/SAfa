@@ -1,5 +1,357 @@
 [
   {
+    "name": "cozinha",
+    "file": "scenes/cozinha.sculta",
+    "ok": true,
+    "problems": [],
+    "notes": [
+      "G5 arandela<->azulejo interpenetram (permitido: encaixe intencional)",
+      "G5 bancada<->torneira interpenetram (permitido: encaixe intencional)",
+      "G5 gota<->torneira interpenetram (permitido: encaixe intencional)",
+      "G5 pia<->torneira interpenetram (permitido: encaixe intencional)",
+      "lint não está \"clean\" (apenas contatos permitidos/semânticos)"
+    ],
+    "parts": [
+      {
+        "id": "arandela",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0.004,
+        "bbox": [
+          [
+            -1.96,
+            3.09,
+            0.92
+          ],
+          [
+            -1.54,
+            3.19,
+            1.02
+          ]
+        ]
+      },
+      {
+        "id": "armario",
+        "verts": 8,
+        "tris": 12,
+        "volume": 1.404,
+        "bbox": [
+          [
+            -2.2,
+            2.54,
+            0
+          ],
+          [
+            1.2,
+            3.02,
+            0.86
+          ]
+        ]
+      },
+      {
+        "id": "armario_alto",
+        "verts": 24,
+        "tris": 44,
+        "volume": 0.597,
+        "bbox": [
+          [
+            -2.3,
+            2.88,
+            1.92
+          ],
+          [
+            0.3,
+            3.2,
+            2.64
+          ]
+        ]
+      },
+      {
+        "id": "azulejo",
+        "verts": 48,
+        "tris": 72,
+        "volume": 0.034,
+        "bbox": [
+          [
+            -2.4,
+            3.18,
+            0.92
+          ],
+          [
+            1.16,
+            3.2,
+            1.42
+          ]
+        ]
+      },
+      {
+        "id": "azulejo2",
+        "verts": 48,
+        "tris": 72,
+        "volume": 0.034,
+        "bbox": [
+          [
+            -2.4,
+            3.18,
+            1.42
+          ],
+          [
+            1.16,
+            3.2,
+            1.92
+          ]
+        ]
+      },
+      {
+        "id": "bancada",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0.118,
+        "bbox": [
+          [
+            -2.25,
+            2.5,
+            0.86
+          ],
+          [
+            1.25,
+            3.06,
+            0.92
+          ]
+        ]
+      },
+      {
+        "id": "chao",
+        "verts": 8,
+        "tris": 12,
+        "volume": 28,
+        "bbox": [
+          [
+            -5,
+            -3.5,
+            -0.4
+          ],
+          [
+            5,
+            3.5,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "colher",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0,
+        "bbox": [
+          [
+            -0.32,
+            2.82,
+            0.92
+          ],
+          [
+            -0.28,
+            3.02,
+            0.93
+          ]
+        ]
+      },
+      {
+        "id": "fresta",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0.001,
+        "bbox": [
+          [
+            1.36,
+            2.95,
+            0
+          ],
+          [
+            2.14,
+            3,
+            0.04
+          ]
+        ]
+      },
+      {
+        "id": "gota",
+        "verts": 64,
+        "tris": 124,
+        "volume": 0,
+        "bbox": [
+          [
+            -1.7,
+            2.94,
+            1.18
+          ],
+          [
+            -1.66,
+            2.98,
+            1.22
+          ]
+        ]
+      },
+      {
+        "id": "parede",
+        "verts": 8,
+        "tris": 12,
+        "volume": 15,
+        "bbox": [
+          [
+            -5,
+            3.2,
+            0
+          ],
+          [
+            5,
+            3.5,
+            5
+          ]
+        ]
+      },
+      {
+        "id": "pia",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0.004,
+        "bbox": [
+          [
+            -1.83,
+            2.65,
+            0.92
+          ],
+          [
+            -1.27,
+            3.05,
+            0.94
+          ]
+        ]
+      },
+      {
+        "id": "porta_batente",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0.005,
+        "bbox": [
+          [
+            1.3,
+            3.13,
+            2.2
+          ],
+          [
+            2.2,
+            3.19,
+            2.3
+          ]
+        ]
+      },
+      {
+        "id": "porta_vao",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0.035,
+        "bbox": [
+          [
+            1.35,
+            3.18,
+            0
+          ],
+          [
+            2.15,
+            3.2,
+            2.2
+          ]
+        ]
+      },
+      {
+        "id": "pote",
+        "verts": 64,
+        "tris": 124,
+        "volume": 0.008,
+        "bbox": [
+          [
+            -0.83,
+            2.72,
+            0.92
+          ],
+          [
+            -0.6,
+            2.95,
+            1.12
+          ]
+        ]
+      },
+      {
+        "id": "rodape",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0.144,
+        "bbox": [
+          [
+            -5,
+            3.02,
+            0
+          ],
+          [
+            5,
+            3.14,
+            0.12
+          ]
+        ]
+      },
+      {
+        "id": "tampa",
+        "verts": 64,
+        "tris": 124,
+        "volume": 0.002,
+        "bbox": [
+          [
+            -0.84,
+            2.7,
+            1.12
+          ],
+          [
+            -0.59,
+            2.95,
+            1.16
+          ]
+        ]
+      },
+      {
+        "id": "torneira",
+        "verts": 36,
+        "tris": 68,
+        "volume": 0.001,
+        "bbox": [
+          [
+            -1.69,
+            2.94,
+            0.9
+          ],
+          [
+            -1.53,
+            3.01,
+            1.31
+          ]
+        ]
+      }
+    ],
+    "global": {
+      "min": [
+        -5,
+        -3.5,
+        -0.4
+      ],
+      "max": [
+        5,
+        3.5,
+        5
+      ]
+    },
+    "contacts": 22
+  },
+  {
     "name": "door-closed",
     "file": "scenes/door-closed.sculta",
     "ok": true,
@@ -398,17 +750,17 @@
         "id": "olho_dir",
         "verts": 482,
         "tris": 960,
-        "volume": 0.002,
+        "volume": 0.003,
         "bbox": [
           [
-            0.65,
-            2.86,
-            0.83
+            0.59,
+            2.85,
+            0.73
           ],
           [
-            0.79,
+            0.76,
             3.02,
-            0.97
+            0.9
           ]
         ]
       },
@@ -419,14 +771,14 @@
         "volume": 0.002,
         "bbox": [
           [
-            0.33,
+            0.38,
             2.86,
-            0.83
+            0.74
           ],
           [
-            0.48,
+            0.53,
             3.02,
-            0.97
+            0.89
           ]
         ]
       },
@@ -521,6 +873,24 @@
         ]
       },
       {
+        "id": "soleira",
+        "verts": 8,
+        "tris": 12,
+        "volume": 0.005,
+        "bbox": [
+          [
+            0,
+            2.78,
+            0
+          ],
+          [
+            1.1,
+            2.9,
+            0.04
+          ]
+        ]
+      },
+      {
         "id": "tubo",
         "verts": 24,
         "tris": 44,
@@ -569,7 +939,7 @@
         5
       ]
     },
-    "contacts": 21
+    "contacts": 22
   },
   {
     "name": "room",

@@ -62,11 +62,13 @@ execFileSync(
 const require = createRequire(import.meta.url);
 const timing = require(join(TSC_OUT, 'src/timing.js'));
 const cidade = require(join(TSC_OUT, 'src/stories/cidade.js'));
+const cozinha = require(join(TSC_OUT, 'src/stories/cozinha.js'));
 const {FPS} = require(join(TSC_OUT, 'src/styles/tokens.js'));
 
 const MAPS = [
-  {name: 'porta', beats: timing.BEATS, duration: timing.DURATION_FRAMES},
-  {name: 'cidade', beats: cidade.CIDADE_BEATS, duration: cidade.CIDADE_DURATION_FRAMES},
+  {name: 'porta', beats: timing.BEATS, duration: timing.DURATION_FRAMES, bed: 'bed.mp3'},
+  {name: 'cidade', beats: cidade.CIDADE_BEATS, duration: cidade.CIDADE_DURATION_FRAMES, bed: 'bed.mp3'},
+  {name: 'cozinha', beats: cozinha.COZINHA_BEATS, duration: cozinha.COZINHA_DURATION_FRAMES, bed: 'bed-horror.mp3'},
 ].filter((m) => !onlyStory || m.name === onlyStory);
 
 const errors = [];
@@ -75,17 +77,16 @@ const rows = [];
 const err = (id, msg) => errors.push(`${id} ${msg}`);
 const note = (msg) => notes.push(msg);
 
-const bed = join(AUDIO, 'bed.mp3');
-const bedDur = duration(bed);
-
 for (const map of MAPS) {
   const storySec = map.duration / FPS;
-
-  // A1 — trilha
+  // A1 — trilha DA HISTÓRIA (cada uma pode ter a sua cama sonora)
+  const bedFile = map.bed ?? 'bed.mp3';
+  const bed = join(AUDIO, bedFile);
+  const bedDur = duration(bed);
   if (bedDur < 0) {
-    err('A1', 'public/audio/bed.mp3 ausente ou ilegível (rode: node scripts/make-audio.mjs)');
+    err('A1', `public/audio/${bedFile} ausente ou ilegível (rode: node scripts/make-audio.mjs)`);
   } else if (bedDur + 0.05 < storySec) {
-    err('A1', `bed.mp3 tem ${bedDur.toFixed(2)}s e a história "${map.name}" tem ${storySec.toFixed(2)}s`);
+    err('A1', `${bedFile} tem ${bedDur.toFixed(2)}s e a história "${map.name}" tem ${storySec.toFixed(2)}s`);
   }
 
   for (const beat of map.beats) {
@@ -155,10 +156,10 @@ for (const map of MAPS) {
 
 // --- saída ------------------------------------------------------------------
 if (jsonOut) {
-  console.log(JSON.stringify({ok: errors.length === 0, bedSec: bedDur, rows, errors, notes}, null, 2));
+  console.log(JSON.stringify({ok: errors.length === 0, rows, errors, notes}, null, 2));
 } else {
   console.log('Gate de áudio (G9) — o vídeo não pode sair mudo');
-  console.log(`  bed.mp3: ${bedDur < 0 ? 'AUSENTE' : `${bedDur.toFixed(2)}s`}`);
+  console.log(`  trilhas: ${MAPS.map((m) => `${m.bed ?? 'bed.mp3'}=${(duration(join(AUDIO, m.bed ?? 'bed.mp3')) || 0).toFixed(1)}s`).join(' ')}`);
   for (const r of rows) {
     const vo = r.voSec === null ? 'SEM VOZ' : `${r.voSec.toFixed(2)}s`;
     const fit = r.voSec !== null && r.voSec <= r.beatSec ? ' ' : '!';

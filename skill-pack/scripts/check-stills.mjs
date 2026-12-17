@@ -64,9 +64,19 @@ const stage = require(join(TSC, 'scenes/stage.js'));
 const cast = require(join(TSC, 'characters/cast.js'));
 const poses = require(join(TSC, 'characters/poses.js'));
 const cidade = require(join(TSC, 'stories/cidade.js'));
+const cozinha = require(join(TSC, 'stories/cozinha.js'));
 
 /** Beat map da história escolhida — mesma função que a composição usa. */
-const beatAt = STORY === 'cidade' ? cidade.cidadeBeatAt : timing.beatAt;
+const BEAT_AT = {
+  porta: timing.beatAt,
+  cidade: cidade.cidadeBeatAt,
+  cozinha: cozinha.cozinhaBeatAt,
+};
+if (!BEAT_AT[STORY]) {
+  console.error(`história desconhecida: ${STORY} (use porta|cidade|cozinha)`);
+  process.exit(2);
+}
+const beatAt = BEAT_AT[STORY];
 const cam = require(join(TSC, 'components/CameraRig.js'));
 const calibration = JSON.parse(readFileSync(join(ROOT, 'src/scene-calibration.json'), 'utf8'));
 
@@ -140,7 +150,8 @@ for (const {file, frame} of selected) {
       const isCat = t.a.characterId === 'sombra';
       const heightM = isCat ? 0.5 : t.cfg.heightM;
       const h = heightM * PPM;
-      const w = h * (isCat ? 1.35 : 200 / 340);
+      const ASPECT = {sombra: 1.35, urso: 300 / 430};
+      const w = h * (ASPECT[t.a.characterId] ?? 200 / 340);
       const scale = 1.78; // não usamos: a bbox vem da câmera abaixo
       void scale;
       const p = timing.beatProgress(beat, frame);
@@ -210,9 +221,19 @@ for (const {file, frame} of selected) {
         if (inBody && !isNeon && 0.299 * r + 0.587 * g + 0.114 * b > 150) {
           bright.set(t.id, bright.get(t.id) + 1);
         }
-        if (y > t.botY - 200 && y < t.botY + 10 && near(r, g, b, t.shoes, tolFor(t.shoes))) {
-          if (y > shoeBottom.get(t.id)) shoeBottom.set(t.id, y);
-          if (y < shoeTop.get(t.id)) shoeTop.set(t.id, y);
+        // "sapato" só conta em região sólida e PERTO do chão (90 px): exige
+        // vizinho horizontal igual. Sem isso, borda anti-aliased de móvel e
+        // mancha de luz no piso viravam "sapato borrado".
+        if (y > t.botY - 90 && y < t.botY + 10 && near(r, g, b, t.shoes, tolFor(t.shoes))) {
+          const left = x > 0 ? px(img, x - 1, y) : null;
+          const right = x < img.width - 1 ? px(img, x + 1, y) : null;
+          const solid =
+            !!left && !!right && near(left[0], left[1], left[2], t.shoes, tolFor(t.shoes)) &&
+            near(right[0], right[1], right[2], t.shoes, tolFor(t.shoes));
+          if (solid) {
+            if (y > shoeBottom.get(t.id)) shoeBottom.set(t.id, y);
+            if (y < shoeTop.get(t.id)) shoeTop.set(t.id, y);
+          }
         }
       }
       // S5 — neon do rodapé cruza a linha do piso (verde/ciano saturado)

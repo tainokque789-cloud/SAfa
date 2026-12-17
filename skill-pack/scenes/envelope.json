@@ -17,6 +17,10 @@
   },
   "allowedIntersections": [
     "vao<->olho_esq",
-    "vao<->olho_dir"
+    "vao<->olho_dir",
+    "bancada<->torneira",
+    "gota<->torneira",
+    "pia<->torneira",
+    "arandela<->azulejo"
   ]
 }
