@@ -1,6 +1,6 @@
 # Relatório de prova — TikTok Stickman + Sculta
 
-- Data: 2026-12-17T00:33:55Z
+- Data: 2026-12-17T09:24:02Z
 - Veredito: APROVADO
 - Node: v22.22.3 | Sculta: sculta 0.4.7
 - Browser: Chromium 158.0.8127.0 via scripts/setup-browser.mjs
@@ -20,7 +20,7 @@
 | G2 | PASS | check-bbox (água-tight, envelope, apoios, contatos) |
 | G7 | PASS | 26 stills de NaMinhaCidade, prova de pixel ok (Chromium 158.0.8127.0) |
 | G7b | PASS | 10 frames (0-9) idênticos byte a byte em 2 renders independentes |
-| G8 | PASS | cidade.mp4 1080x1920 30/1fps 60.000000s h264 (15M) |
+| G8 | PASS | cidade-entrega.mp4 1080x1920 30/1fps 60.000000s h264/yuv420p/tv (17M) |
 
 ## Artefatos
 
