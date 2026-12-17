@@ -8,5 +8,6 @@ node_modules/
 **/out/stills/
 **/out/video/
 **/out/det/
+**/deliverables/
 *.log
 .DS_Store

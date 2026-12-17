@@ -22,7 +22,7 @@ prova e **duração esperada** são lidos do beat map compilado, não digitados.
 | G6 | código | `audit-code.mjs` | qualquer A1–A12 |
 | G7 | stills + pixel | `remotion still` + `check-stills.mjs` | frame quebrado, PNG chapado, personagem ausente, pé fora do chão na imagem (S1–S5) |
 | G7b | determinismo | 2 renders de frames 0–9 (`--sequence`) | qualquer byte diferente entre as duas execuções |
-| G8 | vídeo | `remotion render` + `ffprobe` | duração ≠ 15,0 s, frame ≠ 1080x1920, codec ≠ h264 |
+| G8 | vídeo + entrega | `remotion render` → `finalize-video.mjs` → `ffprobe` | duração ≠ esperada, frame ≠ 1080x1920, codec ≠ h264, **pix_fmt ≠ yuv420p, color_range ≠ tv**, PSNR da entrega < 40 dB |
 | G9 | relatório | geração de `out/proof/report.md` | — |
 
 Regra: **G7/G8 em SKIP não é aprovação de vídeo**, é ausência de ambiente. O
@@ -81,7 +81,27 @@ chão (branco) + área da UI (vermelho).
 
 ---
 
-## 4.1 `check-stills.mjs` (prova de PIXEL nos stills)
+## 4.1 `finalize-video.mjs` (render → arquivo de entrega)
+
+O compositor do Remotion entrega **`yuvj420p` com `color_range=pc`** (full
+range). É H.264 legal, mas decoder que ignora a tag `pc` mostra preto lavado —
+o clássico "o vídeo não abre / está estourado". `finalize-video.mjs`:
+
+1. converte para **`yuv420p` + `color_range=tv`** com
+   `scale=out_range=limited:flags=accurate_rnd+full_chroma_int+full_chroma_inp`
+   (sem esses flags o cenário noturno ganha banding);
+2. re-encoda h264 `-tune animation -crf 15`, `-movflags +faststart` (começa a
+   tocar antes de baixar tudo) e sem áudio;
+3. **prova** que a entrega é o master: amostra 6 frames dos dois arquivos e
+   compara pixel a pixel (**PSNR ≥ 40 dB**; o ffmpeg do compositor não tem o
+   filtro `psnr`, então a conta é feita no Node);
+4. reprova se `pix_fmt`/`color_range`/frame/duração/nº de frames divergirem.
+
+Rodado no G8; sozinho: `npm run finalize -- out/video/x.mp4 --out entrega.mp4`.
+
+---
+
+## 4.2 `check-stills.mjs` (prova de PIXEL nos stills)
 
 G7 sai com exit 0 mesmo se o PNG vier preto. Este script lê os pixels de
 `out/stills/proof-frame-*.png` e exige, por frame:

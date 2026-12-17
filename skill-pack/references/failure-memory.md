@@ -197,6 +197,21 @@ entra como proibição no `styles-guide.md`. Falha de código vira check novo no
 - Check: `node scripts/check-layout.mjs` + still do beat onde o personagem
   passa atrás do oclusor.
 
+### 2026-12-17 — G8: vídeo "aprovado" que não abria em player comum
+- Sintoma: `ffprobe` dava 1080x1920 h264 60 s e o gate passava, mas o arquivo
+  saía `pix_fmt=yuvj420p` / `color_range=pc` — em decoder que ignora a tag
+  full-range o preto lava e o vídeo "não abre".
+- Causa raiz: o G8 checava só codec/duração/frame; o compositor do Remotion
+  escreve full-range e o `--pixel-format=yuv420p` não muda isso.
+- Correção: `scripts/finalize-video.mjs` no G8 — converte para yuv420p + tv
+  com `accurate_rnd+full_chroma_int`, faststart, e prova PSNR (6 frames
+  amostrados, pixel a pixel) comparando entrega × master.
+- Extra: o ffmpeg do compositor **não tem o filtro `psnr`** (build enxuto);
+  a medição é feita no Node, não com `-lavfi psnr`.
+- Regra nova: **gate de vídeo só aprova o ARQUIVO DE ENTREGA (yuv420p/tv,
+  faststart, PSNR ≥ 40 dB vs master) — nunca o output cru do compositor.**
+- Check: `npm run finalize -- <master>` + G8 do `render-proof.sh`.
+
 ---
 
 ## Modelo para a próxima entrada

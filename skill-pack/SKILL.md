@@ -408,7 +408,7 @@ shell: a mesma porta aprova 15 s e 60 s.
 | G6 | `audit-code.mjs` | qualquer A1–A12 |
 | G7 | `remotion still` + `check-stills.mjs` | frame quebrado, PNG vazio, personagem ausente, pé fora do chão na imagem (S1–S5) |
 | G7b | 2 renders de frames 0–9 comparados byte a byte | qualquer divergência = algo lê relógio/aleatório |
-| G8 | `remotion render` + `ffprobe` | duração ≠ 15,0 s, frame ≠ 1080x1920, codec ≠ h264 |
+| G8 | `remotion render` → `finalize-video.mjs` → `ffprobe` | duração fora da esperada, frame ≠ 1080x1920, codec ≠ h264, **pix_fmt ≠ yuv420p**, **`color_range` ≠ tv**, PSNR da entrega < 40 dB |
 | G9 | relatório | agrega tudo em `out/proof/report.md` |
 
 **Browser**: NUNCA `npx remotion browser ensure` (baixa de `remotion.media`, que
@@ -546,6 +546,7 @@ npm run check:stills        # prova de pixel dos stills (S1–S5)
 npm run studio              # preview interativo
 npm run render              # vídeo final em out/video/proof.mp4
 npm run still               # 1 frame em PNG (out/stills/proof-frame-300.png)
+npm run finalize -- out/video/x.mp4 --out entrega.mp4   # player-safe + PSNR
 ```
 
 Estrutura:
@@ -582,6 +583,7 @@ scripts/
   check-stills.mjs           prova de PIXEL nos stills do Remotion (S1–S5)
   setup-browser.mjs          Chrome util p/ Remotion sem remotion.media
   run-remotion.mjs           injeta browser/shim em still|render|studio
+  finalize-video.mjs         render -> entrega yuv420p/tv + faststart + PSNR
   calibrate.mjs              mede px/m e origem do still
   key-still.mjs              alfa recortado por calibração
   sculta-scene.sh            cena: eval strict -> glb -> stills -> alfa

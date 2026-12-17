@@ -243,16 +243,28 @@ elif [[ $BROWSER_OK -eq 1 ]]; then
   fi
   if render_env npx remotion render src/index.ts "$COMP_ID" "$VIDEO_OUT" \
       --codec=h264 --pixel-format=yuv420p --browser-executable="$BEXE" >> "$LOG" 2>&1; then
+    # Entrega: o compositor sai em yuvj420p/full-range (player que ignora a tag
+    # mostra preto lavado). finalize-video.mjs converte p/ yuv420p+tv, liga
+    # faststart e PROVA por PSNR que não perdeu cor.
+    DELIVERY="${VIDEO_OUT%.mp4}-entrega.mp4"
+    if node scripts/finalize-video.mjs "$VIDEO_OUT" --out "$DELIVERY" >> "$LOG" 2>&1; then
+      VIDEO_OUT="$DELIVERY"
+    else
+      gate G8 FAIL "vídeo renderizado mas a entrega (yuv420p/tv + PSNR) reprovou — veja $LOG"
+    fi
     if [[ -n "$FFPROBE" ]]; then
       DUR=$("$FFPROBE" -v error -show_entries format=duration -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
       WH=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null | paste -sd x - || echo "?")
       FPS=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
       CODEC=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
+      PIXFMT=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
+      RANGE=$("$FFPROBE" -v error -select_streams v:0 -show_entries stream=color_range -of default=nw=1:nk=1 "$VIDEO_OUT" 2>/dev/null || echo "?")
       if [[ "$DUR" != "?" ]] && awk "BEGIN{exit !($DUR > $EXPECTED_DUR - 0.1 && $DUR < $EXPECTED_DUR + 0.1)}" \
-         && [[ "$WH" == "1080x1920" ]] && [[ "$CODEC" == "h264" ]]; then
-        gate G8 PASS "$(basename "$VIDEO_OUT") ${WH} ${FPS}fps ${DUR}s ${CODEC} ($(du -h "$VIDEO_OUT" | cut -f1))"
+         && [[ "$WH" == "1080x1920" ]] && [[ "$CODEC" == "h264" ]] \
+         && [[ "$PIXFMT" == "yuv420p" ]] && [[ "$RANGE" == "tv" ]]; then
+        gate G8 PASS "$(basename "$VIDEO_OUT") ${WH} ${FPS}fps ${DUR}s ${CODEC}/${PIXFMT}/${RANGE} ($(du -h "$VIDEO_OUT" | cut -f1))"
       else
-        gate G8 FAIL "vídeo fora do spec: ${WH:-?} ${FPS:-?}fps ${DUR:-?}s codec=${CODEC:-?} (esperado 1080x1920, ${EXPECTED_DUR}s, h264)"
+        gate G8 FAIL "vídeo fora do spec: ${WH:-?} ${FPS:-?}fps ${DUR:-?}s ${CODEC:-?}/${PIXFMT:-?}/${RANGE:-?} (esperado 1080x1920, ${EXPECTED_DUR}s, h264/yuv420p/tv)"
       fi
     else
       gate G8 FAIL "vídeo gerado mas sem ffprobe para verificar duração/tamanho"
