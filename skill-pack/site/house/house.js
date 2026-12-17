@@ -490,8 +490,11 @@ export function buildHouse() {
 
   // ── móveis: COZINHA ──────────────────────────────────────────────────────
   const {kitchenRun, sinkUnit, stove, fridge, kitchenIsland, diningSet} = furnitureKit(mats);
-  const run = kitchenRun(3.8);
-  run.position.set(-8.6, 0, -3.0);
+  // a bancada ficava na frente da porta da garagem (vão em z = -4,2): a câmera
+  // tinha de passar por cima dela para sair da cozinha. Encurtada e deslocada
+  // para o sul, o vão fica livre.
+  const run = kitchenRun(2.5);
+  run.position.set(-8.6, 0, -2.2);
   run.rotation.y = Math.PI / 2;
   scene.add(run);
   const sink = sinkUnit();
@@ -499,7 +502,7 @@ export function buildHouse() {
   sink.rotation.y = Math.PI / 2;
   scene.add(sink);
   const st = stove();
-  st.position.set(-8.42, 0, -4.6);
+  st.position.set(-8.42, 0, -2.4);
   st.rotation.y = Math.PI / 2;
   scene.add(st);
   const fr = fridge();

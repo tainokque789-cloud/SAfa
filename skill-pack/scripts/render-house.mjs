@@ -113,6 +113,90 @@ if (!flag('--no-render')) {
   console.log(`quadros prontos em ${FRAMES} (${readdirSync(FRAMES).length} arquivos)`);
 }
 
+/* ─────────────────────────────────────────────────────────── 1.5 efeitos */
+// Os SFX são sintetizados por scripts/make-sfx.mjs. Aqui eles são somados numa
+// ÚNICA faixa de 93 s (em vez de ~70 inputs no ffmpeg): passo alternado nas
+// caminhadas, porta, sting nos três aparecimentos do urso, coração no fim,
+// respiração, vidro e o pote arrastando na bancada.
+const SFX = join(FRAMES, 'sfx.wav');
+{
+  const SR = 48000;
+  const readWav = (file) => {
+    const b = readFileSync(file);
+    let off = 12;
+    let dataOff = 0;
+    let n = 0;
+    while (off < b.length - 8) {
+      const id = b.toString('ascii', off, off + 4);
+      const size = b.readUInt32LE(off + 4);
+      if (id === 'data') {
+        dataOff = off + 8;
+        n = Math.floor(size / 2);
+        break;
+      }
+      off += 8 + size + (size % 2);
+    }
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = b.readInt16LE(dataOff + i * 2) / 32768;
+    return out;
+  };
+  const track = new Float32Array(Math.round(TOTAL * SR));
+  const put = (name, at, gain) => {
+    const file = join(ROOT, `site/media/audio/sfx/${name}.wav`);
+    if (!existsSync(file)) return;
+    const src = readWav(file);
+    const start = Math.round(at * SR);
+    for (let i = 0; i < src.length; i++) {
+      const j = start + i;
+      if (j >= 0 && j < track.length) track[j] += src[i] * gain;
+    }
+  };
+  // passos nas caminhadas (alternando o pé)
+  const walks = [[9.2, 22.6], [43.0, 51.8], [63.9, 71.2], [83.6, 87.2]];
+  let foot = 0;
+  for (const [a, b] of walks) {
+    for (let t = a; t < b; t += 0.56) {
+      put('passo', t, foot % 2 ? 0.5 : 0.62);
+      foot += 1;
+    }
+  }
+  put('porta', 16.35, 0.55);   // porta da cozinha abrindo
+  put('porta', 84.6, 0.6);     // porta do quarto
+  put('sting', 23.05, 0.75);   // o urso na cozinha
+  put('sting', 50.1, 0.7);     // o urso na garagem
+  put('sting', 86.1, 0.9);     // o urso no quarto (último plano)
+  put('respiro', 4.6, 0.5);
+  put('respiro', 7.9, 0.42);
+  put('respiro', 20.4, 0.34);
+  put('arrasto', 59.8, 0.9);
+  put('vidro', 79.3, 1.6);    // a mão treme no pote (beat "ele fareja")
+  for (const t of [87.7, 88.85, 90.0, 91.15]) put('coracao', t, 0.85);
+  // clipe de segurança e grava
+  let peak = 0;
+  for (const v of track) peak = Math.max(peak, Math.abs(v));
+  const g = peak > 0.98 ? 0.98 / peak : 1;
+  const n = track.length;
+  const data = Buffer.alloc(44 + n * 2);
+  data.write('RIFF', 0, 'ascii');
+  data.writeUInt32LE(36 + n * 2, 4);
+  data.write('WAVE', 8, 'ascii');
+  data.write('fmt ', 12, 'ascii');
+  data.writeUInt32LE(16, 16);
+  data.writeUInt16LE(1, 20);
+  data.writeUInt16LE(1, 22);
+  data.writeUInt32LE(SR, 24);
+  data.writeUInt32LE(SR * 2, 28);
+  data.writeUInt16LE(2, 32);
+  data.writeUInt16LE(16, 34);
+  data.write('data', 36, 'ascii');
+  data.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) {
+    data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, track[i] * g)) * 32767), 44 + i * 2);
+  }
+  writeFileSync(SFX, data);
+  console.log(`sfx: ${foot} passos + eventos, pico ${(20 * Math.log10(peak * g)).toFixed(1)} dBFS`);
+}
+
 /* ───────────────────────────────────────────────────────────────── 2. áudio */
 // Voz: cada beat no seu instante. Trilha: laço em 0,32 e fade no fim.
 const beats = [
@@ -133,12 +217,15 @@ const AUDIO = join(FRAMES, 'audio.wav');
   const bedIdx = beats.length;
   const fade = `volume='if(gt(t,${TOTAL - 6}),max(0,(${TOTAL}-t)/6),0.32)':eval=frame`;
   filters.push(`[${bedIdx}:a]aresample=48000,${fade}[bed]`);
-  const mixIn = beats.map((_, i) => `[v${i}]`).join('') + '[bed]';
+  inputs.push('-i', SFX);
+  const sfxIdx = beats.length + 1;
+  filters.push(`[${sfxIdx}:a]aresample=48000,volume=1[sx]`);
+  const mixIn = beats.map((_, i) => `[v${i}]`).join('') + '[bed][sx]';
   filters.push(
-    `${mixIn}amix=inputs=${beats.length + 1}:normalize=0:duration=longest,` +
-    // +4 dB de ganho final: o mix somava em RMS -23 dBFS, baixo para celular.
+    `${mixIn}amix=inputs=${beats.length + 2}:normalize=0:duration=longest,` +
+    // +2 dB de ganho final: o mix somava em RMS -23 dBFS, baixo para celular.
     // O pico do material fica em -4,5 dBFS, então 4 dB não estoura.
-    `atrim=0:${TOTAL},apad=whole_dur=${TOTAL},aformat=channel_layouts=stereo,volume=4dB[s]`,
+    `atrim=0:${TOTAL},apad=whole_dur=${TOTAL},aformat=channel_layouts=stereo,volume=2dB[s]`,
   );
   execFileSync(FFMPEG, [
     '-y', '-hide_banner', '-loglevel', 'error', ...inputs,

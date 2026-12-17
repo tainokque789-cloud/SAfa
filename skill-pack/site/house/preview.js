@@ -92,6 +92,20 @@ function wordTimings(beat) {
 
 const TIMED = BEATS.map((b) => ({...b, words: wordTimings(b)}));
 
+// ───────────────────────────────────────────────────── onde o urso APARECE
+// Em primeira pessoa quem assiste É o urso, então o corpo dele não aparece —
+// só no espelho. Isso deixava o vídeo sem urso nenhum. Estes três cues põem o
+// OUTRO urso na casa, nos lugares que a câmera já está olhando, e cada um
+// aparece quando a parede ainda esconde o ponto (sem "pop" no meio do quadro):
+//   · 23 s  cozinha — é literalmente o beat "se você ver o urso na sua cozinha"
+//   · 50 s  garagem — ele já estava ali quando a porta abre
+//   · 86 s  quarto  — o último plano termina com ele encarando você
+const BEAR_CUES = [
+  {from: 23.0, to: 33.6, pos: [-7.7, 0, -2.35], yaw: Math.PI / 2},
+  {from: 50.0, to: 53.2, pos: [-14.4, 0, -4.5], yaw: Math.PI / 2},
+  {from: 86.0, to: 93.0, pos: [7.3, 0, 3.85], yaw: Math.PI},
+];
+
 // ─────────────────────────────────────────────────────────── roteiro de câmera
 // pos = olho (y é sempre a altura do olho), look = alvo do olhar.
 const PATH = [
@@ -110,10 +124,12 @@ const PATH = [
   {t: 9.0, pos: [-4.2, 1.72, 4.2], look: [-1.9, 1.6, 3.9]},
   {t: 11.5, pos: [-2.4, 1.72, 3.9], look: [-1.1, 1.6, 3.9]},
   {t: 13.5, pos: [-1.2, 1.72, 3.9], look: [0, 1.6, 2.8]},
+  {t: 15.2, pos: [-0.8, 1.72, 3.9], look: [0, 1.6, 2.4]},
   {t: 16.8, pos: [-0.2, 1.72, 2.2], look: [0, 1.55, -0.4]},
   {t: 19.5, pos: [-0.25, 1.72, 0.2], look: [-0.9, 1.6, -3.2]},
-  {t: 21.5, pos: [-0.6, 1.72, -2.6], look: [-1.5, 1.6, -4.2]},
-  {t: 23.0, pos: [-1.4, 1.72, -4.0], look: [-4.0, 1.55, -4.2]},
+  // passa pelo VÃO da cozinha (z = -4,2), não pela parede
+  {t: 21.3, pos: [-0.45, 1.72, -4.15], look: [-1.6, 1.6, -4.2]},
+  {t: 23.0, pos: [-2.0, 1.72, -4.2], look: [-4.4, 1.55, -4.2]},
   // ── aviso: varre a cozinha
   {t: 26.0, pos: [-3.0, 1.72, -4.0], look: [-7.0, 1.45, -4.0]},
   {t: 29.5, pos: [-4.6, 1.72, -3.8], look: [-8.4, 1.4, -3.2]},
@@ -124,13 +140,16 @@ const PATH = [
   {t: 42.667, pos: [-3.0, 1.72, -2.9], look: [-1.0, 1.6, -3.4]},
   // ── passos: corredor → garagem
   {t: 44.5, pos: [-1.5, 1.72, -3.9], look: [-0.9, 1.6, -4.2]},
-  {t: 46.5, pos: [-0.3, 1.72, -4.1], look: [-6.0, 1.5, -4.2]},
-  {t: 48.5, pos: [-4.5, 1.72, -4.1], look: [-9.0, 1.4, -4.2]},
-  {t: 50.5, pos: [-8.4, 1.72, -4.1], look: [-12.0, 1.3, -4.2]},
-  {t: 52.667, pos: [-10.8, 1.72, -2.9], look: [-13.8, 1.15, -4.3]},
-  // ── pote vazio: volta e encara a ilha
-  {t: 54.5, pos: [-9.4, 1.72, -3.95], look: [-6.2, 1.2, -3.3]},
-  {t: 56.5, pos: [-7.2, 1.68, -3.2], look: [-5.5, 1.05, -3.2]},
+  {t: 46.5, pos: [-0.3, 1.72, -4.1], look: [-6.0, 1.5, -4.9]},
+  // a bancada da cozinha ocupa x -8,9..-8,3 em z -4,9..-1,1 e fica na frente
+  // da porta da garagem: o trajeto passa pela FOLGA ao norte dela (z ≈ -5,1),
+  // senão a câmera atravessava armário e fogão (era o "atravessa a parede")
+  {t: 48.5, pos: [-4.2, 1.72, -4.2], look: [-9.4, 1.4, -4.2]},
+  {t: 50.5, pos: [-8.0, 1.72, -4.2], look: [-12.8, 1.3, -4.4]},
+  {t: 52.667, pos: [-10.6, 1.72, -4.0], look: [-14.4, 1.2, -4.5]},
+  // ── pote vazio: volta pelo mesmo vão e encara a ilha
+  {t: 54.5, pos: [-9.7, 1.72, -4.2], look: [-6.4, 1.25, -4.6]},
+  {t: 56.5, pos: [-7.2, 1.68, -4.2], look: [-5.9, 1.05, -3.3]},
   {t: 59.0, pos: [-6.7, 1.6, -2.35], look: [-5.45, 1.0, -3.2]},
   {t: 63.667, pos: [-6.2, 1.56, -2.05], look: [-5.45, 0.99, -3.2]},
   // ── não olhe: corredor → banheiro
@@ -428,7 +447,15 @@ export function start() {
       const {pos, look} = cameraAt(state.t);
       camera.position.copy(pos);
       camera.lookAt(look);
-      paws.visible = false;
+      // MÃOS: o tour escondia as patas — o vídeo ficava sem "primeira pessoa".
+      // Balanço em função de t (não de dt) para o quadro ser determinístico.
+      // MÃOS na primeira pessoa: menores e mais baixas que no modo andar —
+      // a 0,78 m da câmera com fov 68 elas tomavam o terço de baixo inteiro
+      paws.visible = true;
+      paws.scale.setScalar(0.6);
+      paws.children.forEach((arm, i) => {
+        arm.position.y = -0.33 + Math.sin(state.t * 6.4 + i * Math.PI) * 0.018;
+      });
       updateCaption(state.t);
       const where = roomAt(camera.position.x, camera.position.z);
       if (where !== lastRoom) {
@@ -441,7 +468,13 @@ export function start() {
         timeEl.textContent = stamp;
         lastStamp = stamp;
       }
-      world.bear.visible = false; // em 1ª pessoa o corpo é o de quem assiste
+      // o corpo de QUEM ASSISTE não aparece; o outro urso sim (BEAR_CUES)
+      const cue = BEAR_CUES.find((c) => state.t >= c.from && state.t < c.to) ?? null;
+      world.bear.visible = Boolean(cue);
+      if (cue) {
+        world.bear.position.set(cue.pos[0], cue.pos[1], cue.pos[2]);
+        world.bear.rotation.y = cue.yaw;
+      }
     } else if (state.mode === 'bear') {
       const o = state.orbit;
       const target = world.bear.position.clone().add(new THREE.Vector3(0, 1.15, 0));
@@ -520,7 +553,9 @@ export function start() {
       const k = 1.95 / 2.02;
       ref.scale.set(k, k, -k);
     }
-    world.bear.visible = state.mode === 'bear';
+    // fora do tour, o urso só aparece no modo de inspeção (no tour quem decide
+    // é o BEAR_CUES — este set não pode sobrescrever o cue)
+    if (state.mode !== 'tour') world.bear.visible = state.mode === 'bear';
     renderer.render(scene, camera);
   }
 
@@ -563,6 +598,11 @@ export function start() {
   // ganchos de inspeção (headless não dispara rAF de forma confiável)
   window.__tick = (dt = 1 / 30) => tick(dt);
   window.__stats = () => ({...renderer.info.render, merge: world.mergeStats, pixelCap});
+  // auditoria do trajeto: posição do olho em função de t (sem renderizar)
+  window.__camAt = (t) => {
+    const {pos, look} = cameraAt(t);
+    return {pos: pos.toArray(), look: look.toArray()};
+  };
 
   // ──────────────────────────────────────── RENDER OFFLINE (vídeo de entrega)
   // O ffmpeg deste ambiente não tem fontconfig, então legenda queimada por
