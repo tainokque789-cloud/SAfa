@@ -11,3 +11,8 @@
 - [x] T9 Auditoria: `audit/contact_sheet.jpg` (30 frames), `audit/audio_check.txt` (peak −1,8 dB, freeze=0, loop MAD comp 1,00/255)
 - [x] T10 Gauntlet: `audit/critic.json` (8 notas, média 7,50) + 3 rodadas visuais + 1 correção anti-freeze (cena 4) — catraca respeitada
 - [x] T11 Poda de contexto no Memory Bank + entrega final com log de fallbacks
+
+## Rodada 2 — 3D detalhado c/ iluminação
+- [x] T12 Engine 3D CPU (numba): malhas primitivas, lathe do jarro, texturas procedurais, rasterizador z-buffer + luz 3 pontos/pontuais
+- [x] T13 Re-render 720f v2 (1077s em 4 blocos) + re-encode CRF21 (16 MB) + re-auditoria (freeze=0, peak -1,8 dB, loop MAD comp 8,60=flicker)
+- [x] T14 Atualizar site (`index.html`) com o novo visual e commit/push

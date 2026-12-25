@@ -23,3 +23,12 @@
 - `output/final_tiktok.mp4`: 24,00s, 720 frames, 1080x1920 30fps H.264 yuv420p + AAC 160k, 7,5 MB.
 - Áudio: peak −1,8 dB (AC-3 ≤ −1,0 PASS), mean −15,7 dB. Loop MAD composição frame0×719 = 1,00/255 (full 3,62). Freeze ≥1s = 0.
 - Crítico (0–10): silhueta 8, cenário 7, iluminação/câmera 7, gancho 9, safe zones 9, fluidez 8, áudio 3, loop 9 → média 7,50. `maior_lacuna` = narração ausente (Método D); correção mínima (sem re-render) em `audit/critic.json`.
+
+## Rodada 2 (pedido do usuário)
+- Pedido: cenário mais detalhado, stickmans 3D de verdade, tudo 3D bem-feito e com iluminação.
+- Ação: novo `scripts/renderer3d.py` (rasterizador 3D CPU via numba 0.68.1, z-buffer, shading por pixel c/ 3 luzes direcionais + pontuais, texturas procedurais, malhas de personagens/jarro/dragões/palácio), reusando poses/câmeras do skeleton. Ver specs/spec.md Rodada 2.
+
+## Rodada 2 — resultado (3D detalhado c/ iluminação)
+- Novo `scripts/renderer3d.py`: malhas (esferas/cilindros/lathe do jarro/torus/cones), roster cheio de personagens (robe em anéis, rosto em textura UV), dragões em círculo completo, palácio texturizado (piso/tapete/pedra/fluting/bronze), fosso c/ lava+chamas, muralhas c/ torres+bandeiras animadas. Rasterizador numba: z-buffer + normais interpoladas + 3 luzes direcionais e pontuais (chandeliers c/ flicker, fogo, bola) por pixel + especular Blinn-Phong + fog.
+- Bugs corrigidos nas 3 rodadas v2: olhos da textura fora do canvas (`ey=-8`), superexposição (luzes/emissivos), dragões-coroa (pescocos flutuantes->superficie, circulo completo), tapete cobrindo o fosso, torres fora do enquadramento, losango flutuante do trono.
+- Render v2: 720 frames em 1077s (4 blocos de 180 via `scripts/render_all_v2.py`), encode CRF21 = 16 MB (CRF18 era 23 MB). Auditoria: 24,00s/720f, peak -1,8 dB, mean -15,7 dB, freeze=0, loop MAD comp 8,60/255 (residual = fase do flicker/glow; composição idêntica), Crítico média 7,75 (cenário 8, iluminação 8, áudio segue 3).

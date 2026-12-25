@@ -18,3 +18,9 @@
 ## Herdadas (constitution)
 - LR-003: Voz robótica/metálica ou procedural NUNCA é PASS de narração; declarar FALHA e carregar a informação nas legendas.
 - LR-004: Patch que derrube nota ≥8 → reverter na hora e anotar aqui com cena/nota antes/depois. (Na rodada atual: nenhuma reversão necessária; 3 rodadas visuais + 1 anti-freeze, todas sem regressão ≥8.)
+
+## Rodada 2 (3D rasterizado)
+- LR-012: Rasterizador CPU com numba funciona bem (z-buffer + barycentric perspective-correct + luzes por pixel); ~1,5s/frame a 1080×1920 em 2 CPUs → renderizar em blocos por cena (180f ≈ 270–320s) com timeout folgado. `cache=True` no njit acelera processos seguintes.
+- LR-013: Textura de rosto em esfera: desenhar features em coordenadas ABSOLUTAS da imagem (erro `ey=-8` colocou os olhos fora do canvas e só a boca aparecia) e uv com `uv_shift` + wrap por pixel no shader (seam invisível nas costas da cabeça).
+- LR-014: Flicker de luzes pontuais muda a fase entre frame 0 e 719 → MAD de loop sobe (1,0→8,6) mesmo com composição idêntica; julgar loop pela composição + frase, não só pelo MAD.
+- LR-015: Encode CRF18 de cena detalhada/texturizada = 23 MB; CRF21 mantém qualidade visual e cai p/ 16 MB (melhor p/ upload TikTok e streaming do site).

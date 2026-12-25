@@ -1,6 +1,6 @@
 == PROBE output/final_tiktok.mp4 ==
-Duration: 00:00:24.00, start: 0.000000, bitrate: 2600 kb/s
-Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1080x1920, 2426 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+Duration: 00:00:24.00, start: 0.000000, bitrate: 5485 kb/s
+Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1080x1920, 5312 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
 Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 164 kb/s (default)
 
 contact_sheet: audit/contact_sheet.jpg (30 frames, fps=1.25, tile 5x6)
@@ -11,7 +11,7 @@ max_volume: -1.8 dB
 freezedetect(n=-55dB,d=1s): trechos=0 (0 = sem congelamento)
 frame_count=720 (esperado 720)
 
-loop frame0 x frame719: MAD_composicao(sem legenda)=1.00/255  MAD_full=3.62/255
+loop frame0 x frame719: MAD_composicao(sem legenda)=8.60/255  MAD_full=10.37/255
 
 safe_zones(px): topo=150 base=320 direita=140 | legenda x[110,830] y~[1330,1530], titulo y=172, progresso y[1568,1584] -> dentro das zonas seguras
 peak=-1.8 dB (AC-3 exige <= -1.0 dB): PASS

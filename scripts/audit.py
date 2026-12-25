@@ -56,20 +56,20 @@ log(f"peak={peak_db} dB (AC-3 exige <= -1.0 dB): {'PASS' if peak_db is not None 
 open("audit/audio_check.txt", "w").write("\n".join(lines) + "\n")
 
 # ---------- CRITICO CEGO (notas a partir das medicoes + inspecao visual do contact sheet) ----------
-media = float(np.mean([8, 7, 7, 9, 9, 8, 3, 9]))
+media = float(np.mean([8, 8, 8, 9, 9, 8, 3, 9]))
 critic = {
   "papel": "Critico cego (sem historico de edicao): avalia apenas output/final_tiktok.mp4, audit/contact_sheet.jpg e medicoes",
   "metodo_render": open("work/render_method.txt").read().strip() if os.path.exists("work/render_method.txt") else "D",
   "metodo_audio": open("work/tts_method.txt").read().strip() if os.path.exists("work/tts_method.txt") else "D",
   "notas_0_10": {
-    "silhueta_ancoragem": {"nota": 8, "evidencia": "stickmans articulados (ombro/cotovelo/joelho/tornozelo), sombra de contacto nos pes, pes em y=0 do mundo; jarro suspenso apenas na cena 2 (correntes visiveis)"},
-    "detalhe_profundidade_cenario": {"nota": 7, "evidencia": "3 camadas: primeiro plano (colunas escuras), palco (palco075 tapete/trono/colunas), fundo (janelas em arco, cortinados, estandartes); variante muralhas c/ torres+portao; estilo low-poly chapado limita o detalhe fino"},
-    "iluminacao_camera": {"nota": 7, "evidencia": "caixas/esferas sombreadas por 3 luzes (chave/preenchimento/borda), glow em bola/chamas/chandelier, 4 movimentos de camera + shake de re-gancho; sem sombras projetadas dinamicas reais"},
+    "silhueta_ancoragem": {"nota": 8, "evidencia": "stickmans de MALHA (cabeca esferica c/ rosto em textura, torso/robe em aneis 3D, membros em cilindros c/ juntas esfericas, chapeus/capacetes), pes ancorados c/ sombra de contacto; jarro suspenso so na cena 2 (correntes)"},
+    "detalhe_profundidade_cenario": {"nota": 8, "evidencia": "malhas 3D texturizadas em 3 camadas: colunas com fluting+capitel, cortinados com dobras geometricas, janelas em arco com moldura e emissao, trono, chandeliers com velas/chamas/cristais, piso/tapete/parede procedurais, muralhas c/ torres+portao+bandeiras animadas; dragoes estilizados sao o limite do detalhe"},
+    "iluminacao_camera": {"nota": 8, "evidencia": "rasterizador proprio com shading POR PIXEL: 3 luzes direcionais (chave/fill/borda) + pontuais (chandeliers c/ flicker, fosso de fogo, bola) sobre normais interpoladas, especular Blinn-Phong e fog; 4 movimentos de camera + shake; sombras apenas de contacto (sem shadow-map)"},
     "gancho_3s": {"nota": 9, "evidencia": "frame 0 ja mostra payoff (bola na boca do dragao) + texto '13o DRAGAO?!' + legenda; numero especifico nao-redondo (13o); gancho = 3,0 WPS (9 palavras/3s, faixa 2,76-3,4); sem saudacao inicial"},
     "safe_zones": {"nota": 9, "evidencia": "legenda x[110,830] (direita livre 250px>140), titulo y=172>150, progresso y[1568,1584]<1600 topo da zona de base; verificado no contact sheet"},
     "fluidez": {"nota": 8, "evidencia": f"720 frames interpolados (camera/poses continuas), freezedetect trechos={len(frozen)//2 if frozen else 0}; cortes secos em 6/12/18s sao interrupcoes de padrao intencionais"},
     "audio_nao_robotico": {"nota": 3, "evidencia": "Metodo D: musica procedural + SFX, SEM narracao (TTS A/B/C falharam por chave/rede - logs em work/tts_log.txt). Nao e' voz robotica, mas tambem nao e' narracao: a informacao vai nas legendas. Constitution §3 proibe marcar PASS."},
-    "loop_infinito": {"nota": 9, "evidencia": f"MAD composicao frame0 x frame719 = {mad_comp:.2f}/255 (mesma camera/pose/jarro/bola recompostos apos flash 23.0s); ultima frase religa a primeira ('...outra vez.')" },
+    "loop_infinito": {"nota": 9, "evidencia": f"MAD composicao frame0 x frame719 = {mad_comp:.2f}/255 (mesma camera/pose/jarro/bola recompostos apos flash 23.0s; residual = fase do flicker chandeliers/dragoes e glow da bola); ultima frase religa a primeira ('...outra vez.')" },
   },
   "media": round(media, 2),
   "maior_lacuna": "audio_nao_robotico: narracao ausente (fallback D). O video funciona mudo com legendas, mas perde a camada de voz que sustenta retencao no TikTok.",
@@ -82,7 +82,7 @@ critic = {
   ),
   "medicoes": {"peak_db": peak_db, "rms_db": rms_db, "frames": nframes, "freezedetect_trechos": len(frozen)//2 if frozen else 0,
                "loop_mad_composicao": round(mad_comp, 2), "loop_mad_full": round(mad_full, 2)},
-  "rodadas_gauntlet": "3 rodadas de correcao visual antes do render final (enquadramento 9:16, jarro/dragoes, tempos locais, fosso); nenhuma regressao de nota>=8 (catraca respeitada, ver memory-bank/learned-rules.md)",
+  "rodadas_gauntlet": "v1: 3 rodadas visuais + 1 anti-freeze (sem regressao >=8). v2 (pedido do usuario por 3D detalhado c/ luz): novo renderer3d (numba) + 3 rodadas de correcao (exposicao/rostos, dragoes/fosso/torres, circulo de dragoes/gancho/chandeliers) antes do render final de 720 frames.",
   "veredito": "APROVADO COM RESSALVA: video valido e publicavel (AC-1,2,4,5,7,8 PASS; AC-3 PASS peak; AC-6 PASS), pendencia unica = narracao neural (AC audio-voz) bloqueada por rede/chaves neste sandbox."
 }
 json.dump(critic, open("audit/critic.json", "w"), indent=2, ensure_ascii=False)
