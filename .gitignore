@@ -1,0 +1,10 @@
+.venv/
+output/
+audit/
+build/
+tmp/
+__pycache__/
+*.pyc
+tools/render3d/node_modules/
+tools/render3d/libs/
+tmp/
