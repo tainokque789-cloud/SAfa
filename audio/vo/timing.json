@@ -1,0 +1,168 @@
+{
+ "voice": "pm_alex",
+ "speed": 1.06,
+ "sr": 24000,
+ "lines": [
+  {
+   "id": "01",
+   "text": "Ele nunca perdeu uma luta.",
+   "dur": 1.539,
+   "pause": 0.28,
+   "start": 0.0,
+   "words": [
+    "Ele",
+    "nunca",
+    "perdeu",
+    "uma",
+    "luta."
+   ],
+   "synth_s": 1.35
+  },
+  {
+   "id": "02",
+   "text": "Nem uma.",
+   "dur": 0.721,
+   "pause": 0.3,
+   "start": 1.819,
+   "words": [
+    "Nem",
+    "uma."
+   ],
+   "synth_s": 0.7
+  },
+  {
+   "id": "03",
+   "text": "E não é porque ele bate mais forte.",
+   "dur": 2.009,
+   "pause": 0.26,
+   "start": 2.84,
+   "words": [
+    "E",
+    "não",
+    "é",
+    "porque",
+    "ele",
+    "bate",
+    "mais",
+    "forte."
+   ],
+   "synth_s": 1.61
+  },
+  {
+   "id": "04",
+   "text": "É porque ele sabe lutar com todos.",
+   "dur": 1.989,
+   "pause": 0.3,
+   "start": 5.109,
+   "words": [
+    "É",
+    "porque",
+    "ele",
+    "sabe",
+    "lutar",
+    "com",
+    "todos."
+   ],
+   "synth_s": 1.54
+  },
+  {
+   "id": "05",
+   "text": "Cada adversário entrega um jeito.",
+   "dur": 2.02,
+   "pause": 0.24,
+   "start": 7.398,
+   "words": [
+    "Cada",
+    "adversário",
+    "entrega",
+    "um",
+    "jeito."
+   ],
+   "synth_s": 1.72
+  },
+  {
+   "id": "06",
+   "text": "Ele copia. Na hora.",
+   "dur": 1.253,
+   "pause": 0.28,
+   "start": 9.658,
+   "words": [
+    "Ele",
+    "copia.",
+    "Na",
+    "hora."
+   ],
+   "synth_s": 1.06
+  },
+  {
+   "id": "07",
+   "text": "Sete lutas. Sete estilos. Zero derrotas.",
+   "dur": 2.401,
+   "pause": 0.34,
+   "start": 11.191,
+   "words": [
+    "Sete",
+    "lutas.",
+    "Sete",
+    "estilos.",
+    "Zero",
+    "derrotas."
+   ],
+   "synth_s": 1.92
+  },
+  {
+   "id": "08",
+   "text": "Mas tem um cara que ele nunca conseguiu copiar.",
+   "dur": 2.616,
+   "pause": 0.3,
+   "start": 13.931,
+   "words": [
+    "Mas",
+    "tem",
+    "um",
+    "cara",
+    "que",
+    "ele",
+    "nunca",
+    "conseguiu",
+    "copiar."
+   ],
+   "synth_s": 2.19
+  },
+  {
+   "id": "09",
+   "text": "Ele mesmo.",
+   "dur": 0.81,
+   "pause": 0.36,
+   "start": 16.847,
+   "words": [
+    "Ele",
+    "mesmo."
+   ],
+   "synth_s": 0.79
+  },
+  {
+   "id": "10",
+   "text": "Então me diz: quem você é, quando não pode ser mais ninguém?",
+   "dur": 3.295,
+   "pause": 0.6,
+   "start": 18.017,
+   "words": [
+    "Então",
+    "me",
+    "diz",
+    "quem",
+    "você",
+    "é",
+    "quando",
+    "não",
+    "pode",
+    "ser",
+    "mais",
+    "ninguém?"
+   ],
+   "synth_s": 2.66
+  }
+ ],
+ "vo_end": 21.912
+}

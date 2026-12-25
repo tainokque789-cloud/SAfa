@@ -1,0 +1,11 @@
+# ambientes (recriáveis via uv)
+.venv/
+.venv-asr/
+.venv-tts/
+# artefatos gerados (regeneráveis: film.py all / encode.py)
+seq/
+frames/
+draft/
+__pycache__/
+*.pyc
+build/render.log

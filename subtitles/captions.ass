@@ -1,0 +1,33 @@
+[Script Info]
+Title: O Menino que Sabia Lutar com Todos
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,64,&H0000E63B,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,1,0,1,5,2,2,60,60,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.30,0:00:00.68,Default,,0,0,0,,{\kf14}Ele {\kf32}nunca
+Dialogue: 0,0:00:00.68,0:00:01.80,Default,,0,0,0,,{\kf52}perdeu {\kf14}uma {\kf46}luta
+Dialogue: 0,0:00:02.48,0:00:02.92,Default,,0,0,0,,{\kf27}Nem {\kf17}uma
+Dialogue: 0,0:00:03.14,0:00:03.82,Default,,0,0,0,,{\kf8}E {\kf10}não {\kf14}é {\kf44}porque
+Dialogue: 0,0:00:03.82,0:00:05.02,Default,,0,0,0,,{\kf14}ele {\kf18}bate {\kf34}mais {\kf54}forte
+Dialogue: 0,0:00:05.41,0:00:05.95,Default,,0,0,0,,{\kf8}É {\kf32}porque {\kf22}ele
+Dialogue: 0,0:00:05.95,0:00:07.19,Default,,0,0,0,,{\kf26}sabe {\kf38}lutar {\kf20}com {\kf40}todos
+Dialogue: 0,0:00:07.70,0:00:08.60,Default,,0,0,0,,{\kf22}Cada {\kf68}adversário
+Dialogue: 0,0:00:08.62,0:00:09.64,Default,,0,0,0,,{\kf56}entrega {\kf8}um {\kf38}jeito
+Dialogue: 0,0:00:10.28,0:00:11.06,Default,,0,0,0,,{\kf25}Ele {\kf7}copia {\kf18}Na {\kf28}hora
+Dialogue: 0,0:00:11.49,0:00:12.37,Default,,0,0,0,,{\kf16}Sete {\kf60}lutas {\kf20}Sete
+Dialogue: 0,0:00:12.37,0:00:13.89,Default,,0,0,0,,{\kf54}estilos {\kf30}Zero {\kf68}derrotas
+Dialogue: 0,0:00:14.23,0:00:15.05,Default,,0,0,0,,{\kf12}Mas {\kf22}tem {\kf18}um {\kf38}cara
+Dialogue: 0,0:00:15.05,0:00:16.27,Default,,0,0,0,,{\kf22}que {\kf12}ele {\kf28}nunca {\kf68}conseguiu
+Dialogue: 0,0:00:16.27,0:00:16.79,Default,,0,0,0,,{\kf52}copiar
+Dialogue: 0,0:00:17.15,0:00:17.81,Default,,0,0,0,,{\kf16}Ele {\kf50}mesmo
+Dialogue: 0,0:00:18.32,0:00:19.40,Default,,0,0,0,,{\kf26}Então {\kf18}me {\kf36}diz: {\kf36}quem
+Dialogue: 0,0:00:19.40,0:00:20.30,Default,,0,0,0,,{\kf38}você {\kf16}é {\kf20}quando {\kf24}não
+Dialogue: 0,0:00:20.30,0:00:21.40,Default,,0,0,0,,{\kf28}pode {\kf18}ser {\kf26}mais {\kf38}ninguém?
