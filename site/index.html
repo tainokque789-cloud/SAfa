@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Menino que Sabia Lutar com Todos</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 800px at 50% 20%, #1b1b24 0%, #0b0b10 70%);
+    color: #f2f2f5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 28px 16px 20px;
+  }
+  h1 {
+    font-size: clamp(22px, 4vw, 34px); font-weight: 800; letter-spacing: .2px;
+    text-align: center; text-shadow: 0 2px 18px rgba(0,0,0,.6);
+  }
+  h1 .accent { color: #ff4757; }
+  .sub {
+    margin-top: 6px; font-size: 14px; color: #a8a8b5; text-align: center;
+  }
+  .player {
+    margin-top: 22px;
+    height: min(76vh, 880px);
+    aspect-ratio: 9 / 16;
+    max-width: 94vw;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08);
+    background: #000;
+  }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+  .controls-row { margin-top: 16px; display: flex; gap: 10px; align-items: center; }
+  button {
+    appearance: none; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.07); color: #fff;
+    padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: background .15s ease;
+  }
+  button:hover { background: rgba(255,255,255,.16); }
+  .hint { margin-top: 14px; font-size: 13px; color: #8a8a98; text-align: center; }
+  .hint b { color: #d7d7e0; }
+</style>
+</head>
+<body>
+  <h1>O Menino que Sabia Lutar <span class="accent">com Todos</span></h1>
+  <p class="sub">Animação 3D · 1080×1920 · 22,8 s · Blender/Cycles (CPU)</p>
+
+  <div class="player">
+    <video id="v" src="video.mp4" poster="poster.png" controls autoplay muted loop playsinline preload="auto"></video>
+  </div>
+
+  <div class="controls-row">
+    <button id="btnSound" type="button">🔊 Ligar o som</button>
+    <button id="btnRestart" type="button">↺ Voltar ao início</button>
+  </div>
+
+  <p class="hint">O vídeo roda em <b>loop</b>: o final emenda no começo. Use o botão para ligar o som e ouvir a narração.</p>
+
+<script>
+  const v = document.getElementById('v');
+  const btnSound = document.getElementById('btnSound');
+  btnSound.addEventListener('click', () => {
+    v.muted = !v.muted;
+    if (!v.muted) { v.play().catch(() => {}); }
+    btnSound.textContent = v.muted ? '🔊 Ligar o som' : '🔇 Desligar o som';
+  });
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    v.currentTime = 0; v.play().catch(() => {});
+  });
+  v.addEventListener('volumechange', () => {
+    btnSound.textContent = v.muted ? '🔊 Ligar o som' : '🔇 Desligar o som';
+  });
+</script>
+</body>
+</html>
