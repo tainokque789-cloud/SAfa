@@ -1,0 +1,570 @@
+{
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_s": 24.0,
+    "frames": 720,
+    "codec_video": "h264",
+    "pix_fmt": "yuv420p",
+    "codec_audio": "aac",
+    "safe_zones_px": {
+      "top": 150,
+      "bottom": 320,
+      "right": 140
+    },
+    "caption_band_px": {
+      "x_center": 470,
+      "y_min": 500,
+      "y_max": 1500
+    }
+  },
+  "world_axes": "X=dir, Y=cima (pes=0), Z=fundo (camera em Z negativo)",
+  "metrics": {
+    "total_words": 69,
+    "wpm": 172.5,
+    "wpm_target": 160,
+    "hook_wps": 3.0,
+    "hook_range_wps": [
+      2.76,
+      3.4
+    ],
+    "rehook_window_s": [
+      10,
+      15
+    ],
+    "rehook_at_s": 12.0,
+    "pattern_interrupts_s": [
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21
+    ]
+  },
+  "global_numeric_vars": {
+    "ball_radius_m": 0.16,
+    "jar_height_m": 2.0,
+    "emperor_height_m": 1.85,
+    "guard_height_m": 1.8,
+    "gravity_m_s2": 9.8,
+    "glow_max": 0.9
+  },
+  "scenes": [
+    {
+      "id": "scene_01",
+      "t_start": 0.0,
+      "t_end": 6.0,
+      "location": "salao imperial, plano em camadas",
+      "camera": {
+        "pos_start": [
+          0.2,
+          1.75,
+          -9.2
+        ],
+        "pos_end": [
+          0.9,
+          1.9,
+          -8.2
+        ],
+        "look_at": [
+          0.2,
+          1.35,
+          1.2
+        ],
+        "fov_deg": 42,
+        "move": "dolly-in suave"
+      },
+      "characters": [
+        {
+          "name": "imperador",
+          "color_robe": [
+            126,
+            58,
+            242
+          ],
+          "pos_xyz": [
+            -1.25,
+            0,
+            0.4
+          ],
+          "facing_deg": 25,
+          "action": "aponta p/ jarro (PAYOFF apos 1.5s)",
+          "expr": "surpreso"
+        },
+        {
+          "name": "guarda_esq",
+          "color_robe": [
+            150,
+            60,
+            60
+          ],
+          "pos_xyz": [
+            -3.0,
+            0,
+            2.0
+          ],
+          "facing_deg": 60,
+          "action": "lança ereta",
+          "expr": "serio"
+        },
+        {
+          "name": "guarda_dir",
+          "color_robe": [
+            150,
+            60,
+            60
+          ],
+          "pos_xyz": [
+            3.1,
+            0,
+            2.2
+          ],
+          "facing_deg": -50,
+          "action": "aponta",
+          "expr": "serio"
+        }
+      ],
+      "props": [
+        {
+          "name": "jarro_bronze",
+          "pos_xyz": [
+            1.35,
+            0.52,
+            2.4
+          ],
+          "size_m": [
+            1.44,
+            2.0,
+            1.44
+          ]
+        },
+        {
+          "name": "dragoes_dourados",
+          "count": 13,
+          "around": "jarro",
+          "pos_xyz": [
+            1.9,
+            2.2,
+            2.8
+          ]
+        },
+        {
+          "name": "bola_dourada",
+          "pos_xyz_start": [
+            1.35,
+            2.28,
+            2.12
+          ],
+          "pos_xyz_end": [
+            1.9,
+            1.55,
+            2.8
+          ],
+          "numeric": "voa p/ boca do dragao 0.8-2.2s"
+        },
+        {
+          "name": "trono_fundo",
+          "pos_xyz": [
+            0,
+            0,
+            7.5
+          ]
+        },
+        {
+          "name": "colunas",
+          "count": 6,
+          "pos_xyz": [
+            -4.2,
+            0,
+            5.5
+          ]
+        },
+        {
+          "name": "primeiro_plano",
+          "colunas_escuras": [
+            [
+              -4.8,
+              -1.5
+            ],
+            [
+              4.8,
+              -1.5
+            ]
+          ]
+        }
+      ],
+      "caption": "Ele pôs a bola na boca do 13º dragão.",
+      "caption2": "O vaso valia mais que o palácio inteiro, dizem."
+    },
+    {
+      "id": "scene_02",
+      "t_start": 6.0,
+      "t_end": 12.0,
+      "location": "jarro sobre fosso, corte em volta",
+      "camera": {
+        "pos_start": [
+          0.0,
+          2.6,
+          -8.0
+        ],
+        "pos_end": [
+          -1.5,
+          1.6,
+          -6.0
+        ],
+        "look_at": [
+          0,
+          1.2,
+          2.0
+        ],
+        "fov_deg": 46,
+        "move": "subida + pan esq"
+      },
+      "characters": [
+        {
+          "name": "imperador",
+          "color_robe": [
+            126,
+            58,
+            242
+          ],
+          "pos_xyz": [
+            -1.35,
+            0,
+            -0.4
+          ],
+          "facing_deg": 0,
+          "action": "braços abertos (reacao)",
+          "expr": "tenso"
+        },
+        {
+          "name": "conselheiro",
+          "color_robe": [
+            40,
+            120,
+            200
+          ],
+          "pos_xyz": [
+            -2.6,
+            0,
+            1.5
+          ],
+          "facing_deg": 35,
+          "action": "cabeça baixa, passo recua",
+          "expr": "medo"
+        },
+        {
+          "name": "conselheiro2",
+          "color_robe": [
+            180,
+            140,
+            40
+          ],
+          "pos_xyz": [
+            2.6,
+            0,
+            1.5
+          ],
+          "facing_deg": -35,
+          "action": "aponta p/ fosso",
+          "expr": "medo"
+        }
+      ],
+      "props": [
+        {
+          "name": "jarro_bronze",
+          "pos_xyz": [
+            0.85,
+            1.15,
+            3.0
+          ],
+          "size_m": [
+            1.56,
+            2.2,
+            1.56
+          ]
+        },
+        {
+          "name": "fosso_fogo",
+          "pos_xyz": [
+            0,
+            -0.2,
+            3.0
+          ],
+          "numeric": "chamas oscilam sen(t*7)*0.15"
+        },
+        {
+          "name": "bola_dourada",
+          "pos_xyz_start": [
+            0,
+            3.6,
+            3.0
+          ],
+          "pos_xyz_end": [
+            0,
+            1.9,
+            3.0
+          ],
+          "numeric": "queda 9.5-11.0s, y=g(t)"
+        },
+        {
+          "name": "dragoes_dourados",
+          "count": 8,
+          "around": "jarro"
+        }
+      ],
+      "caption": "Se caísse, oito dragões jogavam o vaso no fogo.",
+      "caption2": "O exército podia correr. Não salvava nada."
+    },
+    {
+      "id": "scene_03",
+      "t_start": 12.0,
+      "t_end": 18.0,
+      "location": "close imperador / reaccao da corte (RE-GANCHO)",
+      "camera": {
+        "pos_start": [
+          0.4,
+          1.5,
+          -4.2
+        ],
+        "pos_end": [
+          -0.8,
+          1.4,
+          -5.0
+        ],
+        "look_at": [
+          0,
+          1.3,
+          0
+        ],
+        "fov_deg": 38,
+        "move": "close-up, shake leve 12.0-12.4s"
+      },
+      "characters": [
+        {
+          "name": "imperador",
+          "color_robe": [
+            126,
+            58,
+            242
+          ],
+          "pos_xyz": [
+            0,
+            0,
+            0
+          ],
+          "facing_deg": 0,
+          "action": "12-15s: choque; 15-18s: ri de barriga (balanco)",
+          "expr": "choque->riso"
+        },
+        {
+          "name": "corte_esq",
+          "color_robe": [
+            200,
+            80,
+            80
+          ],
+          "pos_xyz": [
+            -2.4,
+            0,
+            1.8
+          ],
+          "facing_deg": 30,
+          "action": "aponta e ri 15-18s",
+          "expr": "riso"
+        },
+        {
+          "name": "corte_dir",
+          "color_robe": [
+            60,
+            160,
+            120
+          ],
+          "pos_xyz": [
+            2.4,
+            0,
+            1.8
+          ],
+          "facing_deg": -30,
+          "action": "dobra-se de rir 15-18s",
+          "expr": "riso"
+        }
+      ],
+      "props": [
+        {
+          "name": "jarro_bronze",
+          "pos_xyz": [
+            -1.72,
+            0,
+            3.7
+          ],
+          "size_m": [
+            1.24,
+            2.05,
+            1.24
+          ]
+        },
+        {
+          "name": "bola_na_boca",
+          "pos_xyz": [
+            -2.2,
+            1.9,
+            2.5
+          ],
+          "numeric": "glow pulsa 12-13s, depois apaga"
+        },
+        {
+          "name": "trono_fundo",
+          "pos_xyz": [
+            0,
+            0,
+            7.0
+          ]
+        },
+        {
+          "name": "cortinados_vermelhos",
+          "pos_xyz": [
+            [
+              -3.5,
+              2.5,
+              7.2
+            ],
+            [
+              3.5,
+              2.5,
+              7.2
+            ]
+          ]
+        }
+      ],
+      "caption": "Mas aos onze minutos... a bola caiu. E nada aconteceu.",
+      "caption2": "Silêncio. A corte inteira riu, riu, riu."
+    },
+    {
+      "id": "scene_04",
+      "t_start": 18.0,
+      "t_end": 24.0,
+      "location": "muralhas ao entardecer -> volta ao salao (LOOP)",
+      "camera": {
+        "pos_start": [
+          0.1,
+          1.9,
+          -8.6
+        ],
+        "pos_end": [
+          0.2,
+          1.75,
+          -9.2
+        ],
+        "look_at": [
+          0.8,
+          1.4,
+          1.5
+        ],
+        "fov_deg": 42,
+        "move": "wide 18-21s, retorna a camera inicial 22.5-24s"
+      },
+      "characters": [
+        {
+          "name": "imperador",
+          "color_robe": [
+            126,
+            58,
+            242
+          ],
+          "pos_xyz": [
+            -1.4,
+            0,
+            0.5
+          ],
+          "facing_deg": 25,
+          "action": "18-21s: arremessa jarro; 23.5-24s: pose inicial (aponta)",
+          "expr": "ironia->surpreso"
+        },
+        {
+          "name": "guarda_esq",
+          "color_robe": [
+            150,
+            60,
+            60
+          ],
+          "pos_xyz": [
+            -3.0,
+            0,
+            2.0
+          ],
+          "facing_deg": 60,
+          "action": "observa voo do jarro",
+          "expr": "serio"
+        },
+        {
+          "name": "guarda_dir",
+          "color_robe": [
+            150,
+            60,
+            60
+          ],
+          "pos_xyz": [
+            3.1,
+            0,
+            2.2
+          ],
+          "facing_deg": -50,
+          "action": "observa voo do jarro",
+          "expr": "serio"
+        }
+      ],
+      "props": [
+        {
+          "name": "muralha_fundo",
+          "pos_xyz": [
+            0,
+            0,
+            8.0
+          ]
+        },
+        {
+          "name": "portao",
+          "pos_xyz": [
+            0,
+            0,
+            8.0
+          ]
+        },
+        {
+          "name": "jarro_bronze",
+          "pos_xyz_start": [
+            -0.5,
+            1.6,
+            0.8
+          ],
+          "pos_xyz_end": [
+            4.5,
+            0.8,
+            5.0
+          ],
+          "numeric": "arco parabolico 18.5-21s"
+        },
+        {
+          "name": "ceu_entardecer",
+          "pos_xyz": [
+            0,
+            5,
+            12
+          ]
+        }
+      ],
+      "caption": "Então jogaram o vaso para fora das muralhas.",
+      "caption2": "E ele pôs a bola na boca do dragão outra vez."
+    }
+  ],
+  "loop": {
+    "first_frame": "camera [0,1.7,-7.5], imperador aponta, bola na boca do drago",
+    "last_frame": "camera [0,1.7,-7.5], imperador aponta, bola na boca do drago (recomposta 23.5-24s)",
+    "last_line": "E ele pôs a bola na boca do dragão outra vez.",
+    "first_line": "Ele pôs a bola na boca do 13º dragão."
+  }
+}

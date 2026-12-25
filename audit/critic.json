@@ -1,0 +1,52 @@
+{
+  "papel": "Critico cego (sem historico de edicao): avalia apenas output/final_tiktok.mp4, audit/contact_sheet.jpg e medicoes",
+  "metodo_render": "D",
+  "metodo_audio": "D",
+  "notas_0_10": {
+    "silhueta_ancoragem": {
+      "nota": 8,
+      "evidencia": "stickmans articulados (ombro/cotovelo/joelho/tornozelo), sombra de contacto nos pes, pes em y=0 do mundo; jarro suspenso apenas na cena 2 (correntes visiveis)"
+    },
+    "detalhe_profundidade_cenario": {
+      "nota": 7,
+      "evidencia": "3 camadas: primeiro plano (colunas escuras), palco (palco075 tapete/trono/colunas), fundo (janelas em arco, cortinados, estandartes); variante muralhas c/ torres+portao; estilo low-poly chapado limita o detalhe fino"
+    },
+    "iluminacao_camera": {
+      "nota": 7,
+      "evidencia": "caixas/esferas sombreadas por 3 luzes (chave/preenchimento/borda), glow em bola/chamas/chandelier, 4 movimentos de camera + shake de re-gancho; sem sombras projetadas dinamicas reais"
+    },
+    "gancho_3s": {
+      "nota": 9,
+      "evidencia": "frame 0 ja mostra payoff (bola na boca do dragao) + texto '13o DRAGAO?!' + legenda; numero especifico nao-redondo (13o); gancho = 3,0 WPS (9 palavras/3s, faixa 2,76-3,4); sem saudacao inicial"
+    },
+    "safe_zones": {
+      "nota": 9,
+      "evidencia": "legenda x[110,830] (direita livre 250px>140), titulo y=172>150, progresso y[1568,1584]<1600 topo da zona de base; verificado no contact sheet"
+    },
+    "fluidez": {
+      "nota": 8,
+      "evidencia": "720 frames interpolados (camera/poses continuas), freezedetect trechos=0; cortes secos em 6/12/18s sao interrupcoes de padrao intencionais"
+    },
+    "audio_nao_robotico": {
+      "nota": 3,
+      "evidencia": "Metodo D: musica procedural + SFX, SEM narracao (TTS A/B/C falharam por chave/rede - logs em work/tts_log.txt). Nao e' voz robotica, mas tambem nao e' narracao: a informacao vai nas legendas. Constitution §3 proibe marcar PASS."
+    },
+    "loop_infinito": {
+      "nota": 9,
+      "evidencia": "MAD composicao frame0 x frame719 = 1.00/255 (mesma camera/pose/jarro/bola recompostos apos flash 23.0s); ultima frase religa a primeira ('...outra vez.')"
+    }
+  },
+  "media": 7.5,
+  "maior_lacuna": "audio_nao_robotico: narracao ausente (fallback D). O video funciona mudo com legendas, mas perde a camada de voz que sustenta retencao no TikTok.",
+  "acao_corretiva_minima": "diff minimo (sem re-renderizar): 1) em ambiente com rede para speech.platform.bing.com OU huggingface.co (ou com OPENAI_API_KEY): `bash scripts/tts_chain.sh` -> gera work/voice_edge.mp3 (B) ou work/voice_piper.wav (C); 2) ` .venv/bin/python scripts/make_audio.py` (detecta voice_piper.wav e mixa com ducking 0.35); 3) remux so o audio: `ffmpeg -i output/final_tiktok.mp4 -i work/audio_final.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k output/final_tiktok_voz.mp4`. Se for edge-tts(mp3): converter antes com `ffmpeg -i work/voice_edge.mp3 -ar 44100 work/voice_piper.wav`.",
+  "medicoes": {
+    "peak_db": -1.8,
+    "rms_db": -15.7,
+    "frames": 720,
+    "freezedetect_trechos": 0,
+    "loop_mad_composicao": 1.0,
+    "loop_mad_full": 3.62
+  },
+  "rodadas_gauntlet": "3 rodadas de correcao visual antes do render final (enquadramento 9:16, jarro/dragoes, tempos locais, fosso); nenhuma regressao de nota>=8 (catraca respeitada, ver memory-bank/learned-rules.md)",
+  "veredito": "APROVADO COM RESSALVA: video valido e publicavel (AC-1,2,4,5,7,8 PASS; AC-3 PASS peak; AC-6 PASS), pendencia unica = narracao neural (AC audio-voz) bloqueada por rede/chaves neste sandbox."
+}
