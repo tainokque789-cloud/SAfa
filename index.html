@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Vaso do Imperador — TikTok 1080×1920</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 800px at 50% -10%, #3b2a63 0%, #16121f 55%, #0c0a12 100%);
+    color: #f4eedd; min-height: 100vh;
+  }
+  header { text-align:center; padding: 28px 16px 6px; }
+  header h1 { font-size: clamp(26px, 5vw, 42px); letter-spacing: .5px; }
+  header h1 .gold { color:#f2c45c; }
+  header p { color:#cfc4a5; margin-top:8px; font-size: 15px; }
+  main { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; align-items:flex-start; padding: 22px 16px 40px; max-width: 1100px; margin: 0 auto; }
+  /* Moldura de celular 9:16 */
+  .phone {
+    width: min(380px, 92vw); aspect-ratio: 9/16;
+    border-radius: 34px; padding: 10px;
+    background: linear-gradient(160deg, #2b2736, #14121c);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 2px #3d3750;
+  }
+  .phone video {
+    width:100%; height:100%; object-fit: cover; display:block;
+    border-radius: 26px; background:#000;
+  }
+  .panel { flex: 1 1 300px; max-width: 480px; display:flex; flex-direction:column; gap:16px; }
+  .card {
+    background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10);
+    border-radius: 16px; padding: 18px 20px;
+  }
+  .card h2 { font-size:17px; margin-bottom:10px; color:#f2c45c; }
+  .card p, .card li { font-size:14.5px; line-height:1.55; color:#e8e0cb; }
+  .card ul { padding-left: 18px; }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; }
+  a.btn {
+    text-decoration:none; font-weight:700; font-size:15px;
+    padding: 12px 20px; border-radius: 999px; display:inline-block;
+  }
+  a.btn.primary { background:#f2c45c; color:#241a08; }
+  a.btn.ghost { border:1.5px solid #f2c45c; color:#f2c45c; }
+  .bar-row { display:flex; align-items:center; gap:10px; margin: 7px 0; font-size:13.5px; }
+  .bar-row .label { width: 150px; color:#ddd2b2; }
+  .bar { flex:1; height:10px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#b98a2e,#f2c45c); }
+  .bar-row .val { width:34px; text-align:right; font-weight:700; color:#f2c45c; }
+  .script p { margin-bottom:6px; }
+  .sheet { width:100%; border-radius:12px; border:1px solid rgba(255,255,255,.12); display:block; }
+  footer { text-align:center; color:#9b8f73; font-size:13px; padding: 0 16px 30px; }
+  .note { font-size:13px !important; color:#b7a982 !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>O Vaso do <span class="gold">Imperador</span></h1>
+  <p>Vídeo vertical TikTok • 1080×1920 • 30 fps • animação 3D de stickmans • 24s em loop infinito</p>
+</header>
+
+<main>
+  <div class="phone">
+    <video src="output/final_tiktok.mp4" poster="audit/contact_sheet.jpg"
+           controls loop playsinline preload="metadata"></video>
+  </div>
+
+  <div class="panel">
+    <div class="card">
+      <h2>▶ Assistir / baixar</h2>
+      <p style="margin-bottom:12px">Aperte o play no celular ao lado (com som). O último frame volta ao primeiro — loop perfeito para o TikTok.</p>
+      <div class="btns">
+        <a class="btn primary" href="output/final_tiktok.mp4" download="final_tiktok.mp4">⬇ Baixar final_tiktok.mp4 (7,5 MB)</a>
+        <a class="btn ghost" href="audit/contact_sheet.jpg" target="_blank" rel="noopener">Ver contact sheet</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Especificações validadas</h2>
+      <ul>
+        <li>1080×1920 (9:16) • 30 fps • 720 frames • H.264 yuv420p + AAC</li>
+        <li>Áudio: peak −1,8 dB (limite −1,0 dB ✅) • sem frames congelados</li>
+        <li>Legendas nas safe zones do TikTok (topo 150px / base 320px / direita 140px)</li>
+        <li>Gancho nos 3s: “a bola na boca do 13º dragão” • re-gancho aos 12s</li>
+      </ul>
+      <p class="note" style="margin-top:10px">Trilha atual = música + efeitos (Método D procedural). A narração neural falhou neste ambiente sem rede — as legendas carregam todo o roteiro. Como gerar a voz depois: ver <code>audit/critic.json</code> → <code>acao_corretiva_minima</code>.</p>
+    </div>
+
+    <div class="card">
+      <h2>🧑‍⚖️ Notas do Crítico cego</h2>
+      <div class="bar-row"><span class="label">Gancho (3s)</span><span class="bar"><i style="width:90%"></i></span><span class="val">9</span></div>
+      <div class="bar-row"><span class="label">Safe zones</span><span class="bar"><i style="width:90%"></i></span><span class="val">9</span></div>
+      <div class="bar-row"><span class="label">Loop infinito</span><span class="bar"><i style="width:90%"></i></span><span class="val">9</span></div>
+      <div class="bar-row"><span class="label">Silhueta/ancoragem</span><span class="bar"><i style="width:80%"></i></span><span class="val">8</span></div>
+      <div class="bar-row"><span class="label">Fluidez</span><span class="bar"><i style="width:80%"></i></span><span class="val">8</span></div>
+      <div class="bar-row"><span class="label">Cenário/profundidade</span><span class="bar"><i style="width:70%"></i></span><span class="val">7</span></div>
+      <div class="bar-row"><span class="label">Iluminação/câmera</span><span class="bar"><i style="width:70%"></i></span><span class="val">7</span></div>
+      <div class="bar-row"><span class="label">Áudio (voz)</span><span class="bar"><i style="width:30%"></i></span><span class="val">3</span></div>
+      <p class="note" style="margin-top:8px">Média 7,50/10 — única lacuna: narração (cadeia A→B→C falhou por rede; caiu para o Método D declarado).</p>
+    </div>
+
+    <div class="card script">
+      <h2>📜 Roteiro (24s)</h2>
+      <p>Ele pôs a bola na boca do 13º dragão.</p>
+      <p>O vaso valia mais que o palácio inteiro, dizem.</p>
+      <p>Se caísse, oito dragões jogavam o vaso no fogo.</p>
+      <p>O exército podia correr. Não salvava nada.</p>
+      <p>Mas aos onze minutos... a bola caiu. E nada aconteceu.</p>
+      <p>Silêncio. A corte inteira riu, riu, riu.</p>
+      <p>Então jogaram o vaso para fora das muralhas.</p>
+      <p>E ele pôs a bola na boca do dragão outra vez. ↺</p>
+    </div>
+
+    <div class="card">
+      <h2>🎞️ Bastidores — contact sheet (30 frames)</h2>
+      <img class="sheet" src="audit/contact_sheet.jpg" alt="Contact sheet com 30 frames do vídeo">
+    </div>
+  </div>
+</main>
+
+<footer>Projeto SAfa • Stickmans 3D procedurais (Python/Pillow + FFmpeg) • specs em <code>specs/</code> • auditoria em <code>audit/</code></footer>
+</body>
+</html>
