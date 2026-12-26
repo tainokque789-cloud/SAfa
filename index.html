@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NIPO — Vídeo Teste 3D TikTok</title>
+  <title>Mototáxi na chuva — Vídeo 3D TikTok 90s</title>
   <style>
     * { box-sizing: border-box; }
     :root {
       color-scheme: dark;
-      --bg: #0b0714;
+      --bg: #05080f;
       --panel: rgba(255,255,255,.08);
       --stroke: rgba(255,255,255,.16);
-      --text: #fff7ed;
-      --muted: #cbb9d6;
+      --text: #eef4ff;
+      --muted: #a9b8d0;
       --accent: #ffb347;
       --accent2: #7df9ff;
     }
@@ -22,10 +22,10 @@
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 15% 10%, rgba(255,140,66,.35), transparent 32rem),
-        radial-gradient(circle at 85% 15%, rgba(110,80,255,.38), transparent 34rem),
-        radial-gradient(circle at 50% 100%, rgba(46,196,182,.22), transparent 38rem),
-        linear-gradient(145deg, #0b0714, #1d1030 55%, #090610);
+        radial-gradient(circle at 15% 10%, rgba(255,140,66,.28), transparent 32rem),
+        radial-gradient(circle at 85% 15%, rgba(70,110,255,.32), transparent 34rem),
+        radial-gradient(circle at 50% 100%, rgba(46,196,182,.18), transparent 38rem),
+        linear-gradient(145deg, #05080f, #0d1526 55%, #04060c);
       overflow-x: hidden;
     }
     .wrap {
@@ -42,9 +42,9 @@
       aspect-ratio: 9 / 16;
       border-radius: clamp(1.4rem, 4vw, 2.4rem);
       padding: clamp(.45rem, 1.2vw, .75rem);
-      background: linear-gradient(160deg, #2b2139, #07050d 60%, #211832);
+      background: linear-gradient(160deg, #232b3d, #070a12 60%, #18202f);
       border: 1px solid rgba(255,255,255,.22);
-      box-shadow: 0 2rem 5rem rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35), 0 0 5rem rgba(255,159,67,.18);
+      box-shadow: 0 2rem 5rem rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35), 0 0 5rem rgba(255,159,67,.16);
       position: relative;
     }
     .phone::before {
@@ -141,7 +141,7 @@
       background: #000;
     }
     .sheet img { width: 100%; display: block; }
-    .hint { font-size: .88rem; color: #a995bd; margin-top: .8rem; }
+    .hint { font-size: .88rem; color: #8fa3c4; margin-top: .8rem; }
     @media (max-width: 880px) {
       .wrap { grid-template-columns: 1fr; justify-items: center; padding-top: 1rem; }
       .panel { width: min(92vw, 430px); }
@@ -156,38 +156,45 @@
 <body>
   <main class="wrap">
     <section class="phone" aria-label="Player do vídeo vertical">
-      <video src="output/final.mp4" controls autoplay muted loop playsinline preload="metadata"></video>
+      <video src="output/mototaxi.mp4" poster="output/contact_mototaxi.jpg" controls autoplay muted loop playsinline preload="metadata"></video>
     </section>
 
     <section class="panel">
-      <div class="badge">● Vídeo teste 3D</div>
-      <h1>NIPO <span>dançando</span> na ilha flutuante</h1>
-      <p>Vídeo vertical gerado por código com cenário rico, iluminação de 3 pontos, sombras, neblina, partículas, portal mágico, cascata, confetes e trilha sintetizada.</p>
+      <div class="badge">● Vídeo 3D · 90 segundos</div>
+      <h1>Mototáxi <span>na chuva</span></h1>
+      <p>História vertical gerada por código a partir da decupagem completa: capacete estendido, bateria em 2%, o intercomunicador que estala, a curva escura, a pá, o velório — e o “Graças a Deus!” final na igreja. Narração em português, chuva, trilha sombria e SFX por cena.</p>
 
       <div class="chips">
         <span class="chip">1080 × 1920</span>
         <span class="chip">9:16</span>
         <span class="chip">30 fps</span>
-        <span class="chip">15 segundos</span>
+        <span class="chip">90 segundos</span>
         <span class="chip">H.264 + AAC</span>
       </div>
 
       <div class="actions">
-        <a class="btn primary" href="output/final.mp4" download>⬇ Baixar MP4</a>
-        <a class="btn secondary" href="output/contact_sheet.jpg" target="_blank" rel="noreferrer">Ver folha de contato</a>
+        <a class="btn primary" href="output/mototaxi.mp4" download>⬇ Baixar MP4</a>
+        <a class="btn secondary" href="output/contact_mototaxi.jpg" target="_blank" rel="noreferrer">Ver folha de contato</a>
       </div>
 
       <div class="scenes">
-        <div class="scene"><b>0–1s</b><span>Entrada girando pelo ar</span></div>
-        <div class="scene"><b>1–6s</b><span>Dança com squash &amp; stretch</span></div>
-        <div class="scene"><b>6–9s</b><span>Cristal brilha e explode</span></div>
-        <div class="scene"><b>9–15s</b><span>Salto ao portal + confete final</span></div>
+        <div class="scene"><b>0–5s</b><span>Capacete estendido na chuva</span></div>
+        <div class="scene"><b>5–14s</b><span>Ônibus atrasado · bateria em 2%</span></div>
+        <div class="scene"><b>14–23s</b><span>Viseira riscada: o mundo vira túnel</span></div>
+        <div class="scene"><b>23–31s</b><span>A moto costura o trânsito</span></div>
+        <div class="scene"><b>31–38s</b><span>O intercomunicador estala</span></div>
+        <div class="scene"><b>38–48s</b><span>“Minha avó morreu.” — “Graças a Deus.”</span></div>
+        <div class="scene"><b>48–58s</b><span>“Ela me criou.” — “Acontece.”</span></div>
+        <div class="scene"><b>58–68s</b><span>Curva escura rumo ao mato</span></div>
+        <div class="scene"><b>68–77s</b><span>Ele puxa a pá · você ajuda a cavar</span></div>
+        <div class="scene"><b>77–85s</b><span>Criatividade no velório · capacete no caixão</span></div>
+        <div class="scene"><b>85–90s</b><span>A igreja grita “Graças a Deus!” · 5 estrelas</span></div>
       </div>
 
       <div class="sheet">
-        <img src="output/contact_sheet.jpg" alt="Folha de contato com 12 frames do vídeo" />
+        <img src="output/contact_mototaxi.jpg" alt="Folha de contato com os 11 momentos do vídeo" />
       </div>
-      <p class="hint">Dica: toque no vídeo para ativar o som. A folha de contato mostra os principais momentos em grade.</p>
+      <p class="hint">Dica: toque no vídeo para ativar o som. A folha de contato mostra os 11 momentos da história em grade.</p>
     </section>
   </main>
 </body>

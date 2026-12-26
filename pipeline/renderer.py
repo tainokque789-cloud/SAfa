@@ -279,7 +279,105 @@ class Renderer:
                 clipped.append(tuple(cc + (nn - cc) * f for cc, nn in zip(cur, nxt)))
         return clipped
 
+    def _fill_tri_flat(self, sx, sy, d, WP, NVt, Ut, mat, mode):
+        """Fast path for flat-shaded, untextured materials: one scalar shading
+        evaluation per triangle, constant fill over the covered pixels.
+        Shadow is sampled at the triangle centroid (fine for small tris)."""
+        buf = self.color_buf; dbuf = self.depth_buf
+        W, H = self.W, self.H
+        keys = 1.0 / d
+        x0 = int(max(0, np.floor(sx.min())))
+        x1 = int(min(W - 1, np.ceil(sx.max())))
+        y0 = int(max(0, np.floor(sy.min())))
+        y1 = int(min(H - 1, np.ceil(sy.max())))
+        if x1 < x0 or y1 < y0:
+            return
+        D = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sy[1] - sy[0]) * (sx[2] - sx[0])
+        if abs(D) < 1e-12:
+            return
+        ys = np.arange(y0, y1 + 1, dtype=np.float64)
+        xs = np.arange(x0, x1 + 1, dtype=np.float64)
+        dxg = xs[None, :] - sx[0]
+        dyg = ys[:, None] - sy[0]
+        l1 = (dxg * (sy[2] - sy[0]) - dyg * (sx[2] - sx[0])) / D
+        l2 = ((sx[1] - sx[0]) * dyg - (sy[1] - sy[0]) * dxg) / D
+        l0 = 1.0 - l1 - l2
+        inside = (l0 >= -1e-4) & (l1 >= -1e-4) & (l2 >= -1e-4)
+        if not inside.any():
+            return
+        key_interp = l0 * keys[0] + l1 * keys[1] + l2 * keys[2]
+        db_slice = dbuf[y0:y1 + 1, x0:x1 + 1]
+        win = inside & (key_interp > db_slice)
+        if not win.any():
+            return
+        # ---- scalar shading at centroid ----
+        Pw = (WP[0] + WP[1] + WP[2]) / 3.0
+        E1 = WP[1] - WP[0]; E2 = WP[2] - WP[0]
+        Nw = np.cross(E1, E2)
+        nl = float(np.sqrt(Nw @ Nw))
+        if nl < 1e-12:
+            Nw = NVt[0] @ self.view[:3, :3]
+            nl = float(np.sqrt(Nw @ Nw))
+            if nl < 1e-9:
+                return
+        Nw = Nw / nl
+        if float(Nw @ (self.cam_pos - Pw)) < 0 and not mat.double_sided:
+            Nw = -Nw
+        base = mat.color
+        upf = min(1.0, max(0.0, float(Nw[1]) * 0.5 + 0.5))
+        amb = (_AMB_GND * (1 - upf) + _AMB_SKY * upf) * 0.42
+        col = base * amb * (1 - mat.metalness * 0.7)
+        Vv = self.cam_pos - Pw
+        dl = float(np.sqrt(Vv @ Vv)) or 1e-9
+        Vv = Vv / dl
+        ndv = min(1.0, max(0.0, float(Nw @ Vv)))
+        F0 = 0.04 * (1 - mat.metalness) + base * mat.metalness
+        for li in self.lights:
+            L = li.dir
+            ndl_raw = float(Nw @ L)
+            if li.wrap > 0:
+                ndl = min(1.0, max(0.0, (ndl_raw + li.wrap) / (1 + li.wrap)))
+            else:
+                ndl = min(1.0, max(0.0, ndl_raw))
+            shadow = 1.0
+            if li.shadow:
+                shadow = float(self._shadow_factor(Pw[None, :], Nw[None, :], np.array([ndl_raw]))[0])
+            if li.is_rim:
+                att = min(1.0, max(0.0, ndl_raw))
+                fres = (1 - ndv) ** 3
+                col = col + li.color * (att * 0.5 + fres * 0.95) * shadow * (base * 0.85 + 0.18)
+                continue
+            col = col + base * (1 - mat.metalness) / np.pi * li.color * ndl * shadow
+            if (mat.roughness < 0.8 or mat.metalness > 0.0) and ndl > 0:
+                Hv = L + Vv
+                hl = float(np.sqrt(Hv @ Hv)) or 1e-9
+                Hv = Hv / hl
+                ndh = min(1.0, max(0.0, float(Nw @ Hv)))
+                a2 = min(1.0, max(1e-4, mat.roughness ** 2))
+                Dg = a2 / (np.pi * (ndh ** 2 * (a2 - 1) + 1) ** 2 + 1e-9)
+                k = a2 / 2
+                G = (ndv / max(ndv * (1 - k) + k, 1e-9)) * (max(ndl_raw, 0.0) / max(max(ndl_raw, 0.0) * (1 - k) + k, 1e-9))
+                F = F0 + (1 - F0) * (1 - ndh) ** 5
+                col = col + Dg * G * F / max(4 * ndv * max(ndl_raw, 0.0), 1e-6) * li.color * shadow
+        col = col + mat.emissive * mat.emissive_pulse
+        ff = 1.0 - float(np.exp(-((self.fog_density * dl) ** 2)))
+        col = col * (1 - ff) + self.fog_color * ff
+        if mode == 'transparent':
+            a = mat.alpha
+            sl = buf[y0:y1 + 1, x0:x1 + 1]
+            if mat.additive:
+                sl[win] = sl[win] + col * a
+            else:
+                sl[win] = col * a + sl[win] * (1 - a)
+        else:
+            db_slice[win] = key_interp[win]
+            buf[y0:y1 + 1, x0:x1 + 1][win] = col
+
     def _fill_tri(self, sx, sy, d, WP, NVt, Ut, mat, mode):
+        if (mode != 'shadow' and mat.flat and mat.map is None and mat.normal_map is None
+                and mat.alpha_map is None and mat.roughness_map is None and mat.emissive_map is None):
+            self._fill_tri_flat(sx, sy, d, WP, NVt, Ut, mat, mode)
+            return
         if mode == 'shadow':
             buf = self.sm; dbuf = self.sm_depth
             W = H = self.shadow_size
