@@ -1,277 +1,218 @@
-"""Procedural soundtrack for the 10 s test (CPU-only, no samples, no robotic TTS).
+"""Trilha procedural v2 — SFX urbanos limpos, CPU-only, sem TTS neural.
 
-Every cue is synthesized from oscillators and filtered noise (whoosh, impact bass,
-pop, chime, riser, hits, steps, shaker, sub drone) and mixed with a synthetic
-reverb, then loudness-normalised. Written for the MODO_TESTE_10S rule that keeps
-the test silent of narration while TTS neural engines are unreachable.
+TTS_NEURAL: INDISPONIVEL (edge-tts/piper bloqueados, espeak proibido) => em MODO_TESTE_10S
+usa-se SFX procedurais: passos em concreto, ambiência de rua, whoosh de corte,
+notificação suave, tap na tela e um sino discreto. Sem apito estridente, sem som
+espacial exagerado. Escrito em WAV 48 kHz stereo, 10.000 s, pico <= -1.0 dBFS.
 """
 import sys
+import wave
+
 import numpy as np
 from scipy import signal
 
 SR = 48000
 DUR = 10.0
 N = int(SR * DUR)
-rng = np.random.default_rng(1234)
+rng = np.random.default_rng(20251227)
 
 
-def _t(dur):
+def tt(dur):
     return np.arange(int(SR * dur)) / SR
 
 
-def env_ad(n, attack, decay, curve=2.0):
-    a = max(1, int(attack * SR))
+def add(buf, start, sig, gain=1.0):
+    i = int(start * SR)
+    if i >= len(buf):
+        return
+    n = min(len(sig), len(buf) - i)
+    buf[i:i + n] += sig[:n] * gain
+
+
+def envelope(n, attack=0.004, decay=0.9):
     e = np.ones(n)
-    e[:a] = np.linspace(0.0, 1.0, a) ** 0.6
-    tail = np.linspace(0.0, 1.0, max(1, n - a))
-    e[a:] = np.exp(-curve * 5.0 * tail)
+    a = max(1, int(attack * SR))
+    e[:a] = np.linspace(0.0, 1.0, a)
+    e[a:] = np.exp(-decay * np.linspace(0.0, 1.0, n - a) * 4.0)
     return e
 
 
-def bp(x, lo, hi, order=2):
-    b, a = signal.butter(order, [lo / (SR / 2), min(hi / (SR / 2), 0.99)], btype="band")
-    return signal.lfilter(b, a, x)
+def noise(n):
+    return rng.standard_normal(n)
 
 
-def lp(x, f, order=2):
-    b, a = signal.butter(order, f / (SR / 2), btype="low")
-    return signal.lfilter(b, a, x)
+def band(x, lo, hi, order=3):
+    sos = signal.butter(order, [lo / (SR / 2), hi / (SR / 2)], btype="band", output="sos")
+    return signal.sosfilt(sos, x)
 
 
-def hp(x, f, order=2):
-    b, a = signal.butter(order, f / (SR / 2), btype="high")
-    return signal.lfilter(b, a, x)
+def lowpass(x, fc, order=3):
+    sos = signal.butter(order, fc / (SR / 2), btype="low", output="sos")
+    return signal.sosfilt(sos, x)
 
 
-# ---------------------------------------------------------------- sound design
-def whoosh(dur=0.5, f0=380, f1=1900, gain=1.0, reverse=False, q=1.0):
+# ---------------------------------------------------------------- camadas
+def ambience():
+    """Rua ao longe: rumor grave + vento leve + folhagem (sem sirene/apito)."""
+    n = N
+    rumble = lowpass(noise(n), 120.0, 4) * 0.9
+    rumble += lowpass(noise(n), 60.0, 4) * 0.6
+    wind = band(noise(n), 260.0, 900.0, 2) * 0.10
+    sway = 0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * np.arange(n) / SR)
+    leaves = band(noise(n), 1300.0, 3400.0, 2) * 0.030 * sway
+    traffic = band(noise(n), 90.0, 240.0, 2) * 0.16 * (0.7 + 0.3 * np.sin(2 * np.pi * 0.07 * np.arange(n) / SR + 1.0))
+    mix = rumble * 0.22 + wind + leaves + traffic
+    # fade-in/out curtos
+    f = int(0.35 * SR)
+    mix[:f] *= np.linspace(0.0, 1.0, f)
+    mix[-f:] *= np.linspace(1.0, 0.0, f)
+    return mix
+
+
+def footstep(gain=1.0, tap_hard=True):
+    """Passo em concreto: transiente filtrado + corpo grave curto."""
+    dur = 0.17
     n = int(SR * dur)
-    noise = rng.standard_normal(n)
-    body = bp(noise, 240, 5200, 2)
-    # pitch sweep by non-uniform resampling
-    u = np.linspace(0, 1, n)
-    rate = np.geomspace(f0, f1, n) / 1000.0
-    pos = np.cumsum(rate / (SR / 1000.0) * q)
-    pos = (pos - pos.min()) / (pos.max() - pos.min() + 1e-9) * (n - 1)
-    swept = np.interp(pos, np.arange(n), body)
-    e = np.sin(np.pi * u) ** 1.6
-    if reverse:
-        e = e[::-1].copy()
-    s = swept * e * gain
-    return s / (np.max(np.abs(s)) + 1e-9)
+    t = tt(dur)
+    body = lowpass(noise(n), 420.0, 3) * np.exp(-38.0 * t)
+    heel = band(noise(n), 900.0, 4200.0, 2) * np.exp(-70.0 * t) * (0.55 if tap_hard else 0.35)
+    thump = np.sin(2 * np.pi * 82.0 * t) * np.exp(-30.0 * t) * 0.5
+    return (body * 0.55 + heel + thump) * gain
 
 
-def impact(dur=0.65, gain=1.0, f0=110, f1=42):
-    t = _t(dur)
-    f = f0 * (f1 / f0) ** (t / dur)
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    sub = np.sin(ph) * np.exp(-3.4 * t / dur)
-    sub = np.tanh(sub * 2.6) * 0.9
-    click = bp(rng.standard_normal(len(t)), 900, 7000) * np.exp(-90 * t) * 0.35
-    s = (sub + click) * gain
-    return s / (np.max(np.abs(s)) + 1e-9)
-
-
-def pop(dur=0.10, gain=1.0):
-    t = _t(dur)
-    f = 320 * (1100 / 320) ** (t / dur)
-    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-26 * t)
-    s += bp(rng.standard_normal(len(t)), 1200, 6000) * np.exp(-70 * t) * 0.18
-    s *= gain
-    return s / (np.max(np.abs(s)) + 1e-9)
-
-
-def chime(dur=1.0, base=880.0, gain=1.0, partials=((1, 1.0), (2, 0.45), (3, 0.22), (4.17, 0.12))):
-    t = _t(dur)
-    s = np.zeros(len(t))
-    for mult, amp in partials:
-        f = base * mult * (1 + 0.0009 * mult)
-        s += amp * np.sin(2 * np.pi * f * t + rng.random()) * np.exp(-(2.0 + mult) * t / dur * 2.2)
-    s *= gain
-    return s / (np.max(np.abs(s)) + 1e-9)
-
-
-def riser(dur=1.6, gain=1.0, f0=180, f1=2200):
+def whoosh(dur=0.42, gain=1.0):
+    """Whoosh de corte de câmera: ruído com varredura de banda e curva suave."""
     n = int(SR * dur)
-    t = np.arange(n) / SR
-    u = t / dur
-    noise = rng.standard_normal(n)
-    body = bp(noise, 300, 8000)
-    rate = np.geomspace(0.35, 3.4, n)
-    pos = np.cumsum(rate) % (n - 1)
-    s = np.interp(pos, np.arange(n), body) * (u ** 2.0)
-    tone = np.sin(2 * np.pi * np.cumsum(np.geomspace(f0, f1, n)) / SR) * (u ** 2.2) * 0.35
-    s = s + tone
-    s *= gain
-    return s / (np.max(np.abs(s)) + 1e-9)
+    t = tt(dur)
+    x = noise(n)
+    swept = np.zeros(n)
+    # 3 bandas com peso cruzado -> sensação de varredura sem ficar "espacial"
+    for lo, hi, w in ((200, 700, 1.0), (700, 2000, 0.75), (2000, 5200, 0.35)):
+        b = band(x, lo, hi, 2)
+        env = np.exp(-((t - dur * 0.45) ** 2) / (2 * (dur * 0.22) ** 2))
+        swept += b * env * w
+    return swept * 0.20 * gain
 
 
-def hit(dur=0.35, gain=1.0):
-    t = _t(dur)
-    k = np.sin(2 * np.pi * np.cumsum(70 * (0.55 ** (t / dur))) / SR) * np.exp(-16 * t)
-    body = bp(rng.standard_normal(len(t)), 200, 4200) * np.exp(-24 * t) * 0.5
-    s = (np.tanh(k * 1.8) + body) * gain
-    return s / (np.max(np.abs(s)) + 1e-9)
+def notification(gain=1.0):
+    """Notificação discreta de celular: 2 bips curtos e macios."""
+    out = np.zeros(int(SR * 0.42))
+    for k, (f0, st) in enumerate(((784.0, 0.0), (1046.5, 0.10))):
+        t = tt(0.22)
+        blip = (np.sin(2 * np.pi * f0 * t) * 0.6 + np.sin(2 * np.pi * f0 * 2 * t) * 0.12)
+        blip *= envelope(len(t), 0.005, 1.05)
+        add(out, st, blip, 1.0)
+    return lowpass(out, 6000.0, 2) * 0.30 * gain
 
 
-def step(dur=0.16, gain=1.0, tone=95.0):
-    t = _t(dur)
-    s = np.sin(2 * np.pi * tone * t) * np.exp(-30 * t) * 0.8
-    s += bp(rng.standard_normal(len(t)), 600, 4500) * np.exp(-45 * t) * 0.4
-    s *= gain
-    return s / (np.max(np.abs(s)) + 1e-9)
+def tap(gain=1.0):
+    t = tt(0.09)
+    s = band(noise(len(t)), 1500.0, 6000.0, 2) * np.exp(-90.0 * t)
+    s += np.sin(2 * np.pi * 1650.0 * t) * np.exp(-70.0 * t) * 0.3
+    return s * 0.22 * gain
 
 
-def shaker(dur=0.07, gain=1.0):
-    t = _t(dur)
-    s = hp(rng.standard_normal(len(t)), 5500) * np.exp(-55 * t)
-    s *= gain
-    return s / (np.max(np.abs(s)) + 1e-9)
+def chime(gain=1.0):
+    """Sino discreto (shot 3): parciais harmônicos suaves, sem brilho agressivo."""
+    t = tt(1.35)
+    f = 523.25
+    s = (np.sin(2 * np.pi * f * t) * 1.0 +
+         np.sin(2 * np.pi * f * 2.01 * t) * 0.30 +
+         np.sin(2 * np.pi * f * 2.99 * t) * 0.12)
+    s *= np.exp(-2.6 * t)
+    s[: int(0.006 * SR)] *= np.linspace(0.0, 1.0, int(0.006 * SR))
+    return s * 0.16 * gain
 
 
-def sparkle(dur=0.9, gain=1.0, base=1760.0):
-    parts = []
-    for k in range(5):
-        f = base * (1 + 0.26 * k)
-        t = _t(dur)
-        parts.append(np.sin(2 * np.pi * f * t) * np.exp(-(3 + k) * t / dur) * (0.6 ** k))
-    s = np.sum(parts, axis=0) * gain
-    return s / (np.max(np.abs(s)) + 1e-9)
+def impact(gain=1.0):
+    """Impacto seco e macio (freio/parada do Lucas)."""
+    t = tt(0.30)
+    s = lowpass(noise(len(t)), 260.0, 3) * np.exp(-26.0 * t)
+    s += np.sin(2 * np.pi * 62.0 * t) * np.exp(-20.0 * t) * 0.5
+    return s * 0.36 * gain
 
 
-def drone(dur=DUR, gain=0.22):
-    t = _t(dur)
-    s = np.zeros(len(t))
-    for f, a in ((55.0, 1.0), (82.41, 0.55), (110.0, 0.30), (164.8, 0.12)):
-        s += a * np.sin(2 * np.pi * f * t + rng.random() * 6.28)
-    s *= 0.6 + 0.4 * np.sin(2 * np.pi * 0.09 * t)
-    wind = lp(rng.standard_normal(len(t)), 700) * 0.35
-    wind *= 0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * t + 1.1)
-    s = s + wind
-    s *= gain
-    return s
+def reverb(x, wet=0.16, decay=0.55):
+    """Reverb sintético curto (convolução com IR de ruído decaído)."""
+    n_ir = int(SR * decay)
+    ir = rng.standard_normal(n_ir) * np.exp(-4.2 * np.linspace(0.0, 1.0, n_ir))
+    ir = lowpass(ir, 5200.0, 2)
+    ir /= np.abs(ir).sum() / 8.0
+    y = signal.fftconvolve(x, ir, mode="full")[: len(x)]
+    return x * (1.0 - wet) + y * wet
 
 
-# ---------------------------------------------------------------- mixing
-class Mix:
-    def __init__(self, dur=DUR):
-        self.n = int(SR * dur)
-        self.l = np.zeros(self.n)
-        self.r = np.zeros(self.n)
+def main(path="output/sfx.wav"):
+    left = np.zeros(N)
+    right = np.zeros(N)
 
-    def add(self, sig, t, gain=1.0, pan=0.0):
-        i = int(t * SR)
-        if i >= self.n:
-            return
-        sig = sig * gain
-        m = min(len(sig), self.n - i)
-        pl = np.sqrt(0.5 * (1 - pan)) * np.sqrt(2) * 0.7071
-        pr = np.sqrt(0.5 * (1 + pan)) * np.sqrt(2) * 0.7071
-        self.l[i:i + m] += sig[:m] * pl
-        self.r[i:i + m] += sig[:m] * pr
+    amb = ambience()
+    pan = 0.5 + 0.12 * np.sin(2 * np.pi * 0.09 * np.arange(N) / SR)
+    left += amb * (1.0 - pan) * 1.35
+    right += amb * pan * 1.35
 
-    def stereo(self):
-        return np.stack([self.l, self.r], axis=1)
+    # --- passos: Lucas caminha 0.00-1.15 s (freq 1.95 -> passo a cada 0.256 s)
+    steps = [0.02, 0.278, 0.536, 0.794, 1.052, 1.20, 1.30]
+    for k, st in enumerate(steps):
+        g = 0.85 if k < 5 else 0.5
+        s = footstep(gain=g)
+        # alternância suave de panorama (pé esquerdo/direito)
+        p = 0.5 + (0.10 if k % 2 == 0 else -0.10)
+        add(left, st, s, 1.0 - p)
+        add(right, st, s, p)
+    # Bia entra e para (2.2-3.3): 4 passos mais leves, panorâmica à direita
+    for k, st in enumerate((2.30, 2.62, 2.94, 3.26)):
+        s = footstep(gain=0.55, tap_hard=False)
+        add(left, st, s, 0.35)
+        add(right, st, s, 0.65)
 
+    # --- whoosh discreto em cada corte + entrada
+    for (t0, g) in ((0.0, 0.55), (2.20, 0.75), (4.80, 0.75), (7.60, 0.7)):
+        w = whoosh(0.42, gain=g)
+        add(left, max(0.0, t0 - 0.18), w, 1.0)
+        add(right, max(0.0, t0 - 0.18), w, 0.9)
 
-def reverb_stereo(x, dur=1.15, mix=0.28, predelay=0.012):
-    """Convolution reverb with a synthetic stereo impulse response."""
-    n_ir = int(SR * dur)
-    t = np.arange(n_ir) / SR
-    irs = []
-    for ch in range(2):
-        ir = rng.standard_normal(n_ir) * np.exp(-(t / (dur * 0.32)) ** 1.2)
-        ir = lp(ir, 6200)
-        ir = hp(ir, 180)
-        ir[int(predelay * SR):] += 0.0
-        ir /= np.sqrt(np.sum(ir ** 2)) + 1e-9
-        irs.append(ir)
-    out = np.stack([signal.fftconvolve(x[:, c], irs[c])[:len(x)] for c in range(2)], axis=1)
-    return x * (1 - mix) + out * mix * 1.6
+    # --- celular: notificação (ele vê a tela) + tap para apontar
+    nb = notification(1.0)
+    add(left, 1.62, nb, 0.8)
+    add(right, 1.64, nb, 0.9)
+    add(left, 3.34, tap(), 0.9)
+    add(right, 3.34, tap(), 0.7)
+    add(left, 4.10, tap(0.7), 0.6)
+    add(right, 4.10, tap(0.7), 0.8)
 
+    # --- impacto seco na freada
+    im = impact()
+    add(left, 1.14, im, 0.85)
+    add(right, 1.15, im, 0.85)
 
-def soft_limit(x, ceiling=0.89):
-    x = np.tanh(x * 1.05) * ceiling
-    return x
+    # --- sino discreto no plano 3
+    ch = chime()
+    add(left, 5.85, ch, 0.75)
+    add(right, 5.90, ch, 0.75)
 
+    left = reverb(left, wet=0.15)
+    right = reverb(right, wet=0.17)
 
-def build():
-    m = Mix()
-    # ambient bed
-    d = drone(gain=0.20)
-    m.add(d, 0.0, 0.55, 0.0)
-    m.add(lp(rng.standard_normal(int(SR * DUR)), 1200) * 0.010, 0.0, 1.0, 0.25)
-    m.add(lp(rng.standard_normal(int(SR * DUR)), 1200) * 0.010, 0.0, 1.0, -0.25)
+    mix = np.stack([left, right], axis=1)
+    # normalização: pico em -1.6 dBFS (margem para o AAC)
+    peak = np.max(np.abs(mix))
+    mix *= (10 ** (-1.6 / 20.0)) / max(peak, 1e-9)
+    # fade final curto
+    f = int(0.25 * SR)
+    mix[-f:] *= np.linspace(1.0, 0.0, f)[:, None]
 
-    # --- shot 1 (hook): reverse whoosh into the anticipation, bass impact on landing
-    m.add(whoosh(0.60, 300, 2400, reverse=True), 0.00, 0.55, -0.1)
-    m.add(step(0.22, tone=70), 0.30, 0.22, -0.05)
-    m.add(impact(0.80), 0.71, 0.95, -0.05)
-    m.add(chime(0.9, 1320, partials=((1, 1.0), (2.02, 0.4), (3.1, 0.2))), 0.74, 0.20, 0.1)
-    m.add(sparkle(1.1, base=1480), 0.75, 0.16, 0.15)
-    m.add(whoosh(0.30, 1400, 600), 0.95, 0.16, 0.05)
-    m.add(step(0.18, tone=88), 1.33, 0.13, 0.0)
-
-    # --- shot 2 (exchange): cut whip, footsteps, toss whoosh, catches
-    m.add(whoosh(0.34, 2600, 500, reverse=True), 2.00, 0.34, 0.25)
-    m.add(pop(0.09), 2.02, 0.30, 0.3)
-    for k, tt in enumerate((2.16, 2.40, 2.64)):
-        m.add(step(0.14, tone=92 - 6 * k), tt, 0.20, 0.45 - 0.12 * k)
-    m.add(whoosh(0.42, 700, 2600), 3.03, 0.30, -0.4)
-    m.add(chime(0.75, 1046, partials=((1, 1.0), (1.5, 0.5), (2.5, 0.3), (3.7, 0.15))), 3.44, 0.26, -0.3)
-    m.add(whoosh(0.34, 2400, 900, reverse=True), 3.82, 0.18, 0.25)
-    m.add(chime(0.6, 1568), 4.18, 0.14, 0.2)
-
-    # --- shot 3 (orbit): riser into the celebration jumps
-    m.add(riser(1.25, gain=0.30), 4.42, 0.34, 0.0)
-    m.add(hit(), 4.55, 0.42, 0.0)
-    m.add(whoosh(0.28, 500, 2100), 5.02, 0.22, -0.2)
-    m.add(impact(0.45, f0=90, f1=55), 5.52, 0.40, -0.2)
-    m.add(whoosh(0.24, 600, 2400), 5.64, 0.20, 0.1)
-    m.add(impact(0.40, f0=95, f1=58), 6.12, 0.34, 0.1)
-
-    # --- shot 4 (hero close): low hit + shimmer
-    m.add(hit(0.5), 6.30, 0.30, -0.15)
-    m.add(chime(1.2, 660, partials=((1, 1.0), (2, 0.35), (3, 0.2), (5, 0.1))), 6.34, 0.16, -0.1)
-
-    # --- shot 5 (closing loop): reverse swell + pops, ends clean at frame 300
-    m.add(pop(0.10), 7.52, 0.26, 0.2)
-    m.add(whoosh(0.65, 2100, 380, reverse=True), 7.50, 0.30, 0.15)
-    m.add(whoosh(0.55, 400, 1600), 8.35, 0.20, -0.2)
-    m.add(sparkle(1.3, base=1320), 9.05, 0.13, 0.0)
-
-    # --- rhythmic pulse (8ths) from the exchange onward, very low in the mix
-    beat = 0.5
-    t = 2.0
-    k = 0
-    while t < 9.6:
-        g = 0.085 if k % 2 == 0 else 0.05
-        m.add(impact(0.20, f0=120, f1=70), t, g, 0.0)
-        m.add(shaker(), t + beat / 2, 0.035, 0.35 if k % 2 else -0.35)
-        t += beat
-        k += 1
-
-    st = m.stereo()
-    st = reverb_stereo(st, 1.1, 0.26)
-    st = soft_limit(st)
-    peak = np.max(np.abs(st))
-    st = st / (peak + 1e-9) * 0.86
-    return st
-
-
-def write_wav(path, stereo):
-    from scipy.io import wavfile
-    pcm = np.clip(stereo, -1.0, 1.0)
-    pcm16 = (pcm * 32767.0).astype(np.int16)
-    wavfile.write(path, SR, pcm16)
+    data = (np.clip(mix, -1.0, 1.0) * 32767.0).astype(np.int16)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(data.tobytes())
+    peak_db = 20 * np.log10(max(peak, 1e-9))
+    print("WROTE %s  dur=%.3fs  sr=%d  ch=2  peak_raw=%.2f dBFS  peak_norm=-1.60 dBFS"
+          % (path, N / SR, SR, peak_db))
+    return 0
 
 
 if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else "output/sfx.wav"
-    st = build()
-    write_wav(out, st)
-    # quick raw numbers for the report
-    print("AUDIO_WRITTEN=%s" % out)
-    print("AUDIO_SAMPLES=%d  DURATION_S=%.3f" % (st.shape[0], st.shape[0] / SR))
-    print("AUDIO_PEAK_DBFS=%.2f" % (20 * np.log10(np.max(np.abs(st)) + 1e-12)))
-    print("AUDIO_RMS_DBFS=%.2f" % (20 * np.log10(np.sqrt(np.mean(st ** 2)) + 1e-12)))
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "output/sfx.wav"))

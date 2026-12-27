@@ -11,3 +11,19 @@
 - pilha de vidro do Blender (download.blender.org), playwright CDN, huggingface e edge-tts (speech.platform.bing.com) estão fora da allowlist de rede → TTS neural indisponível, usar rota SFX procedurais do MODO_TESTE_10S.
 - legendas: pré-renderizar o bloco em 2× e reduzir com LANCZOS na hora de colar; desenhar texto direto em 1080 px serrilhava o contorno.
 - bloom: limiar do bright-pass em 1.05 (espaço linear) — com 0.85 o frame inteiro ficava leitoso e perdia contraste.
+- [v2] zero neon: o cenário v1 (praça neon + piso espelhado) foi descartado por regra; nada de tubo emissivo, grelha branca ou prédio preto com quadrados amarelos.
+- [v2] zero fenda de junta: cada junta (ombro/cotovelo/punho/quadril/joelho/tornozelo/pescoço) recebeu esfera de raio ≥ segmento vizinho, e as mangas/calças passaram a ser cilindros afunilados em vez de cápsulas de raio único.
+- [v2] roupa obrigatória: torso/pelve/mangas/calças/tênis são geometria própria (moletom+calça jeans no Lucas, suéter+calça bege na Bia), não pintura no corpo.
+- [v2] cabelo obrigatório: o cabelo precisou de VOLUME (calota dupla com aba: `_hair_shell`, r_out ≈ 1,115·R, r_in ≈ 0,985·R) — calota de uma folha ficava z-fighting e virava "capacete fantasma".
+- [v2] cidade realista com ≥18 elementos: as 3 falhas de leitura foram (1) fileira do outro lado da rua ausente → horizonte vazio; (2) toldo nascer DENTRO da fachada (z>0 em vez de z<0); (3) `plane()` com winding invertido em relação a `box/sphere` → chão invisível.
+- [v2] animação independente por personagem: trilhas de keyframes separadas + fases de respiração/piscada diferentes (Lucas 0,28 Hz fase 0; Bia 0,31 Hz fase 2,1) — nada de gesto espelhado.
+- [v2] legenda limpa: branca, contorno fino, y∈[1320,1520], 4–6 palavras, fora de rosto/torso; nada de caixa opaca e nada de texto meta.
+- [v2] rasterizador: ao passar a acumular 2 amostras rotacionadas por pixel foi preciso um buffer por amostra (`pbuf`) somado em `cbuf` — acumular direto em `cbuf` fazia o céu "vazar" e tudo ficava translúcido.
+- [v2] ordem de culling: com `area <= 0` (mantendo faces frontais) o `plane()` ficou invisível até inverter o winding do plano; `sphere/box/capsule` já estavam compatíveis.
+- [v2] céu: `ao = 0` no domo para anular a névoa (fog) e emissão somada DEPOIS do fog no shader — senão o céu virava branco leitoso e o bloom lavava o frame todo.
+- [v2] shadow map: geometria do próprio chão/fachadas/blocos distantes + domo de céu enchiam o mapa e escureciam 100% da cena → modo de batch `nocast` (3) para base e céu aditivo; profundidade mapeada em ±2·half (antes via ±3·half e objetos colados na luz dominavam o mapa).
+- [v2] luz: `ndl` era aplicado DUAS vezes (diffuse·ndl × k com ndl dentro de k), então sol rasante (14°) quase não iluminava e as sombras eram invisíveis; com ndl aplicado uma vez, sol a 26° deu sombras longas e legíveis.
+- [v2] `head_pitch` POSITIVO inclina o queixo para CIMA (verificado com render isolado da cabeça em ±0,6 rad): "olhar o celular" exige valor NEGATIVO; com +0,62 o Lucas olhava o céu no plano 1.
+- [v2] um único yaw para ombro e antebraço não permite cruzar os braços: o cotovelo precisa sair para o lado e o antebraço voltar para dentro. Resolvido com `el_yaw_L/R` (yaw próprio do antebraço, multiplicado pelo lado); sem ele, cruzar braços põe o cotovelo no meio do peito.
+- [v2] rabo de cavalo: 3 esferas espaçadas liam como "batatas soltas" ao lado da cabeça; 4 lóbulos sobrepostos (passo ≈ 1,5·raio) + nó maior formam um rabo contínuo, e a calota precisa de `theta_back ≈ 2,35` para não deixar a nuca careca.
+- [v2] blocos distantes com faixas de janela salientes "vazavam" na silhueta em ângulo rasante (e o nevoeiro lavava a faixa para branco) → cornija + caixa de telhado resolvem a leitura sem geometria fora da silhueta.

@@ -126,7 +126,8 @@ static inline void vnorm(float *a) {
 static inline float clampf(float v, float a, float b) { return v < a ? a : (v > b ? b : v); }
 
 /* ---------- framebuffers ---------- */
-static int RW, RH;                 /* render (supersampled) size */
+static int RW, RH;                 /* render size */
+static float *pbuf;                /* buffer por amostra (acumula em cbuf) */
 static float *cbuf;                /* rgb */
 static float *zbuf;
 static float *smbuf;               /* shadow depth (1/w-ish linear depth) */
@@ -200,6 +201,7 @@ static void render_shadow(Scene *s) {
                     float w2 = 1.0f - w0 - w1;
                     if (w0 < 0.0f || w1 < 0.0f || w2 < 0.0f) continue;
                     float d = w0 * d0 + w1 * d1 + w2 * d2; /* linear NDC depth (ortho light) */
+                    if (fabsf(d) > 1.0f) continue;   /* fora da faixa de profundidade da luz */
                     float *sp = smbuf + (size_t)py * SMW + px;
                     if (d < *sp) *sp = d;
                 }
@@ -284,41 +286,64 @@ static void shade_pixel(const Scene *s, const float *P, float *N, const float *a
         if (ndl <= 0.0f) continue;
         float sh = 1.0f;
         if (L->shadow > 0.5f && s->shadow_on) sh = shadow_lookup(s, P);
-        float H[3] = { lv[0] + V[0], lv[1] + V[1], lv[2] + V[2] };
-        vnorm(H);
-        float spec = powf(fmaxf(vdot(N, H), 0.0f), spec_pow) * spec_norm;
-        /* roughness attenuation: broad lobes on rough surfaces must not wash out
-           the albedo (energy-conserving-ish; matte stays matte) */
-        spec *= 1.0f / (1.0f + 22.0f * rough * rough);
-        float k = ndl * atten * sh * L->intensity;
+        float spec = 0.0f;
+        if (rough < 0.45f) {
+            float H[3] = { lv[0] + V[0], lv[1] + V[1], lv[2] + V[2] };
+            vnorm(H);
+            spec = powf(fmaxf(vdot(N, H), 0.0f), spec_pow) * spec_norm;
+            /* roughness attenuation: broad lobes on rough surfaces must not wash
+               out the albedo (energy-conserving-ish; matte stays matte) */
+            spec *= 1.0f / (1.0f + 22.0f * rough * rough);
+        } else {
+            /* matte: lobe já seria < 3% do diffuse — evita 3 powf por amostra */
+            float H[3] = { lv[0] + V[0], lv[1] + V[1], lv[2] + V[2] };
+            vnorm(H);
+            float nh = fmaxf(vdot(N, H), 0.0f);
+            spec = nh * nh * nh * nh / (1.0f + 22.0f * rough * rough) * 0.18f;
+        }
+        float k = atten * sh * L->intensity;
         r += (diff_col[0] * ndl + spec_tint[0] * spec) * k * L->color.x;
         g += (diff_col[1] * ndl + spec_tint[1] * spec) * k * L->color.y;
         b += (diff_col[2] * ndl + spec_tint[2] * spec) * k * L->color.z;
     }
 
-    r += emi[0]; g += emi[1]; b += emi[2];
-
-    /* fog */
+    /* fog antes da emissão: o céu (emissivo) não é lavado pela neblina */
     float dist = sqrtf((P[0] - s->campos.x) * (P[0] - s->campos.x) +
                        (P[1] - s->campos.y) * (P[1] - s->campos.y) +
                        (P[2] - s->campos.z) * (P[2] - s->campos.z));
-    float fog = 1.0f - expf(-dist * s->fog_density);
+    float fog = (1.0f - expf(-dist * s->fog_density)) * ao;  /* ao=0 => sem neblina (céu) */
     if (fog > 0.0f) {
         r = r * (1 - fog) + s->fogcolor.x * fog;
         g = g * (1 - fog) + s->fogcolor.y * fog;
         b = b * (1 - fog) + s->fogcolor.z * fog;
     }
+
+    r += emi[0]; g += emi[1]; b += emi[2];
     out[0] = r; out[1] = g; out[2] = b;
 }
 
 static void render_scene(Scene *s) {
-    RW = s->W * s->SS; RH = s->H * s->SS;
+    int NS = s->SS;
+    if (NS < 1) NS = 1;
+    if (NS > 4) NS = 4;
+    RW = s->W; RH = s->H;
     size_t npix = (size_t)RW * RH;
     cbuf = calloc(npix * 3, sizeof(float));
+    pbuf = calloc(npix * 3, sizeof(float));
     zbuf = malloc(npix * sizeof(float));
-    for (size_t i = 0; i < npix; i++) zbuf[i] = 1e30f;
 
     float px_scale_x = (float)RW, px_scale_y = (float)RH;
+
+    /* grade rotacionada: 1..4 amostras por pixel (AA real sem super-buffer) */
+    static const float soff[4][2] = {{0.500f, 0.500f},
+                                     {0.250f, 0.750f},
+                                     {0.750f, 0.250f},
+                                     {0.125f, 0.375f}};
+
+  for (int sp = 0; sp < NS; sp++) {
+    float sofx = soff[sp][0], sofy = soff[sp][1];
+    for (size_t i = 0; i < npix; i++) zbuf[i] = 1e30f;
+    memset(pbuf, 0, npix * 3 * sizeof(float));
 
     for (int b = 0; b < s->nbatch; b++) {
         Batch *bb = &s->batches[b];
@@ -340,7 +365,7 @@ static void render_scene(Scene *s) {
                 Z[k] = c[k].z;
             }
             float area = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]);
-            if (area >= -1e-6f) continue;  /* backface cull (CCW in NDC -> negative area in y-down) */
+            if (area <= 1e-6f) continue;   /* backface cull: mantém as faces frontais (winding CCW) */
             int minx = (int)floorf(fminf(X[0], fminf(X[1], X[2])));
             int maxx = (int)ceilf(fmaxf(X[0], fmaxf(X[1], X[2])));
             int miny = (int)floorf(fminf(Y[0], fminf(Y[1], Y[2])));
@@ -354,9 +379,9 @@ static void render_scene(Scene *s) {
             const float *v1 = bb->verts + PX(tri[1]);
             const float *v2 = bb->verts + PX(tri[2]);
             for (int py = miny; py <= maxy; py++) {
-                float fy = py + 0.5f;
+                float fy = py + sofy;
                 for (int px = minx; px <= maxx; px++) {
-                    float fx = px + 0.5f;
+                    float fx = px + sofx;
                     float w0 = ((X[1] - fx) * (Y[2] - fy) - (X[2] - fx) * (Y[1] - fy)) * inv_area;
                     float w1 = ((X[2] - fx) * (Y[0] - fy) - (X[0] - fx) * (Y[2] - fy)) * inv_area;
                     float w2 = 1.0f - w0 - w1;
@@ -381,7 +406,7 @@ static void render_scene(Scene *s) {
                     float ao = b0 * v0[14] + b1 * v1[14] + b2 * v2[14];
                     float col[3];
                     shade_pixel(s, P, N, alb, emi, rough, metal, ao, col);
-                    float *dst = cbuf + idx * 3;
+                    float *dst = pbuf + idx * 3;
                     if (additive) {
                         dst[0] += col[0]; dst[1] += col[1]; dst[2] += col[2];
                     } else if (alpha_mode) {
@@ -398,6 +423,9 @@ static void render_scene(Scene *s) {
             }
         }
     }
+    /* acumula a amostra */
+    for (size_t i = 0; i < npix * 3; i++) cbuf[i] += pbuf[i];
+  }
 }
 
 /* additive glow sprites are passed as batches of 2 tris (quads) already in
@@ -438,23 +466,10 @@ static void write_output(Scene *s, const char *path) {
     int W = s->W, H = s->H, SS = s->SS;
     float *img = malloc((size_t)W * H * 3 * sizeof(float));
 
-    /* resolve (supersample box filter) */
-    float inv = 1.0f / (SS * SS);
-    for (int y = 0; y < H; y++) {
-        for (int x = 0; x < W; x++) {
-            float acc[3] = {0, 0, 0};
-            for (int sy = 0; sy < SS; sy++) {
-                int yy = y * SS + sy;
-                for (int sx = 0; sx < SS; sx++) {
-                    int xx = x * SS + sx;
-                    const float *p = cbuf + ((size_t)yy * RW + xx) * 3;
-                    acc[0] += p[0]; acc[1] += p[1]; acc[2] += p[2];
-                }
-            }
-            float *o = img + ((size_t)y * W + x) * 3;
-            o[0] = acc[0] * inv; o[1] = acc[1] * inv; o[2] = acc[2] * inv;
-        }
-    }
+    /* resolve: média das NS amostras rotacionadas por pixel */
+    int NS = SS < 1 ? 1 : (SS > 4 ? 4 : SS);
+    float inv = 1.0f / (float)NS;
+    for (size_t i = 0; i < (size_t)W * H * 3; i++) img[i] = cbuf[i] * inv;
 
     if (s->bloom > 0.0f) {
         int bw = W / 2, bh = H / 2;

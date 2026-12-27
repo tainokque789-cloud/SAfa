@@ -38,7 +38,8 @@ class Scene:
     def add(self, mesh, mode="opaque", alpha=1.0, order=None):
         if mesh is None or len(mesh.tris) == 0:
             return
-        b = dict(mesh=mesh, mode={"opaque": 0, "alpha": 1, "additive": 2}[mode],
+        b = dict(mesh=mesh, mode={"opaque": 0, "alpha": 1, "additive": 2,
+                                   "nocast": 3}[mode],
                  alpha=alpha, order=len(self.batches) if order is None else order)
         self.batches.append(b)
 
@@ -51,12 +52,14 @@ class Scene:
         ld = np.array(self.lights[0]["dir"], dtype=np.float64) if self.lights else np.array([0.5, 1.0, 0.4])
         ld = ld / (np.linalg.norm(ld) + 1e-12)
         center = np.array(self.shadow_center, dtype=np.float64)
-        eye = center + ld * (self.shadow_half * 3.0)
-        view = look_at(eye, center, (0, 1, 0))
         hh = self.shadow_half
+        dist = hh * 4.0                 # luz a 4*half do centro
+        depth_half = hh * 2.0           # só +-2*half de profundidade mapeia (evita
+        eye = center + ld * dist        # geometria colada na luz "escurecer tudo")
+        view = look_at(eye, center, (0, 1, 0))
         ortho = np.array([[1 / hh, 0, 0, 0],
                           [0, 1 / hh, 0, 0],
-                          [0, 0, -1 / (hh * 6.0), 0],
+                          [0, 0, 1 / depth_half, dist / depth_half],
                           [0, 0, 0, 1]], dtype=np.float64)
         return ortho @ view
 

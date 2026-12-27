@@ -1,55 +1,43 @@
 {
   "modo": "MODO_TESTE_10S",
+  "spec": "v2 (SKILL AUTONOMA v2 - stickman urbano realista)",
   "frames_alvo": 300,
   "fases": {
     "FASE1_spec_e_estado": {
       "status": "PASSOU",
-      "artefatos": [
-        "specs/spec.md",
-        "state/learned_rules.md",
-        "state/progress.json"
-      ]
+      "artefatos": ["specs/spec.md", "state/learned_rules.md", "state/progress.json"],
+      "detalhe": "spec com 31 linhas e valores exatos; 7 regras v2 + 13 regras herdadas"
     },
     "FASE2_aquisicao_motores": {
       "status": "PASSOU_COM_DESVIO",
-      "detalhe": "Blender A/B, WebGL C e moderngl/pyrender D falharam (sem libX11/libGL no host); ffmpeg+ffprobe OK; TTS neural bloqueado por rede -> SFX procedurais exigidos pela regra do teste",
+      "detalhe": "4 metodos 3D indisponiveis (blender ausente, bpy sem libXrender, sem chromium, sem EGL/OSMesa); ffmpeg/ffprobe OK; TTS neural bloqueado -> SFX procedurais",
       "log": "state/install_log.txt"
     },
-    "FASE3_direcao_arte": {
+    "FASE3_anatomia_e_roupa": {
       "status": "PASSOU",
-      "detalhe": "stickman 3D articulado com rosto expressivo, cenário em 3 planos com >=12 objetos, luz de 3 pontos + rim, névoa, bloom"
+      "detalhe": "1,70 m / 6,8 cabecas, juntas sem vao, maos com palma+polegar, tenis com sola em y=0, rosto com olhos inseridos (offset 0,004 m), cabelo com volume, figurino distinto por personagem"
     },
-    "FASE4_conteudo_teste_10s": {
+    "FASE3_5_cidade_e_legendas": {
       "status": "PASSOU",
-      "detalhe": "5 planos / 4 cortes, gancho com movimento no frame 0, legendas na safe zone, loop no frame 300"
+      "detalhe": ">=18 elementos urbanos + domo de ceu em gradiente; legendas em y 1410-1445, 4-5 palavras, sem texto meta"
     },
-    "FASE5_render": {
-      "status": "PASSOU_COM_DESVIO",
-      "detalhe": "300 frames renderizados em 549,59 s (1,83 s/frame, 2 processos); mux 13,9 s com loudnorm 2-pass; limite de 480 s da secao 5.2 excedido e reportado sem reduzir qualidade",
-      "medidas": {
-        "render_total_s": 549.59,
-        "s_per_frame": 1.83,
-        "mux_s": 13.9
-      }
-    },
-    "FASE6_verificacao": {
+    "FASE4_roteiro_4_planos": {
       "status": "PASSOU",
-      "gate": {
-        "FILE_OK": 1,
-        "codec": "h264",
-        "res": "1080x1920",
-        "pix_fmt": "yuv420p",
-        "fps": "30/1",
-        "nb_frames": 300,
-        "duration_s": 10.0,
-        "audio": "aac 48000 Hz stereo",
-        "scene_cuts": 5,
-        "black_frames": 0,
-        "freeze_segments": 0,
-        "max_volume_db": -1.4
-      },
-      "log": "logs/verify_final.txt"
+      "detalhe": "4 planos com cortes reais em 2.2/4.8/7.6 s; animacao independente por personagem (respirecao 0,28 vs 0,31 Hz, piscadas distintas)"
+    },
+    "FASE5_calibracao_e_render": {
+      "status": "PASSOU",
+      "detalhe": "frame 150 = 1.26 s (gate 1.5 s); render completo 300 frames em 200 s sob timeout 480, exit 0"
+    },
+    "FASE6_mux_e_verify": {
+      "status": "PASSOU",
+      "detalhe": "MUX_EXIT=0; verify: 300 frames/10.000 s, cortes 2.2/4.8/7.6, BLACK=0, FREEZE=0, mean -17.3 dB, max -1.2 dB",
+      "log": "output/logs/verify_final.txt"
     }
   },
-  "entrega": "output/video_final.mp4"
+  "entrega": {
+    "video": "output/video_final.mp4",
+    "bytes": 4190208,
+    "site": "site/index.html"
+  }
 }

@@ -1,23 +1,31 @@
-# SPEC — MODO_TESTE_10S (prova de pipeline)
+# SPEC v2 — ESTÚDIO 3D STICKMAN URBANO REALISTA (TIKTOK, CPU-ONLY, ZERO ANEXOS)
 
 ## Parâmetros numéricos exatos
-- Resolução: **1080×1920** (9:16 vertical), render interno **2× supersample (2160×3840)** → resolve box-filter 2×2.
-- FPS: **30**; duração alvo: **10.0 s = 300 frames** (MODO_TESTE_10S).
-- Vídeo: H.264 **libx264**, `yuv420p`, `crf 20`, `preset veryfast`, `-movflags +faststart`, profile high.
-- Áudio: **AAC 48 000 Hz, estéreo**, loudness alvo **−14 LUFS**, true peak **≤ −1.0 dBFS**.
-- Motor 3D: rasterizador próprio por software em C (perspectiva, z-buffer, shadow map 1536², PBR-ish, bloom) — ver `REPORT.md` §desvio.
-- Narração: **ausente por regra do MODO_TESTE_10S** (TTS neural indisponível no host — log bruto em `state/install_log.txt`); trilha = SFX procedurais.
+- Resolução **1080×1920**; render interno em grade rotacionada de **2 amostras/pixel** (AA real, sem super-buffer).
+- **30 fps**; duração **10.000 s = 300 frames** (MODO_TESTE_10S; fora do modo: `palavras/2.67` s a 160 WPM, clamp 10–60 s).
+- Vídeo: **libx264**, `yuv420p`, `crf 20`, `preset veryfast`, `-profile:v high -level 4.2`, `-movflags +faststart`, `-t 10.0`.
+- Áudio: **AAC 48 000 Hz estéreo 192 kb/s**, alvo −14 LUFS, **true peak ≤ −1.0 dBFS** (`max_volume: -1.2 dB`), **mean_volume > −45 dB** (`-17.3 dB`).
+- Calibração obrigatória: frame 150 cronometrado → **TOTAL_TIME_S=1.30 s** (gate ≤ 1.5 s); render completo sob `timeout 480` → **real 203 s / TOTAL_TIME_S=202.70**, exit 0.
+- Personagem: **1,70 m**, **6,8 cabeças**, pescoço fino visível, ombros 0,39 m > cintura 0,20 m, afunilamento braço>antebraço>punho e coxa>panturrilha>tornozelo; juntas = esferas de raio ≥ segmento adjacente (**vão zero**); pele roughness **0,62**, tecido **0,86–0,88**, metal **≤ 0,10**.
+- Rosto: olhos inseridos na superfície do crânio (offset **0,004 m** ≤ 0,01), íris 0,0138 m, sobrancelha em arco a **+0,026 m** sobre a testa, boca em cápsula curva r=0,0048 m (sem dentes), nariz 0,011 m.
+- Pé: sola **y = 0.0** exato; tênis 0,098×0,072×0,245 m; sombra de contato (disco elíptico 0,19 m) sob cada pé.
+- Cenário (y=0 = calçada; pista y=−0,15; guia z=−1,55; fachadas z=+3,40) com **≥18 elementos distintos**: asfalto com grão, faixa central tracejada, faixa de pedestres (7 listras), guia real, calçada com juntas, **7 fachadas** com janelas rebaixadas/moldura/peitoril, **6 sacadas** com grades, **2 toldos listrados**, **2 letreiros**, **2 postes de luz**, **3 árvores** (copa multi-volume), banco, lixeira, hidrante, placa, **2 jardineiras**, **2 mesas + 4 cadeiras**, **3 carros**, **5 fachadas do outro lado da rua**, **12 blocos distantes** (paralaxe), domo de céu.
+- Luz: key quente lateral **#FFD2A1** (1.000,0.828,0.640) intensidade **1.46** com sombra 1536²; fill frio **#9BBCE0** (0.596,0.729,0.886) **0.22**; rim (1.000,0.930,0.870) **0.15**; ambiente de céu (0.152,0.185,0.250); névoa linear leve **0,0068** cor (0.815,0.760,0.680); exposição 0,88; bloom 0,14; vinheta 0,20.
+- Câmera: FOV vertical 40–43°; 4 planos com cortes reais em **0,0 / 2,2 / 4,8 / 7,6 s** (≥3 cortes > 0,3 s).
 
-## Lista de cenas (5 planos, 4 cortes reais)
-| t_ini | t_fim | câmera | ação stickman | expressão | legenda_tela (y) | sfx |
-|---|---|---|---|---|---|---|
-| 0.00 | 2.00 | whip pan + dolly-in frontal, 47° | azul faz *anticipation* (0.30 s), salta na direção da câmera, pousa com squash & stretch no 0.74 s + anel de impacto | foco → empolgação → choque | `3D REAL FEITO / SÓ NA CPU` (y=1160) | reverse whoosh, step, impact bass, chime |
-| 2.00 | 4.50 | plano médio lateral, 44°, push-in lento | laranja entra andando da direita; os dois gesticulam e trocam orbe energético (arco + partículas) em 3.05–3.85 s | confiante → empolgação | `EXPRESSÕES E CENÁRIO / DETALHADO NA CPU` (y=1215) | whip cut, pop, 3 passos, whoosh, chime |
-| 4.50 | 6.30 | contraplongée em órbita (y=0.42→0.62, r=3.45→3.05, 53°) | azul em pose heroica (braço alto, sobrancelha arqueada); laranja comemora com salto duplo (5.25 s e 5.85 s) | heroico / empolgação | `ZERO GPU • ZERO ERRO / 3D EM TEMPO REAL` (y=330) | riser, hit, 2 whoosh + 2 impacts |
-| 6.30 | 7.50 | close-up 3/4 heroico, 40°, drift lateral | peso no quadril, tronco abre, sobrancelha arqueada e sorriso confiante | confiança | (mesma legenda do plano 3) | hit grave, shimmer |
-| 7.50 | 10.00 | frontal amplo → dolly-in que termina **idêntico ao frame 0** (loop) | dois stickmans acenam; azul recolhe para a pose de *anticipation* do frame 0 em 9.2→10.0 s | alegre → foco | `PRONTO PRO SEU / ROTEIRO AGORA` (y=1305) | pop, reverse whoosh, sparkle |
+## Lista de cenas (4 planos, 3 cortes reais)
+| t_ini | t_fim | câmera | ação | legenda (y) | sfx |
+|---|---|---|---|---|---|
+| 0,0 | 2,2 | lateral-baixa sobre a calçada, rua/céu ao fundo | Lucas anda rápido (ciclo com bob de quadril e braços contralaterais), freia, tira o celular e olha a tela | `Olha o que ele achou!` (1430) | passos, whoosh, notificação, impacto |
+| 2,2 | 4,8 | plano médio dos dois na frente do café | Bia chega da direita e **aponta** para a tela; posturas assimétricas | `Ninguém acreditou na hora.` (1410) | passos leves, tap |
+| 4,8 | 7,6 | contra-plano sobre o ombro da Bia, profundidade da rua | Bia escuta com as **mãos soltas à frente** (abaixo da linha do rosto) e sorri; Lucas recua meio passo, **encolhe os ombros rindo** e balança a cabeça (fases independentes) | `Dois estilos, uma cidade.` (1445) | ambiência, sino discreto |
+| 7,6 | 10,0 | plano geral com órbita suave, sombras longas | os dois conversam, copas balançam, Lucas inclina-se para frente no fim (fecha o loop de leitura) | `Agora manda o seu roteiro.` (1420) | ambiência, passos |
 
-## Regras visuais verificáveis
-- Legendas: fonte sans-serif bold, contorno preto grosso + placa translúcida, centro em x=540, `y ∈ [330, 1305]` (dentro de 250–1450), largura ≤ 880 px (margem ≥ 100 px).
-- Cenário: ≥ 12 objetos 3D distintos (piso modular, base, 6 pilares + 18 anéis neon, 15 torres, janelas emissivas, 5 tubos neon, 4 barras verticais, 2 postes, 4 caixotes, painel holográfico, corrimão, banco, 2 drones, orbe, partículas, cartão de céu, faixa de horizonte).
-- Loop: câmera e pose em 10.0 s == frame 0.0 s.
+## Legenda (regra de arte)
+Sans bold branca, contorno preto fino (`stroke ≈ size/26`) + sombra gaussiana; **sem caixa opaca**; 4–6 palavras; fonte 46–74 px (≤10% da altura); y ∈ [1320,1520]; nunca sobre rosto/torso; **sem texto meta** ("3D REAL", "CPU", "ZERO GPU", "ZERO ERRO").
+
+## Proibições v2 (verificadas por construção)
+Zero neon/grelha espelhada/tubo flutuante/prédio preto com quadrados amarelos; zero personagem monocolor, sem roupa ou sem cabelo; zero membro solto ou fenda em junta; zero TTS robótico (espeak proibido) — em teste, SFX procedurais.
+
+## Critérios de aceite (saída crua em `output/logs/`)
+`verify.sh` → FILE_OK=1; h264/yuv420p/1080×1920/30-1/300 frames/10.000000 s; aac/48000/2/10.000000; cortes 2.2/4.8/7.6; BLACK_FRAMES=0; FREEZE_SEGMENTS=0; mean −17.3 dB; max −1.2 dB.

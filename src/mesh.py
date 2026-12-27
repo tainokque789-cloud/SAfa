@@ -151,6 +151,30 @@ def sphere(radius=1.0, seg=24, rings=16, exponent=1.0, y_scale=1.0):
     return Mesh(np.array(verts), np.array(normals), np.array(tris))
 
 
+def dome(radius=1.0, seg=24, rings=8, theta_max=1.2, y_scale=1.0):
+    """Calota esférica aberta (de theta=0 até theta_max) — usada para cabelo,
+    de modo que o volume cubra topo/nuca sem invadir o rosto."""
+    verts, normals, tris = [], [], []
+    for i in range(rings + 1):
+        theta = (i / rings) * theta_max
+        st, ct = np.sin(theta), np.cos(theta)
+        for j in range(seg):
+            phi = j / seg * 2 * np.pi
+            sp, cp = np.sin(phi), np.cos(phi)
+            n = np.array([st * cp, ct, st * sp])
+            verts.append([n[0] * radius, n[1] * radius * y_scale, n[2] * radius])
+            normals.append(n)
+    for i in range(rings):
+        for j in range(seg):
+            a = i * seg + j
+            b = i * seg + (j + 1) % seg
+            c = (i + 1) * seg + j
+            d = (i + 1) * seg + (j + 1) % seg
+            tris.append([a, c, b])
+            tris.append([b, c, d])
+    return Mesh(np.array(verts), np.array(normals), np.array(tris))
+
+
 def capsule(p0, p1, radius, seg=16, rings=6):
     """Capsule between two points (cylinder body + hemispherical caps)."""
     p0 = np.asarray(p0, dtype=np.float64)
@@ -338,11 +362,12 @@ def plane(w=1.0, d=1.0, nx=1, nz=1, normal_up=True):
             c = (i + 1) * (nz + 1) + j
             d = c + 1
             if normal_up:
-                tris.append([a, b, c])
-                tris.append([b, d, c])
-            else:
+                # winding que o rasterizador aceita como face frontal vista de cima
                 tris.append([a, c, b])
                 tris.append([b, c, d])
+            else:
+                tris.append([a, b, c])
+                tris.append([b, d, c])
     return Mesh(np.array(verts), np.array(normals), np.array(tris))
 
 

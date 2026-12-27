@@ -169,3 +169,17 @@ curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to huggingface.c
 [18:11:05] --- Método C: API/voz do ambiente ---
 [18:11:05] env TTS keys: 0  (0 = nenhuma)
 [18:11:05] ===== FIM =====
+
+[V2] ===== RE-EXECUÇÃO FASE 2 (SKILL v2) =====
+[V2] which blender -> exit=1 (ausente); apt-get update/install -> exit=100 (não-root, /var/lib/dpkg lock)
+[V2] bpy 5.0.1 wheel PyPI -> instala OK, import exit=1: libXrender.so.1 inexistente (host sem libX11/libGL/libEGL/OSMesa)
+[V2] download.blender.org -> exit=35 (fora da allowlist de rede)
+[V2] chromium/playwright/puppeteer -> ausente; cdn.playwright.dev exit=35
+[V2] moderngl+pyrender -> create_standalone_context('egl') exit=1 (sem driver)
+[V2] ffmpeg: imageio-ffmpeg (n9.0.2 static, libx264/aac/blackdetect/freezedetect/volumedetect/loudnorm/tile) OK
+[V2] ffprobe: @ffprobe-installer/linux-x64 via registry.npmjs.org OK
+[V2] TTS A edge-tts -> exit=1 (speech.platform.bing.com bloqueado)
+[V2] TTS B piper-tts -> wheel OK, modelo ONNX exige huggingface.co -> exit=35
+[V2] TTS C -> 0 credenciais no ambiente
+[V2] TTS_NEURAL: INDISPONIVEL -> SFX urbanos procedurais (regra do MODO_TESTE_10S)
+[V2] motor de render: rasterizador 3D próprio em C (mantido; nenhum A-D disponível) — 3 luzes, sem passe de reflexo
