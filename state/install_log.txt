@@ -1,0 +1,171 @@
+[18:10:58] ===== HOST =====
+[18:10:58] whoami=user nproc=2 kernel=6.1.158+ mem=3939MB
+[18:10:58] network_allowlist=github.com,codeload.github.com,api.github.com,registry.npmjs.org,pypi.org,files.pythonhosted.org
+[18:10:58] ===== 2.1 MOTOR 3D REAL =====
+[18:10:58] --- Método A: Blender headless (apt) ---
+[18:10:58] which blender exit=1
+Reading package lists...
+E: List directory /var/lib/apt/lists/partial is missing. - Acquire (13: Permission denied)
+[18:10:58] apt-get update exit=100
+E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)
+E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?
+[18:10:58] apt-get install blender exit=100
+[18:10:58] --- Método B: Blender binário oficial / bpy wheel ---
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to download.blender.org:443 
+000
+[18:10:58] download.blender.org exit=35 (host fora da allowlist => bloqueado)
+Collecting bpy
+  File was already downloaded /tmp/bpy_dl/bpy-5.0.1-cp311-cp311-manylinux_2_28_x86_64.whl
+Successfully downloaded bpy
+[18:11:00] pip download bpy exit=0
+total 357M
+-rw-r--r-- 1 user user 357M Dec 27 18:10 bpy-5.0.1-cp311-cp311-manylinux_2_28_x86_64.whl
+[18:11:00] --- Método C: Three.js + Playwright/Puppeteer (chromium) ---
+[18:11:00] which chromium exit=1
+ERROR: Could not find a version that satisfies the requirement python-playwright (from versions: none)
+ERROR: No matching distribution found for python-playwright
+[18:11:00] pip download playwright exit=1
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to cdn.playwright.dev:443 
+000
+[18:11:00] cdn.playwright.dev exit=35 (fora da allowlist)
+[18:11:00] --- Método D: Python 3D real por software (GL bindings) ---
+Requirement already satisfied: moderngl in ./.venv/lib/python3.11/site-packages (5.13.0)
+Requirement already satisfied: pyrender in ./.venv/lib/python3.11/site-packages (0.1.45)
+Requirement already satisfied: glcontext>=3.0.0 in ./.venv/lib/python3.11/site-packages (from moderngl) (3.3.0)
+Requirement already satisfied: freetype-py in ./.venv/lib/python3.11/site-packages (from pyrender) (2.5.1)
+Requirement already satisfied: imageio in ./.venv/lib/python3.11/site-packages (from pyrender) (2.39.0)
+Requirement already satisfied: networkx in ./.venv/lib/python3.11/site-packages (from pyrender) (3.6.1)
+Requirement already satisfied: numpy in ./.venv/lib/python3.11/site-packages (from pyrender) (2.4.6)
+Requirement already satisfied: Pillow in ./.venv/lib/python3.11/site-packages (from pyrender) (13.0.0)
+Requirement already satisfied: pyglet>=1.4.10 in ./.venv/lib/python3.11/site-packages (from pyrender) (2.1.19)
+Requirement already satisfied: PyOpenGL==3.1.0 in ./.venv/lib/python3.11/site-packages (from pyrender) (3.1.0)
+Requirement already satisfied: scipy in ./.venv/lib/python3.11/site-packages (from pyrender) (1.17.1)
+Requirement already satisfied: six in ./.venv/lib/python3.11/site-packages (from pyrender) (1.17.0)
+Requirement already satisfied: trimesh in ./.venv/lib/python3.11/site-packages (from pyrender) (5.2.6)
+Requirement already satisfied: packaging in ./.venv/lib/python3.11/site-packages (from imageio->pyrender) (26.4)
+[18:11:01] pip install moderngl pyrender exit=0
+moderngl FAIL: Exception libGL.so not loaded
+[18:11:01] moderngl standalone_context exit=1
+libOpenGL: None
+libEGL: None
+libOSMesa: None
+libGLX: None
+[18:11:01] libGL/EGL/OSMesa lookup exit=0 (todos None => sem driver GL no host)
+[18:11:01] ===== 2.2 FFMPEG / FFPROBE =====
+[18:11:01] --- Método A: which ---
+/home/user/SAfa/bin/ffmpeg
+/home/user/SAfa/bin/ffprobe
+[18:11:01] which ffmpeg/ffprobe exit=0
+[18:11:01] --- Método B: gerenciador do SO ---
+E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)
+E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?
+[18:11:01] apt-get install ffmpeg exit=100
+[18:11:01] --- Método C: pip imageio-ffmpeg + npm @ffprobe-installer ---
+Requirement already satisfied: imageio-ffmpeg in ./.venv/lib/python3.11/site-packages (0.8.2)
+[18:11:02] pip imageio-ffmpeg exit=0
+[18:11:02] imageio-ffmpeg binary: /home/user/SAfa/.venv/lib/python3.11/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2
+[18:11:02] install tools/ffmpeg/ffmpeg exit=0
+[18:11:03] curl ffprobe npm tarball exit=0
+[18:11:04] extract+install tools/ffmpeg/ffprobe exit=0
+ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version N-66595-gc2b38619c0-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2007-2023 the FFmpeg developers
+ V....D libx264              libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (codec h264)
+ V....D libx264rgb           libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 RGB (codec h264)
+ A....D aac                  AAC (Advanced Audio Coding)
+ .. loudnorm          A->A       EBU R128 loudness normalization
+ .. volumedetect      A->A       Detect audio volume.
+ .S blackdetect       V->V       Detect video intervals that are (almost) black.
+ T. drawtext          V->V       Draw text on top of video frames using libfreetype library.
+ .. freezedetect      V->V       Detects frozen video input.
+ .. scdet             V->V       Detect video scene change
+ .. tile              V->V       Tile several successive frames together.
+[18:11:04] ===== 2.3 TTS NEURAL =====
+[18:11:04] --- Método A: edge-tts ---
+Requirement already satisfied: edge-tts in ./.venv/lib/python3.11/site-packages (7.4.3)
+Requirement already satisfied: aiohttp<4.0.0,>=3.8.0 in ./.venv/lib/python3.11/site-packages (from edge-tts) (3.14.5)
+Requirement already satisfied: certifi>=2023.11.17 in ./.venv/lib/python3.11/site-packages (from edge-tts) (2026.11.20)
+Requirement already satisfied: tabulate<1.0.0,>=0.4.4 in ./.venv/lib/python3.11/site-packages (from edge-tts) (0.10.0)
+Requirement already satisfied: typing-extensions<5.0.0,>=4.1.0 in ./.venv/lib/python3.11/site-packages (from edge-tts) (4.16.0)
+Requirement already satisfied: aiohappyeyeballs>=2.5.0 in ./.venv/lib/python3.11/site-packages (from aiohttp<4.0.0,>=3.8.0->edge-tts) (2.7.1)
+Requirement already satisfied: aiosignal>=1.4.0 in ./.venv/lib/python3.11/site-packages (from aiohttp<4.0.0,>=3.8.0->edge-tts) (1.4.0)
+Requirement already satisfied: attrs>=17.3.0 in ./.venv/lib/python3.11/site-packages (from aiohttp<4.0.0,>=3.8.0->edge-tts) (26.1.0)
+Requirement already satisfied: frozenlist>=1.1.1 in ./.venv/lib/python3.11/site-packages (from aiohttp<4.0.0,>=3.8.0->edge-tts) (1.8.0)
+Requirement already satisfied: multidict<8.0,>=4.5 in ./.venv/lib/python3.11/site-packages (from aiohttp<4.0.0,>=3.8.0->edge-tts) (7.3.0)
+Requirement already satisfied: propcache>=0.2.0 in ./.venv/lib/python3.11/site-packages (from aiohttp<4.0.0,>=3.8.0->edge-tts) (0.5.4)
+Requirement already satisfied: yarl<2.0,>=1.25.1 in ./.venv/lib/python3.11/site-packages (from aiohttp<4.0.0,>=3.8.0->edge-tts) (1.25.1)
+Requirement already satisfied: idna>=2.0 in ./.venv/lib/python3.11/site-packages (from yarl<2.0,>=1.25.1->aiohttp<4.0.0,>=3.8.0->edge-tts) (3.22)
+[18:11:04] pip edge-tts exit=0
+Traceback (most recent call last):
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/connector.py", line 1337, in _wrap_create_connection
+    return await self._loop.create_connection(*args, **kwargs, sock=sock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/asyncio/base_events.py", line 1112, in create_connection
+    transport, protocol = await self._create_connection_transport(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/asyncio/base_events.py", line 1145, in _create_connection_transport
+    await waiter
+  File "/usr/lib/python3.11/asyncio/sslproto.py", line 574, in _on_handshake_complete
+    raise handshake_exc
+ConnectionResetError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/SAfa/.venv/bin/edge-tts", line 8, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/edge_tts/cli.py", line 222, in main
+    asyncio.run(_run_tts(args))
+  File "/usr/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/asyncio/base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/edge_tts/cli.py", line 123, in _run_tts
+    async for chunk in communicate.stream():
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/edge_tts/communicate.py", line 402, in stream
+    async for message in responses:
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/edge_tts/communicate.py", line 263, in __stream
+    async with (
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/client.py", line 1312, in _ws_connect
+    resp = await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SAfa/.venv/lib/python3.11/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host speech.platform.bing.com:443 ssl:<ssl.SSLContext object at 0x7faf620ca450> [None]
+[18:11:05] edge-tts synth exit=1 (speech.platform.bing.com fora da allowlist)
+[18:11:05] --- Método B: piper-tts ---
+Collecting piper-tts
+  File was already downloaded /tmp/piper/piper_tts-1.9.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl
+Successfully downloaded piper-tts
+[18:11:05] pip download piper-tts exit=0
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to huggingface.co:443 
+000
+[18:11:05] huggingface.co exit=35 (fora da allowlist => modelo ONNX indisponível)
+[18:11:05] --- Método C: API/voz do ambiente ---
+[18:11:05] env TTS keys: 0  (0 = nenhuma)
+[18:11:05] ===== FIM =====

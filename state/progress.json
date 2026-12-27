@@ -1,0 +1,55 @@
+{
+  "modo": "MODO_TESTE_10S",
+  "frames_alvo": 300,
+  "fases": {
+    "FASE1_spec_e_estado": {
+      "status": "PASSOU",
+      "artefatos": [
+        "specs/spec.md",
+        "state/learned_rules.md",
+        "state/progress.json"
+      ]
+    },
+    "FASE2_aquisicao_motores": {
+      "status": "PASSOU_COM_DESVIO",
+      "detalhe": "Blender A/B, WebGL C e moderngl/pyrender D falharam (sem libX11/libGL no host); ffmpeg+ffprobe OK; TTS neural bloqueado por rede -> SFX procedurais exigidos pela regra do teste",
+      "log": "state/install_log.txt"
+    },
+    "FASE3_direcao_arte": {
+      "status": "PASSOU",
+      "detalhe": "stickman 3D articulado com rosto expressivo, cenário em 3 planos com >=12 objetos, luz de 3 pontos + rim, névoa, bloom"
+    },
+    "FASE4_conteudo_teste_10s": {
+      "status": "PASSOU",
+      "detalhe": "5 planos / 4 cortes, gancho com movimento no frame 0, legendas na safe zone, loop no frame 300"
+    },
+    "FASE5_render": {
+      "status": "PASSOU_COM_DESVIO",
+      "detalhe": "300 frames renderizados em 549,59 s (1,83 s/frame, 2 processos); mux 13,9 s com loudnorm 2-pass; limite de 480 s da secao 5.2 excedido e reportado sem reduzir qualidade",
+      "medidas": {
+        "render_total_s": 549.59,
+        "s_per_frame": 1.83,
+        "mux_s": 13.9
+      }
+    },
+    "FASE6_verificacao": {
+      "status": "PASSOU",
+      "gate": {
+        "FILE_OK": 1,
+        "codec": "h264",
+        "res": "1080x1920",
+        "pix_fmt": "yuv420p",
+        "fps": "30/1",
+        "nb_frames": 300,
+        "duration_s": 10.0,
+        "audio": "aac 48000 Hz stereo",
+        "scene_cuts": 5,
+        "black_frames": 0,
+        "freeze_segments": 0,
+        "max_volume_db": -1.4
+      },
+      "log": "logs/verify_final.txt"
+    }
+  },
+  "entrega": "output/video_final.mp4"
+}
