@@ -1,3 +1,45 @@
+# Relatório técnico — v3 (kit CC0 de verdade)
+
+> Entrega: `output/video_v3.mp4` (1080x1920, 30 fps, 10 s, H.264 + AAC).
+> Verificação por máquina: `output/logs/verify_v3.txt` (`bash verify.sh`).
+
+## O que mudou em relação à v2
+
+| Item | v2 | v3 |
+|---|---|---|
+| Cenário | caixas e cilindros procedurais | malhas reais do kit CC0 **Quaternius** (prédios, árvores, postes, canteiro, bueiro) baixadas para `assets/cc0/` |
+| Chão | tiles do kit com frestas pretas | chão **contínuo procedural** (calçada + guia + asfalto + faixas) fatiado em células de 2 m |
+| Sombra | disco falso de contato | **shadow map real** (sun `(-0.78, 0.44, 0.45)`, PCF, 82 % de força) só dos props/gente |
+| Rosto | nenhum | **atlas de expressão** (`src/face.py` → `assets/face_atlas.png`) aplicado como *decal* com blending no SDF da cabeça |
+| Corpo | 1 malha fundida | **5 partes** (pele, blusa, calça, sapato, cabelo) com pesos por osso — o decal acompanha o osso da cabeça |
+| Cabeça | keyframe | **LOOK-AT real**: a cabeça é apontada para o celular na mão ou para o rosto do outro (`shots3._look`) |
+| Legendas | iguais | iguais, mas agora validadas por máquina na faixa `y ∈ [1380,1540]` sem caixa opaca |
+
+## Como foi construído (sem GPU, sem Blender)
+
+- `src/gltf.py` lê GLB com `EXT_texture_webp` (baseColor + normal + ORM via `Pillow`), decodifica com decimação por bisseção.
+- `src/assets.py` faz o *bake* de cada malha do kit para `assets/gen/*.npz` (posição, normal, albedo). **`COLOR_0` desses GLBs é ID de material, não cor**: usá-lo como cor de vértice pinta tudo de rosa — por isso `use_vcol=False` e `MAT_OVERRIDE` para as folhas (texturas alfa lidas como preto).
+- `src/raster.c` (C, rasterizador por software) ganhou UV, textura RGBA, modos `decal`/`nocast` e dois lados. Binário `S3D2`.
+- `src/world3.py` monta a rua com 5 prédios do kit + 3 silhuetas distantes, 3 árvores, postes, canteiro, arbusto, bueiro e o chão contínuo.
+- `src/body.py` gera o corpo por *surface nets* de SDFs e faz skinning por osso; `body.face_patch(pose, expr)` recorta um quad sobre a cabeça e liga o tile do atlas.
+- `src/shots3.py` é o roteiro: 4 planos, 2 personagens, olhar com alvo, expressão por estado da boca/olhos.
+
+## Substituições declaradas
+
+- Blender/bmesh do enunciado → malhas e deformações equivalentes geradas em código (SDF + surface nets + skinning LBS).
+- TTS proibido → trilha e efeitos **procedurais** (`src/audio.py`), nada de voz.
+- Sem GPU/OpenGL: rasterização e sombreamento em CPU (`tools/raster`).
+
+## Verificação (`verify.sh`)
+
+Sonda do container, contagem de frames (300), cortes esperados em 2.2/4.8/7.6 s, legenda na faixa correta sem caixa opaca, presença de pele/traços na face, ausência de preto absoluto (`BLACK_V3=0`).
+
+## Limitações conhecidas
+
+- O corpo é uma aproximação por SDF: pernas e quadris fundem em silhueta quando vistos de 3/4 muito perto; mãos são blocos arredondados.
+- A rua é uma só quadra; sem trânsito ou pessoas extras.
+- O teste de rosto em `verify.sh` é um *smoke test* por faixa de cor (pele quente + traços escuros), não reconhecimento facial.
+
 # RELATÓRIO TÉCNICO — v2 · ESTÚDIO 3D STICKMAN URBANO REALISTA (TIKTOK, CPU-ONLY, ZERO ANEXOS)
 
 Executor + relator técnico. Todos os critérios abaixo são **saída crua de comando**.

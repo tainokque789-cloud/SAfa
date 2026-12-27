@@ -30,11 +30,13 @@ typedef struct {
 } Light;
 
 typedef struct {
-    int mode;      /* 0 opaque, 1 alpha, 2 additive */
+    int mode;      /* 0 opaque, 1 alpha, 2 additive, 3 nocast, 4 decal(textura) */
     float alpha;
+    int tex;       /* 1 = amostrar a textura no UV */
+    int cull;      /* 1 = backface cull; 0 = two-sided (kits CC0 sao doubleSided) */
     int nverts, ntris;
-    float *verts;  /* 15 floats per vertex */
-    int32_t *tris; /* 4 int32 per tri */
+    float *verts;  /* VSTRIDE floats per vertex */
+    int32_t *tris; /* 3 int32 per tri */
 } Batch;
 
 typedef struct {
@@ -51,9 +53,11 @@ typedef struct {
     float shadow_bias, shadow_strength;
     int nbatch;
     Batch *batches;
+    int tex_w, tex_h, tex_ch;
+    unsigned char *texpix;
 } Scene;
 
-#define VSTRIDE 15
+#define VSTRIDE 17
 #define PX(i) ((i) * VSTRIDE)
 #define POS(v, i) ((v) + PX(i))
 #define NORM(v, i) ((v) + PX(i) + 3)
@@ -62,6 +66,8 @@ typedef struct {
 #define ROUGH(v, i) ((v)[PX(i) + 12])
 #define METAL(v, i) ((v)[PX(i) + 13])
 #define AOV(v, i) ((v)[PX(i) + 14])
+#define UVU(v, i) ((v)[PX(i) + 15])
+#define UVV(v, i) ((v)[PX(i) + 16])
 
 static void die(const char *m) { fprintf(stderr, "raster error: %s\n", m); exit(2); }
 
@@ -70,9 +76,49 @@ static float rd_f32(FILE *f) { float v; if (fread(&v, 4, 1, f) != 1) die("read f
 static void rd_v3(FILE *f, v3 *o) { o->x = rd_f32(f); o->y = rd_f32(f); o->z = rd_f32(f); }
 static void rd_mat(FILE *f, float *m) { for (int i = 0; i < 16; i++) m[i] = rd_f32(f); }
 
+/* textura RGBA crua: int32 w, int32 h, int32 ch, depois w*h*ch bytes */
+static void load_texture(Scene *s, const char *path) {
+    FILE *tf = fopen(path, "rb");
+    if (!tf) { fprintf(stderr, "raster: sem textura (%s)\n", path); return; }
+    int32_t w = 0, h = 0, ch = 0;
+    if (fread(&w, 4, 1, tf) != 1 || fread(&h, 4, 1, tf) != 1 ||
+        fread(&ch, 4, 1, tf) != 1 || w <= 0 || h <= 0 || ch < 3 || ch > 4) {
+        fclose(tf); return;
+    }
+    size_t n = (size_t)w * h * ch;
+    s->texpix = malloc(n);
+    if (fread(s->texpix, 1, n, tf) != n) { free(s->texpix); s->texpix = NULL; }
+    fclose(tf);
+    s->tex_w = w; s->tex_h = h; s->tex_ch = ch;
+}
+
+static void sample_tex(const Scene *s, float u, float v, float *rgba) {
+    if (!s->texpix) { rgba[0] = rgba[1] = rgba[2] = rgba[3] = 1.0f; return; }
+    u = u - floorf(u); v = v - floorf(v);
+    float fx = u * s->tex_w - 0.5f, fy = v * s->tex_h - 0.5f;
+    int x0 = (int)floorf(fx), y0 = (int)floorf(fy);
+    float tx = fx - x0, ty = fy - y0;
+    int x1 = (x0 + 1) % s->tex_w, y1 = (y0 + 1) % s->tex_h;
+    x0 = ((x0 % s->tex_w) + s->tex_w) % s->tex_w;
+    y0 = ((y0 % s->tex_h) + s->tex_h) % s->tex_h;
+    const int ch = s->tex_ch;
+    const unsigned char *p00 = s->texpix + ((size_t)y0 * s->tex_w + x0) * ch;
+    const unsigned char *p10 = s->texpix + ((size_t)y0 * s->tex_w + x1) * ch;
+    const unsigned char *p01 = s->texpix + ((size_t)y1 * s->tex_w + x0) * ch;
+    const unsigned char *p11 = s->texpix + ((size_t)y1 * s->tex_w + x1) * ch;
+    for (int k = 0; k < 4; k++) {
+        float c00 = (k < ch) ? p00[k] / 255.0f : 1.0f;
+        float c10 = (k < ch) ? p10[k] / 255.0f : 1.0f;
+        float c01 = (k < ch) ? p01[k] / 255.0f : 1.0f;
+        float c11 = (k < ch) ? p11[k] / 255.0f : 1.0f;
+        rgba[k] = (c00 * (1 - tx) + c10 * tx) * (1 - ty) +
+                  (c01 * (1 - tx) + c11 * tx) * ty;
+    }
+}
+
 static void load_scene(FILE *f, Scene *s) {
     char magic[4];
-    if (fread(magic, 1, 4, f) != 4 || memcmp(magic, "S3D1", 4)) die("bad magic");
+    if (fread(magic, 1, 4, f) != 4 || memcmp(magic, "S3D2", 4)) die("bad magic");
     s->W = rd_i32(f); s->H = rd_i32(f); s->SS = rd_i32(f);
     rd_v3(f, &s->campos);
     rd_mat(f, s->vp);
@@ -93,12 +139,24 @@ static void load_scene(FILE *f, Scene *s) {
     s->shadow_on = rd_i32(f); s->sm_w = rd_i32(f); s->sm_h = rd_i32(f);
     rd_mat(f, s->lightvp);
     s->shadow_bias = rd_f32(f); s->shadow_strength = rd_f32(f);
+    /* caminho da textura RGBA crua (opcional) */
+    {
+        int tlen = rd_i32(f);
+        if (tlen > 0 && tlen < 400) {
+            char path[400];
+            if (fread(path, 1, (size_t)tlen, f) != (size_t)tlen) die("read texpath");
+            path[tlen] = 0;
+            load_texture(s, path);
+        }
+    }
     s->nbatch = rd_i32(f);
     s->batches = calloc(s->nbatch, sizeof(Batch));
     for (int b = 0; b < s->nbatch; b++) {
         Batch *bb = &s->batches[b];
         bb->mode = rd_i32(f);
         bb->alpha = rd_f32(f);
+        bb->tex = rd_i32(f);
+        bb->cull = rd_i32(f);
         bb->nverts = rd_i32(f);
         bb->ntris = rd_i32(f);
         size_t nv = (size_t)bb->nverts * VSTRIDE;
@@ -349,9 +407,11 @@ static void render_scene(Scene *s) {
         Batch *bb = &s->batches[b];
         int additive = (bb->mode == 2);
         int alpha_mode = (bb->mode == 1);
+        int decal = (bb->mode == 4);
         for (int t = 0; t < bb->ntris; t++) {
             int32_t *tri = bb->tris + t * 3;
             ClipV c[3];
+            int ii[3] = { tri[0], tri[1], tri[2] };
             int ok = 1;
             for (int k = 0; k < 3; k++) {
                 if (!project(s->vp, POS(bb->verts, tri[k]), &c[k])) { ok = 0; break; }
@@ -365,7 +425,18 @@ static void render_scene(Scene *s) {
                 Z[k] = c[k].z;
             }
             float area = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]);
-            if (area <= 1e-6f) continue;   /* backface cull: mantém as faces frontais (winding CCW) */
+            if (area <= 1e-6f) {
+                /* face traseira: descarta se o batch pede culling; senao inverte a
+                   ordem para rasterizar dos dois lados (kits CC0 sao doubleSided) */
+                if (bb->cull || area > -1e-6f) continue;
+                float t;
+                t = X[1]; X[1] = X[2]; X[2] = t;
+                t = Y[1]; Y[1] = Y[2]; Y[2] = t;
+                t = IW[1]; IW[1] = IW[2]; IW[2] = t;
+                t = Z[1]; Z[1] = Z[2]; Z[2] = t;
+                int ti = ii[1]; ii[1] = ii[2]; ii[2] = ti;
+                area = -area;
+            }
             int minx = (int)floorf(fminf(X[0], fminf(X[1], X[2])));
             int maxx = (int)ceilf(fmaxf(X[0], fmaxf(X[1], X[2])));
             int miny = (int)floorf(fminf(Y[0], fminf(Y[1], Y[2])));
@@ -375,9 +446,9 @@ static void render_scene(Scene *s) {
             if (maxy > RH - 1) maxy = RH - 1;
             if (minx > maxx || miny > maxy) continue;
             float inv_area = 1.0f / area;
-            const float *v0 = bb->verts + PX(tri[0]);
-            const float *v1 = bb->verts + PX(tri[1]);
-            const float *v2 = bb->verts + PX(tri[2]);
+            const float *v0 = bb->verts + PX(ii[0]);
+            const float *v1 = bb->verts + PX(ii[1]);
+            const float *v2 = bb->verts + PX(ii[2]);
             for (int py = miny; py <= maxy; py++) {
                 float fy = py + sofy;
                 for (int px = minx; px <= maxx; px++) {
@@ -404,10 +475,35 @@ static void render_scene(Scene *s) {
                     float rough = b0 * v0[12] + b1 * v1[12] + b2 * v2[12];
                     float metal = b0 * v0[13] + b1 * v1[13] + b2 * v2[13];
                     float ao = b0 * v0[14] + b1 * v1[14] + b2 * v2[14];
+                    float texa = 1.0f;
+                    float tex_rgb[3] = {1.0f, 1.0f, 1.0f};
+                    if (bb->tex) {
+                        float uu = b0 * UVU(v0, 0) + b1 * UVU(v1, 0) + b2 * UVU(v2, 0);
+                        float vv = b0 * UVV(v0, 0) + b1 * UVV(v1, 0) + b2 * UVV(v2, 0);
+                        float rgba[4];
+                        sample_tex(s, uu, vv, rgba);
+                        tex_rgb[0] = rgba[0]; tex_rgb[1] = rgba[1]; tex_rgb[2] = rgba[2];
+                        texa = rgba[3];
+                    }
                     float col[3];
-                    shade_pixel(s, P, N, alb, emi, rough, metal, ao, col);
+                    if (decal) {
+                        /* rosto: o desenho do atlas entra tingido pela luz do
+                           pixel (albedo branco), sem virar adesivo chapado */
+                        float white[3] = {1.0f, 1.0f, 1.0f};
+                        shade_pixel(s, P, N, white, emi, rough, metal, ao, col);
+                        col[0] *= tex_rgb[0]; col[1] *= tex_rgb[1]; col[2] *= tex_rgb[2];
+                    } else {
+                        alb[0] *= tex_rgb[0]; alb[1] *= tex_rgb[1]; alb[2] *= tex_rgb[2];
+                        shade_pixel(s, P, N, alb, emi, rough, metal, ao, col);
+                    }
                     float *dst = pbuf + idx * 3;
-                    if (additive) {
+                    if (decal) {
+                        float a = texa * bb->alpha;
+                        if (a <= 0.002f) continue;
+                        dst[0] = dst[0] * (1 - a) + col[0] * a;
+                        dst[1] = dst[1] * (1 - a) + col[1] * a;
+                        dst[2] = dst[2] * (1 - a) + col[2] * a;
+                    } else if (additive) {
                         dst[0] += col[0]; dst[1] += col[1]; dst[2] += col[2];
                     } else if (alpha_mode) {
                         float a = bb->alpha;

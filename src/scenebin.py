@@ -3,7 +3,7 @@ import struct
 import numpy as np
 from mathutil import look_at, perspective
 
-MAGIC = b"S3D1"
+MAGIC = b"S3D2"
 
 
 class Scene:
@@ -27,6 +27,7 @@ class Scene:
         self.shadow_half = 7.5
         self.shadow_bias = 0.03
         self.shadow_strength = 0.75
+        self.texture_path = None      # arquivo RGBA cru (int32 w, h, ch + pixels)
         # sort so painter order is predictable: reflection -> floor -> opaque -> additive
         self.batches = []
 
@@ -35,12 +36,16 @@ class Scene:
         self.lights.append(dict(kind=kind, dir=dir, color=color, intensity=intensity,
                                 shadow=shadow, radius=radius))
 
-    def add(self, mesh, mode="opaque", alpha=1.0, order=None):
+    def add(self, mesh, mode="opaque", alpha=1.0, order=None, tex=False, cull=True):
+        """mode: opaque(0) | alpha(1) | additive(2) | nocast(3) | decal(4).
+        tex=True amostra a textura RGBA do `Scene.texture_path` no UV do vertice.
+        cull=False rasteriza os dois lados (kits CC0 sao doubleSided)."""
         if mesh is None or len(mesh.tris) == 0:
             return
         b = dict(mesh=mesh, mode={"opaque": 0, "alpha": 1, "additive": 2,
-                                   "nocast": 3}[mode],
-                 alpha=alpha, order=len(self.batches) if order is None else order)
+                                  "nocast": 3, "decal": 4}[mode],
+                 alpha=alpha, tex=1 if tex else 0, cull=1 if cull else 0,
+                 order=len(self.batches) if order is None else order)
         self.batches.append(b)
 
     def view_proj(self):
@@ -88,16 +93,23 @@ class Scene:
         buf += struct.pack("<iii", int(self.shadow_on), int(self.sm[0]), int(self.sm[1]))
         buf += struct.pack("<16f", *[float(v) for v in lvp.reshape(-1)])
         buf += struct.pack("<ff", float(self.shadow_bias), float(self.shadow_strength))
+        tp = (self.texture_path or "").encode("utf-8")
+        buf += struct.pack("<i", len(tp)) + tp
         buf += struct.pack("<i", len(batches))
         for b in batches:
             m = b["mesh"]
             nv = len(m.verts)
             nt = len(m.tris)
-            buf += struct.pack("<ifi", int(b["mode"]), float(b["alpha"]), nv)
-            buf += struct.pack("<i", nt)
+            buf += struct.pack("<ifii", int(b["mode"]), float(b["alpha"]),
+                               int(b.get("tex", 0)), int(b.get("cull", 1)))
+            buf += struct.pack("<ii", nv, nt)
+            uv = getattr(m, "uv", None)
+            if uv is None:
+                uv = np.zeros((nv, 2))
             vdata = np.concatenate([m.verts, m.normals, m.albedo,
                                     m.emi,
-                                    m.rough[:, None], m.metal[:, None], m.ao[:, None]],
+                                    m.rough[:, None], m.metal[:, None], m.ao[:, None],
+                                    np.asarray(uv, dtype=np.float64)[:, :2]],
                                    axis=1).astype(np.float32)
             buf += vdata.tobytes()
             buf += m.tris.astype(np.int32).tobytes()

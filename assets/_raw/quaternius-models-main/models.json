@@ -1,0 +1,4074 @@
+[
+  {
+    "path": "background-humans/Female/poses/Female_LookingUp.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.6636,
+      1.7464,
+      0.5183
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Female_PickingUp.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.5246,
+      1.099,
+      1.0154
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Female_Running.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.4068,
+      1.7986,
+      1.003
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Female_Sitting.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.4955,
+      1.444,
+      0.6852
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Female_Sitting_Cheering.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.5235,
+      1.5865,
+      0.7142
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Female_Standing.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.4929,
+      1.8,
+      0.3401
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Female_Standing_CoveringEyes.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.4964,
+      1.8319,
+      0.4575
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Female_Standing_Hips.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.7009,
+      1.8108,
+      0.339
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Female_Walking.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.5148,
+      1.8028,
+      0.6578
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/poses/Woman_Standing_Waving.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.5165,
+      2.0459,
+      0.3422
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/hairstyles/Female_Hairstyle_1.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.2544,
+      0.3087,
+      0.2716
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/hairstyles/Female_Hairstyle_2.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.3002,
+      0.4028,
+      0.2716
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/hairstyles/Female_Hairstyle_3.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.2544,
+      0.2545,
+      0.2716
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Female/hairstyles/Female_Hairstyle_4.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.2544,
+      0.3708,
+      0.3827
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_LookingUp.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.9329,
+      1.7312,
+      0.5558
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_PickingUp.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.7468,
+      1.0924,
+      1.0127
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_Running.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.5706,
+      1.8062,
+      1.0404
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_Sitting.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.5883,
+      1.4559,
+      0.6683
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_Sitting_Cheering.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.6796,
+      1.6963,
+      0.745
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_Standing.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.5822,
+      1.8,
+      0.3252
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_Standing_CoveringEyes.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.6756,
+      1.8102,
+      0.4358
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_Standing_Hips.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.9319,
+      1.7945,
+      0.3386
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_Standing_Waving.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.7354,
+      2.0988,
+      0.3673
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/poses/Male_Walking.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.5717,
+      1.8051,
+      0.6854
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/hairstyles/Male_Hairstyle_1.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.2361,
+      0.2914,
+      0.2404
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/hairstyles/Male_Hairstyle_2.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.2361,
+      0.2464,
+      0.2687
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/hairstyles/Male_Hairstyle_3.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.2444,
+      0.2964,
+      0.2811
+    ],
+    "animations": []
+  },
+  {
+    "path": "background-humans/Male/hairstyles/Male_Hairstyle_4.glb",
+    "folder": "background-humans",
+    "size_m": [
+      0.237,
+      0.1909,
+      0.2736
+    ],
+    "animations": []
+  },
+  {
+    "path": "characters/animated-men/Male_Casual.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6012,
+      1.8,
+      0.3096
+    ],
+    "animations": [
+      "Man_Clapping",
+      "Man_Death",
+      "Man_Idle",
+      "Man_Jump",
+      "Man_Punch",
+      "Man_Run",
+      "Man_RunningJump",
+      "Man_Sitting",
+      "Man_Standing",
+      "Man_SwordSlash",
+      "Man_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-men/Male_LongSleeve.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6012,
+      1.8,
+      0.3407
+    ],
+    "animations": [
+      "Man_Clapping",
+      "Man_Death",
+      "Man_Idle",
+      "Man_Jump",
+      "Man_Punch",
+      "Man_Run",
+      "Man_RunningJump",
+      "Man_Sitting",
+      "Man_Standing",
+      "Man_SwordSlash",
+      "Man_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-men/Male_Shirt.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6,
+      1.8,
+      0.309
+    ],
+    "animations": [
+      "Man_Clapping",
+      "Man_Death",
+      "Man_Idle",
+      "Man_Jump",
+      "Man_Punch",
+      "Man_Run",
+      "Man_RunningJump",
+      "Man_Sitting",
+      "Man_Standing",
+      "Man_SwordSlash",
+      "Man_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-men/Male_Suit.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6012,
+      1.8,
+      0.3499
+    ],
+    "animations": [
+      "Man_Clapping",
+      "Man_Death",
+      "Man_Idle",
+      "Man_Jump",
+      "Man_Punch",
+      "Man_Run",
+      "Man_RunningJump",
+      "Man_Sitting",
+      "Man_Standing",
+      "Man_SwordSlash",
+      "Man_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-men/Smooth_Male_Casual.glb",
+    "folder": "characters",
+    "size_m": [
+      0.5914,
+      1.8,
+      0.3053
+    ],
+    "animations": [
+      "Man_Clapping",
+      "Man_Death",
+      "Man_Idle",
+      "Man_Jump",
+      "Man_Punch",
+      "Man_Run",
+      "Man_RunningJump",
+      "Man_Sitting",
+      "Man_Standing",
+      "Man_SwordSlash",
+      "Man_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-men/Smooth_Male_LongSleeve.glb",
+    "folder": "characters",
+    "size_m": [
+      0.5914,
+      1.8,
+      0.336
+    ],
+    "animations": [
+      "Man_Clapping",
+      "Man_Death",
+      "Man_Idle",
+      "Man_Jump",
+      "Man_Punch",
+      "Man_Run",
+      "Man_RunningJump",
+      "Man_Sitting",
+      "Man_Standing",
+      "Man_SwordSlash",
+      "Man_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-men/Smooth_Male_Shirt.glb",
+    "folder": "characters",
+    "size_m": [
+      0.5913,
+      1.8,
+      0.3053
+    ],
+    "animations": [
+      "Man_Clapping",
+      "Man_Death",
+      "Man_Idle",
+      "Man_Jump",
+      "Man_Punch",
+      "Man_Run",
+      "Man_RunningJump",
+      "Man_Sitting",
+      "Man_Standing",
+      "Man_SwordSlash",
+      "Man_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-men/Smooth_Male_Suit.glb",
+    "folder": "characters",
+    "size_m": [
+      0.5914,
+      1.8,
+      0.3451
+    ],
+    "animations": [
+      "Man_Clapping",
+      "Man_Death",
+      "Man_Idle",
+      "Man_Jump",
+      "Man_Punch",
+      "Man_Run",
+      "Man_RunningJump",
+      "Man_Sitting",
+      "Man_Standing",
+      "Man_SwordSlash",
+      "Man_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-women/Female_Alternative.glb",
+    "folder": "characters",
+    "size_m": [
+      0.631,
+      1.8,
+      0.3263
+    ],
+    "animations": [
+      "Female_Clapping",
+      "Female_Death",
+      "Female_Idle",
+      "Female_Jump",
+      "Female_Punch",
+      "Female_Run",
+      "Female_RunningJump",
+      "Female_Sitting",
+      "Female_Standing",
+      "Female_SwordSlash",
+      "Female_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-women/Female_Casual.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6273,
+      1.8,
+      0.3268
+    ],
+    "animations": [
+      "Female_Clapping",
+      "Female_Death",
+      "Female_Idle",
+      "Female_Jump",
+      "Female_Punch",
+      "Female_Run",
+      "Female_RunningJump",
+      "Female_Sitting",
+      "Female_Standing",
+      "Female_SwordSlash",
+      "Female_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-women/Female_Dress.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6267,
+      1.8,
+      0.4614
+    ],
+    "animations": [
+      "Female_Clapping",
+      "Female_Death",
+      "Female_Idle",
+      "Female_Jump",
+      "Female_Punch",
+      "Female_Run",
+      "Female_RunningJump",
+      "Female_Sitting",
+      "Female_Standing",
+      "Female_SwordSlash",
+      "Female_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-women/Female_TankTop.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6264,
+      1.8,
+      0.3237
+    ],
+    "animations": [
+      "Female_Clapping",
+      "Female_Death",
+      "Female_Idle",
+      "Female_Jump",
+      "Female_Punch",
+      "Female_Run",
+      "Female_RunningJump",
+      "Female_Sitting",
+      "Female_Standing",
+      "Female_SwordSlash",
+      "Female_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-women/Smooth_Female_Alternative.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6201,
+      1.8,
+      0.3185
+    ],
+    "animations": [
+      "Female_Clapping",
+      "Female_Death",
+      "Female_Idle",
+      "Female_Jump",
+      "Female_Punch",
+      "Female_Run",
+      "Female_RunningJump",
+      "Female_Sitting",
+      "Female_Standing",
+      "Female_SwordSlash",
+      "Female_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-women/Smooth_Female_Casual.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6197,
+      1.8,
+      0.3184
+    ],
+    "animations": [
+      "Female_Clapping",
+      "Female_Death",
+      "Female_Idle",
+      "Female_Jump",
+      "Female_Punch",
+      "Female_Run",
+      "Female_RunningJump",
+      "Female_Sitting",
+      "Female_Standing",
+      "Female_SwordSlash",
+      "Female_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-women/Smooth_Female_Dress.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6169,
+      1.8,
+      0.4464
+    ],
+    "animations": [
+      "Female_Clapping",
+      "Female_Death",
+      "Female_Idle",
+      "Female_Jump",
+      "Female_Punch",
+      "Female_Run",
+      "Female_RunningJump",
+      "Female_Sitting",
+      "Female_Standing",
+      "Female_SwordSlash",
+      "Female_Walk"
+    ]
+  },
+  {
+    "path": "characters/animated-women/Smooth_Female_TankTop.glb",
+    "folder": "characters",
+    "size_m": [
+      0.6156,
+      1.8,
+      0.3162
+    ],
+    "animations": [
+      "Female_Clapping",
+      "Female_Death",
+      "Female_Idle",
+      "Female_Jump",
+      "Female_Punch",
+      "Female_Run",
+      "Female_RunningJump",
+      "Female_Sitting",
+      "Female_Standing",
+      "Female_SwordSlash",
+      "Female_Walk"
+    ]
+  },
+  {
+    "path": "city/Brick_90Angle_L.glb",
+    "folder": "city",
+    "size_m": [
+      0.7062,
+      3.0,
+      0.7
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_90Angle_R.glb",
+    "folder": "city",
+    "size_m": [
+      0.7062,
+      3.0,
+      0.7
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_BottomTrim.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.229
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Column_RedBricks.glb",
+    "folder": "city",
+    "size_m": [
+      0.5258,
+      3.0021,
+      0.7202
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Column_Small.glb",
+    "folder": "city",
+    "size_m": [
+      0.25,
+      3.0,
+      0.35
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Column_TrimBricks.glb",
+    "folder": "city",
+    "size_m": [
+      0.6514,
+      3.0008,
+      0.636
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_CornerColumn_Bottom.glb",
+    "folder": "city",
+    "size_m": [
+      1.26,
+      3.0,
+      1.26
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_CornerColumn_Cap.glb",
+    "folder": "city",
+    "size_m": [
+      1.26,
+      1.0123,
+      1.26
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_CornerColumn_CapShort.glb",
+    "folder": "city",
+    "size_m": [
+      1.26,
+      0.2411,
+      1.26
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_CornerColumn_Center.glb",
+    "folder": "city",
+    "size_m": [
+      1.14,
+      3.0,
+      1.14
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_CornerColumn_Center_Half.glb",
+    "folder": "city",
+    "size_m": [
+      0.0,
+      3.1395,
+      1.14
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_CornerColumn_Top.glb",
+    "folder": "city",
+    "size_m": [
+      1.26,
+      3.0,
+      1.26
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Corner_Plain.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      2.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_HalfColumn_Bottom.glb",
+    "folder": "city",
+    "size_m": [
+      1.1088,
+      3.0,
+      0.2763
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_HalfColumn_Center.glb",
+    "folder": "city",
+    "size_m": [
+      0.9323,
+      3.0004,
+      0.2132
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_HalfColumn_Top.glb",
+    "folder": "city",
+    "size_m": [
+      1.1088,
+      3.0,
+      0.2763
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_HalfTrim.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2247
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Inset.glb",
+    "folder": "city",
+    "size_m": [
+      4.0,
+      3.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Inset_Window.glb",
+    "folder": "city",
+    "size_m": [
+      4.0,
+      3.0,
+      0.3743
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Inset_Window_Curved.glb",
+    "folder": "city",
+    "size_m": [
+      4.0,
+      3.0,
+      0.3737
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Inset_Window_Curved_Small.glb",
+    "folder": "city",
+    "size_m": [
+      4.0,
+      3.0,
+      0.3426
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_InteriorWall_1.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_InteriorWall_3.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_InteriorWall_4.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      4.0,
+      0.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Ornament_Horizontal.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.314,
+      0.0514
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Plain_1.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      1.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Plain_3.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      3.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Plain_3_noWear.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      3.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Plain_4.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      4.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_RedWhite_DoubleWindow.glb",
+    "folder": "city",
+    "size_m": [
+      4.0,
+      3.0,
+      0.2773
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_TopTrim.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      3.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_TopTrim_90Angle_L.glb",
+    "folder": "city",
+    "size_m": [
+      0.7062,
+      3.0,
+      0.7
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_TopTrim_90Angle_R.glb",
+    "folder": "city",
+    "size_m": [
+      0.7062,
+      3.0,
+      0.7
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_TopTrim_Corner.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      2.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Window_CurvedDouble.glb",
+    "folder": "city",
+    "size_m": [
+      4.0,
+      3.0,
+      0.2605
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Window_Square_Single.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      3.0,
+      0.271
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Window_Trim.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.304
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Brick_Window_Trim_Single.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2769
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Building_Large_2.glb",
+    "folder": "city",
+    "size_m": [
+      20.6441,
+      28.0,
+      16.6446
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Building_Medium_2_001.glb",
+    "folder": "city",
+    "size_m": [
+      15.0557,
+      25.0087,
+      13.0557
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Building_Small_1.glb",
+    "folder": "city",
+    "size_m": [
+      12.46,
+      17.026,
+      14.536
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Brick_90Angle_L.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.9
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Brick_90Angle_R.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.9
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Brick_Center.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.4
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Brick_L.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.4
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Brick_R.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.4
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Metal_90Angle_L.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.7
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Metal_90Angle_R.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.7
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Metal_Center.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Metal_L.glb",
+    "folder": "city",
+    "size_m": [
+      2.1,
+      1.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Metal_R.glb",
+    "folder": "city",
+    "size_m": [
+      2.1,
+      1.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Trim_90Angle_L.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.9984,
+      1.1278
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Trim_90Angle_R.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.9984,
+      1.1278
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Trim_Center.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.9984,
+      0.6278
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Trim_L.glb",
+    "folder": "city",
+    "size_m": [
+      2.5278,
+      0.9984,
+      0.6278
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Cornice_Trim_R.glb",
+    "folder": "city",
+    "size_m": [
+      2.5278,
+      0.9984,
+      0.6278
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_ArrowForwardLeft.glb",
+    "folder": "city",
+    "size_m": [
+      1.7759,
+      0.0,
+      2.6746
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_ArrowForwardRight.glb",
+    "folder": "city",
+    "size_m": [
+      1.7759,
+      0.0,
+      2.6746
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_ArrowStraight.glb",
+    "folder": "city",
+    "size_m": [
+      0.9429,
+      0.0,
+      2.3697
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_ArrowTurnLeft.glb",
+    "folder": "city",
+    "size_m": [
+      1.9878,
+      0.0,
+      2.5025
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_ArrowTurnRight.glb",
+    "folder": "city",
+    "size_m": [
+      1.9878,
+      0.0,
+      2.5025
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Bikelane.glb",
+    "folder": "city",
+    "size_m": [
+      2.9654,
+      0.0,
+      2.8162
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_BrokenLine_Straight.glb",
+    "folder": "city",
+    "size_m": [
+      6.0,
+      0.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Crosswalk.glb",
+    "folder": "city",
+    "size_m": [
+      4.5382,
+      0.0,
+      5.426
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Crosswalk_Wide.glb",
+    "folder": "city",
+    "size_m": [
+      4.6663,
+      0.0,
+      11.4158
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Curve_2Lane_Stripe.glb",
+    "folder": "city",
+    "size_m": [
+      8.8,
+      0.0,
+      8.8
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Curve_4LaneShort.glb",
+    "folder": "city",
+    "size_m": [
+      9.1,
+      0.0,
+      9.1
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Curve_4LaneShort_DoubleYellow.glb",
+    "folder": "city",
+    "size_m": [
+      9.1969,
+      0.0,
+      9.1969
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Curve_4LaneShort_Stripe.glb",
+    "folder": "city",
+    "size_m": [
+      14.8,
+      0.0,
+      14.8
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_DoubleYellow_Straight.glb",
+    "folder": "city",
+    "size_m": [
+      6.0,
+      0.0,
+      0.3939
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Only.glb",
+    "folder": "city",
+    "size_m": [
+      2.8998,
+      0.0,
+      1.3819
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Slow.glb",
+    "folder": "city",
+    "size_m": [
+      2.9388,
+      0.0,
+      1.405
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Decal_Stop.glb",
+    "folder": "city",
+    "size_m": [
+      2.9594,
+      0.0,
+      1.522
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/DoorFrame_Metal_Single.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/DoorFrame_Trim.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2256
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/DoorFrame_Wooden.glb",
+    "folder": "city",
+    "size_m": [
+      2.304,
+      3.0,
+      0.4778
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Door_1.glb",
+    "folder": "city",
+    "size_m": [
+      1.0,
+      2.2,
+      0.2599
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Door_2.glb",
+    "folder": "city",
+    "size_m": [
+      1.0,
+      2.2,
+      0.2103
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Door_3.glb",
+    "folder": "city",
+    "size_m": [
+      1.0,
+      2.2,
+      0.1883
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Entrance_Concrete_2x1.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0067,
+      1.0032
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Entrance_Concrete_2x2.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0067,
+      2.0033
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Floor_2x2.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      0.1,
+      2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Floor_4x4.glb",
+    "folder": "city",
+    "size_m": [
+      4,
+      0.1,
+      4
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Floor_Inset.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      0.1,
+      1.3333
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Column_Bottom.glb",
+    "folder": "city",
+    "size_m": [
+      0.569,
+      3.0,
+      0.5694
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Column_Center.glb",
+    "folder": "city",
+    "size_m": [
+      0.4978,
+      3.0,
+      0.4982
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Column_Small_Bottom.glb",
+    "folder": "city",
+    "size_m": [
+      0.2845,
+      3.0,
+      0.2847
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Column_Small_Center.glb",
+    "folder": "city",
+    "size_m": [
+      0.2489,
+      3.0,
+      0.2491
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Column_Small_Top.glb",
+    "folder": "city",
+    "size_m": [
+      0.3221,
+      2.9956,
+      0.3223
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Column_Top.glb",
+    "folder": "city",
+    "size_m": [
+      0.6441,
+      2.9956,
+      0.6446
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_FirstFloor_Wall.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.242
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_FirstFloor_Wall_1.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.242
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_FirstFloor_Window.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2588
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_FullWindow.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2311
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Plain_1.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Plain_3.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Window.glb",
+    "folder": "city",
+    "size_m": [
+      4.0,
+      3.0006,
+      0.2239
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Metal_Window_Half.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2286
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Prop_ACUnit.glb",
+    "folder": "city",
+    "size_m": [
+      0.8932,
+      0.6,
+      0.3471
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Prop_Bollard.glb",
+    "folder": "city",
+    "size_m": [
+      0.2163,
+      0.8918,
+      0.2274
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Prop_Drain.glb",
+    "folder": "city",
+    "size_m": [
+      0.5852,
+      0.0404,
+      0.5852
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Prop_ManholeCover.glb",
+    "folder": "city",
+    "size_m": [
+      0.9251,
+      0.033,
+      0.9251
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Prop_Planter_Single.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      0.6,
+      2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_2x2.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.0,
+      2.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_2x2_90Angle_Center.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.0,
+      1.6
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_2x2_90Angle_L.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.0,
+      2.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_2x2_90Angle_R.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.0,
+      2.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_4x4.glb",
+    "folder": "city",
+    "size_m": [
+      4.0,
+      0.0,
+      4.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_SlateCornice_Center.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      3.2,
+      2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_SlateCornice_Corner.glb",
+    "folder": "city",
+    "size_m": [
+      2.0232,
+      3.2142,
+      2.0347
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_SlateCornice_InnerCorner.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.2,
+      2.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_SlateCornice_Window_1.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      3.2,
+      2.1187
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_Slate_Center.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      3,
+      2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_Slate_Corner.glb",
+    "folder": "city",
+    "size_m": [
+      2.0232,
+      3.0281,
+      2.0347
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_Slate_InnerCorner.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      2.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Roof_Slate_Window_1.glb",
+    "folder": "city",
+    "size_m": [
+      2,
+      3,
+      2.1187
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Sidewalk_Corner_Flat_3m.glb",
+    "folder": "city",
+    "size_m": [
+      3.01,
+      0.15,
+      3.01
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Sidewalk_Corner_Flat_3m_Stripe.glb",
+    "folder": "city",
+    "size_m": [
+      3.4002,
+      0.0,
+      3.4002
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Sidewalk_Corner_Round_3m.glb",
+    "folder": "city",
+    "size_m": [
+      3.01,
+      0.15,
+      3.01
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Sidewalk_Corner_Round_3m_Stripe.glb",
+    "folder": "city",
+    "size_m": [
+      3.4,
+      0.0,
+      3.4
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Sidewalk_NoCurb_3m.glb",
+    "folder": "city",
+    "size_m": [
+      3.0,
+      0.15,
+      3.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Sidewalk_Planter.glb",
+    "folder": "city",
+    "size_m": [
+      1.9731,
+      0.5057,
+      1.7654
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Sidewalk_Straight_3m.glb",
+    "folder": "city",
+    "size_m": [
+      3.0,
+      0.15,
+      3.01
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Sidewalk_Straight_3m_Stripe.glb",
+    "folder": "city",
+    "size_m": [
+      3.0,
+      0.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Stairs_Entrance_Concrete.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      1.0067,
+      1.9908
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Stairs_Rails_Metal.glb",
+    "folder": "city",
+    "size_m": [
+      1.964,
+      1.9814,
+      2.306
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Stairs_Rails_Metal_Straight_1.glb",
+    "folder": "city",
+    "size_m": [
+      1.9389,
+      0.9981,
+      1.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Stairs_Rails_Metal_Straight_2.glb",
+    "folder": "city",
+    "size_m": [
+      1.9389,
+      0.9981,
+      2.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_2Lane.glb",
+    "folder": "city",
+    "size_m": [
+      6.0,
+      0.15,
+      12.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_2Lane_noSidewalk.glb",
+    "folder": "city",
+    "size_m": [
+      6.0,
+      0.002,
+      6.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_4Lane.glb",
+    "folder": "city",
+    "size_m": [
+      6.0,
+      0.15,
+      18.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_4Lane_noSidewalk.glb",
+    "folder": "city",
+    "size_m": [
+      6.0,
+      0.002,
+      12.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_4WayIntersection.glb",
+    "folder": "city",
+    "size_m": [
+      24.6663,
+      0.15,
+      24.6663
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_Asphalt_6x6.glb",
+    "folder": "city",
+    "size_m": [
+      6.0,
+      0.0,
+      6.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_Asphalt_9x9.glb",
+    "folder": "city",
+    "size_m": [
+      9.0,
+      0.0,
+      9.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_Asphalt_Curve_2Lane.glb",
+    "folder": "city",
+    "size_m": [
+      10.0,
+      0.0,
+      10.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_Asphalt_Curve_4Lane_Short.glb",
+    "folder": "city",
+    "size_m": [
+      16.0,
+      0.0,
+      16.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_Curve_2Lane.glb",
+    "folder": "city",
+    "size_m": [
+      12.0,
+      0.15,
+      12.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_Curve_2Lane_Curb.glb",
+    "folder": "city",
+    "size_m": [
+      12.0,
+      0.15,
+      12.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_Curve_4LaneShort.glb",
+    "folder": "city",
+    "size_m": [
+      18.0,
+      0.15,
+      18.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_Curve_4Lane_Short_Curb.glb",
+    "folder": "city",
+    "size_m": [
+      18.0,
+      0.15,
+      18.0
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Street_TIntersection.glb",
+    "folder": "city",
+    "size_m": [
+      24.6663,
+      0.15,
+      21.3331
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_90Angle_TopCover.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.02,
+      0.7
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_Column_Bottom.glb",
+    "folder": "city",
+    "size_m": [
+      0.7242,
+      3.0,
+      0.7242
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_Column_Center.glb",
+    "folder": "city",
+    "size_m": [
+      0.6716,
+      3.0,
+      0.6716
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_Column_Top.glb",
+    "folder": "city",
+    "size_m": [
+      0.7242,
+      3.0,
+      0.7242
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_Corner.glb",
+    "folder": "city",
+    "size_m": [
+      2.0478,
+      3.0,
+      2.0478
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_FirstFloor_Wall.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2478
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_FirstFloor_Window_001.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0103,
+      0.2151
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_FirstFloor_Window_Columns.glb",
+    "folder": "city",
+    "size_m": [
+      2.1469,
+      2.3373,
+      0.0921
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_Plain_3.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_Wall_Guard.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      0.6442,
+      0.1185
+    ],
+    "animations": []
+  },
+  {
+    "path": "city/Trim_Window.glb",
+    "folder": "city",
+    "size_m": [
+      2.0,
+      3.0,
+      0.2397
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_Bathtub.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8038,
+      0.6301,
+      1.9499
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_Mirror1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.324,
+      0.4648,
+      0.051
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_Mirror2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2686,
+      0.3872,
+      0.0189
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_Shower1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.9479,
+      1.7741,
+      0.9464
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_Sink.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.6947,
+      0.7234,
+      0.4076
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_Toilet.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5983,
+      0.9503,
+      0.8457
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_Toilet2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5556,
+      0.5039,
+      0.7699
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_ToiletPaper.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.15,
+      0.1722,
+      0.0874
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_ToiletPaperPile.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1672,
+      0.1874,
+      0.1749
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_Towel.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5923,
+      0.3269,
+      0.0806
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bathroom_WashingMachine.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.646,
+      0.7351,
+      0.6619
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bed_Bunk.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.0844,
+      1.5154,
+      1.9987
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bed_King.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.5321,
+      0.6073,
+      1.9764
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bed_Single.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.9896,
+      0.6773,
+      1.97
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Bookshelf.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.1592,
+      2.219,
+      0.378
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Carpet_1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.0656,
+      0.0183,
+      1.5466
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Carpet_2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.5466,
+      0.0183,
+      1.5907
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Carpet_Round.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.2464,
+      0.0079,
+      1.2656
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Chair_1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3809,
+      0.8839,
+      0.4127
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Chair_2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3809,
+      0.8447,
+      0.4127
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Chair_3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3809,
+      0.847,
+      0.4188
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Chair_4.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3809,
+      0.8839,
+      0.4127
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Column_Round1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.7,
+      0.8864,
+      0.736
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Column_Round2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.7,
+      2.0003,
+      0.736
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Column_Round3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.7,
+      2.7145,
+      0.736
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Column_SquareBig.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4536,
+      2.0793,
+      0.4536
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Column_SquareSmall.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4536,
+      1.2235,
+      0.4536
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Couch_L.glb",
+    "folder": "home-interior",
+    "size_m": [
+      2.8072,
+      1.1307,
+      2.1635
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Couch_Large1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      2.7377,
+      1.0532,
+      0.9961
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Couch_Large2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      2.5955,
+      1.054,
+      0.9961
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Couch_Large3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      3.5426,
+      0.5442,
+      1.5108
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Couch_Medium1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      2.3441,
+      0.955,
+      1.1017
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Couch_Medium2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      2.2593,
+      0.9797,
+      0.9997
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Couch_Small1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.4427,
+      0.955,
+      1.1017
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Couch_Small2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.0568,
+      0.6346,
+      0.9961
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Curtains_Double.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.7344,
+      2.1722,
+      0.2382
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Curtains_Single.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.816,
+      2.1722,
+      0.2382
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8679,
+      2.0939,
+      0.2101
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8699,
+      2.0988,
+      0.2106
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8679,
+      2.0939,
+      0.2079
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_4.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8699,
+      2.0988,
+      0.2106
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_5.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8699,
+      2.0988,
+      0.2106
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_6.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8699,
+      2.0988,
+      0.2106
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_7.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8699,
+      2.0988,
+      0.2106
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_8.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8699,
+      2.0988,
+      0.2212
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_9.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8699,
+      2.0988,
+      0.2106
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Door_Double.glb",
+    "folder": "home-interior",
+    "size_m": [
+      3.4826,
+      2.0939,
+      0.2149
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Drawer_1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.397,
+      0.6765,
+      0.5593
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Drawer_2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      2.0176,
+      0.6525,
+      0.5593
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Drawer_3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      2.0765,
+      0.7886,
+      0.6682
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Drawer_4.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.397,
+      1.0351,
+      0.5593
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Drawer_5.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.397,
+      0.6661,
+      0.5764
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Fireplace.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.6249,
+      1.2806,
+      0.5789
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Fork.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.0224,
+      0.0051,
+      0.2016
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Houseplant_1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3845,
+      0.3587,
+      0.3471
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Houseplant_2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1253,
+      0.1924,
+      0.1253
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Houseplant_3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1713,
+      0.4225,
+      0.1691
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Houseplant_4.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1691,
+      0.4642,
+      0.1691
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Houseplant_5.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2559,
+      0.2118,
+      0.2642
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Houseplant_6.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5199,
+      0.4793,
+      0.5251
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Houseplant_7.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5831,
+      0.4409,
+      0.61
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Houseplant_8.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2586,
+      0.7783,
+      0.2586
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_1Drawers.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5054,
+      0.8068,
+      0.5602
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_2Drawers.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5054,
+      0.8123,
+      0.5602
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_3Drawers.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5054,
+      0.8123,
+      0.5602
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_Cabinet1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5054,
+      0.7836,
+      0.5357
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_Cabinet2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5054,
+      0.7836,
+      0.5357
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_CabinetSmall.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4306,
+      0.4737,
+      0.5357
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_Fridge.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.6488,
+      1.6542,
+      0.6509
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_Oven.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5054,
+      0.8086,
+      0.5602
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_Oven_Large.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5856,
+      0.7963,
+      0.5352
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Kitchen_Sink.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5054,
+      0.9622,
+      0.5602
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Knife.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.0174,
+      0.0036,
+      0.2096
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Ceiling1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2203,
+      0.411,
+      0.218
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Ceiling2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1804,
+      0.5061,
+      0.1786
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Ceiling3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2685,
+      0.3389,
+      0.2685
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Ceiling4.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3879,
+      0.6483,
+      0.3879
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Ceiling5.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2655,
+      0.0681,
+      0.2792
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Ceiling6.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2655,
+      0.0644,
+      0.2792
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_CeilingSingle.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1321,
+      0.2392,
+      0.1389
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Chandelier.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4066,
+      0.2594,
+      0.4066
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Cube.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2819,
+      0.5176,
+      0.2819
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Cube2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2771,
+      0.4611,
+      0.3204
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Desk.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1258,
+      0.2866,
+      0.2266
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Floor1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1404,
+      0.8016,
+      0.1477
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Floor2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1566,
+      0.3783,
+      0.1647
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Floor3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2001,
+      0.4471,
+      0.2104
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Floor4.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1754,
+      0.3816,
+      0.1754
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Icosahedron.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2511,
+      0.4399,
+      0.2396
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Icosahedron2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.8131,
+      0.4399,
+      0.2511
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Small.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.0776,
+      0.0532,
+      0.0816
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Stand1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3867,
+      1.4969,
+      0.4066
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Light_Stand2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3388,
+      1.4725,
+      0.3388
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/NightStand_1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4761,
+      0.4125,
+      0.4761
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/NightStand_2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4761,
+      0.4726,
+      0.4761
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/NightStand_3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4761,
+      0.4135,
+      0.4761
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Plate_1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1868,
+      0.0162,
+      0.1964
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Plate_2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.176,
+      0.0125,
+      0.176
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Plate_3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.1868,
+      0.0173,
+      0.1964
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Shelf_1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3537,
+      1.5833,
+      0.3261
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Shelf_2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5596,
+      2.219,
+      0.378
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Shelf_Large.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.6904,
+      2.219,
+      0.378
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Shelf_Small1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.9722,
+      0.2887,
+      0.2752
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Shelf_Small2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5198,
+      0.1949,
+      0.2752
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Shelf_Small3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.5198,
+      0.1949,
+      0.2752
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Spoon.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.0422,
+      0.009,
+      0.2027
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Stool.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3377,
+      0.6862,
+      0.355
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Table_RoundLarge.glb",
+    "folder": "home-interior",
+    "size_m": [
+      1.8567,
+      0.5606,
+      0.9705
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Table_RoundSmall.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.9705,
+      0.5737,
+      0.9705
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Table_RoundSmall2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.9705,
+      0.6039,
+      0.9705
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Trashcan_Cylindric.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.3774,
+      0.537,
+      0.3774
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Trashcan_Green.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.6086,
+      1.1056,
+      0.7957
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Trashcan_Large.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.6116,
+      0.9231,
+      0.6116
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Trashcan_Small1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2515,
+      0.3562,
+      0.1531
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Trashcan_Small2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.2324,
+      0.2801,
+      0.2142
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Window_Large1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.9162,
+      0.8492,
+      0.0706
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Window_Large2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.9162,
+      0.8492,
+      0.0706
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Window_Round1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4532,
+      0.7749,
+      0.0563
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Window_Round2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4532,
+      0.7749,
+      0.0563
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Window_Round3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4532,
+      0.7749,
+      0.0563
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Window_Small1.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4641,
+      0.619,
+      0.0706
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Window_Small2.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4641,
+      0.619,
+      0.0706
+    ],
+    "animations": []
+  },
+  {
+    "path": "home-interior/Window_Small3.glb",
+    "folder": "home-interior",
+    "size_m": [
+      0.4641,
+      0.619,
+      0.0706
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Bush_Common.glb",
+    "folder": "nature",
+    "size_m": [
+      1.9148,
+      1.5818,
+      1.9651
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Bush_Common_Flowers.glb",
+    "folder": "nature",
+    "size_m": [
+      1.9148,
+      1.5818,
+      1.9651
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Clover_1.glb",
+    "folder": "nature",
+    "size_m": [
+      0.7963,
+      1.1447,
+      0.7639
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Clover_2.glb",
+    "folder": "nature",
+    "size_m": [
+      0.8511,
+      1.2638,
+      0.8366
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/CommonTree_1.glb",
+    "folder": "nature",
+    "size_m": [
+      4.3114,
+      7.2648,
+      4.5777
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/CommonTree_2.glb",
+    "folder": "nature",
+    "size_m": [
+      4.4643,
+      7.643,
+      4.2759
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/CommonTree_3.glb",
+    "folder": "nature",
+    "size_m": [
+      4.0628,
+      9.4252,
+      4.2411
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/CommonTree_4.glb",
+    "folder": "nature",
+    "size_m": [
+      3.8255,
+      9.4384,
+      3.7554
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/CommonTree_5.glb",
+    "folder": "nature",
+    "size_m": [
+      3.6712,
+      7.0062,
+      4.2197
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/DeadTree_1.glb",
+    "folder": "nature",
+    "size_m": [
+      6.1489,
+      9.4955,
+      5.7487
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/DeadTree_2.glb",
+    "folder": "nature",
+    "size_m": [
+      6.7296,
+      11.4882,
+      6.3785
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/DeadTree_3.glb",
+    "folder": "nature",
+    "size_m": [
+      6.3876,
+      13.2804,
+      6.4301
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/DeadTree_4.glb",
+    "folder": "nature",
+    "size_m": [
+      7.9609,
+      12.771,
+      7.7324
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/DeadTree_5.glb",
+    "folder": "nature",
+    "size_m": [
+      8.3564,
+      16.4374,
+      8.4133
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Fern_1.glb",
+    "folder": "nature",
+    "size_m": [
+      2.8269,
+      0.8402,
+      2.6523
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Flower_3_Group.glb",
+    "folder": "nature",
+    "size_m": [
+      1.4885,
+      2.0548,
+      1.5911
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Flower_3_Single.glb",
+    "folder": "nature",
+    "size_m": [
+      0.9066,
+      2.0682,
+      0.8775
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Flower_4_Group.glb",
+    "folder": "nature",
+    "size_m": [
+      1.7805,
+      2.4868,
+      1.3675
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Flower_4_Single.glb",
+    "folder": "nature",
+    "size_m": [
+      1.0723,
+      2.4192,
+      0.7729
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Grass_Common_Short.glb",
+    "folder": "nature",
+    "size_m": [
+      0.6389,
+      1.3341,
+      0.7373
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Grass_Common_Tall.glb",
+    "folder": "nature",
+    "size_m": [
+      0.8951,
+      1.8727,
+      0.9931
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Grass_Wispy_Short.glb",
+    "folder": "nature",
+    "size_m": [
+      1.3222,
+      1.0718,
+      1.2097
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Grass_Wispy_Tall.glb",
+    "folder": "nature",
+    "size_m": [
+      1.5401,
+      1.6718,
+      1.5937
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Mushroom_Common.glb",
+    "folder": "nature",
+    "size_m": [
+      0.5637,
+      0.4635,
+      0.7791
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Mushroom_Laetiporus.glb",
+    "folder": "nature",
+    "size_m": [
+      1.366,
+      0.767,
+      1.1032
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Round_1.glb",
+    "folder": "nature",
+    "size_m": [
+      0.5,
+      0.0955,
+      0.367
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Round_2.glb",
+    "folder": "nature",
+    "size_m": [
+      0.4495,
+      0.0942,
+      0.4111
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Round_3.glb",
+    "folder": "nature",
+    "size_m": [
+      0.4497,
+      0.0986,
+      0.4848
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Round_4.glb",
+    "folder": "nature",
+    "size_m": [
+      0.4063,
+      0.0994,
+      0.4524
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Round_5.glb",
+    "folder": "nature",
+    "size_m": [
+      0.4186,
+      0.1008,
+      0.3463
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Square_1.glb",
+    "folder": "nature",
+    "size_m": [
+      0.4346,
+      0.1299,
+      0.4396
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Square_2.glb",
+    "folder": "nature",
+    "size_m": [
+      0.3911,
+      0.1404,
+      0.2803
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Square_3.glb",
+    "folder": "nature",
+    "size_m": [
+      0.3733,
+      0.1589,
+      0.3187
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Square_4.glb",
+    "folder": "nature",
+    "size_m": [
+      0.3399,
+      0.1683,
+      0.2908
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Square_5.glb",
+    "folder": "nature",
+    "size_m": [
+      0.352,
+      0.1522,
+      0.4504
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pebble_Square_6.glb",
+    "folder": "nature",
+    "size_m": [
+      0.462,
+      0.1378,
+      0.2629
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Petal_1.glb",
+    "folder": "nature",
+    "size_m": [
+      0.4602,
+      0.2437,
+      0.455
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Petal_2.glb",
+    "folder": "nature",
+    "size_m": [
+      0.6732,
+      0.2361,
+      0.6311
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Petal_3.glb",
+    "folder": "nature",
+    "size_m": [
+      0.6195,
+      0.1895,
+      0.6064
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Petal_4.glb",
+    "folder": "nature",
+    "size_m": [
+      0.3291,
+      0.2521,
+      0.2445
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Petal_5.glb",
+    "folder": "nature",
+    "size_m": [
+      0.834,
+      0.2888,
+      0.7952
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pine_1.glb",
+    "folder": "nature",
+    "size_m": [
+      4.9447,
+      7.3169,
+      4.5384
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pine_2.glb",
+    "folder": "nature",
+    "size_m": [
+      5.7281,
+      7.3762,
+      5.2212
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pine_3.glb",
+    "folder": "nature",
+    "size_m": [
+      3.6114,
+      7.3922,
+      3.9958
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pine_4.glb",
+    "folder": "nature",
+    "size_m": [
+      5.802,
+      10.2364,
+      5.3708
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Pine_5.glb",
+    "folder": "nature",
+    "size_m": [
+      6.4201,
+      8.7238,
+      6.222
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Plant_1.glb",
+    "folder": "nature",
+    "size_m": [
+      1.2734,
+      1.0136,
+      1.386
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Plant_1_Big.glb",
+    "folder": "nature",
+    "size_m": [
+      1.8065,
+      2.3478,
+      1.954
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Plant_7.glb",
+    "folder": "nature",
+    "size_m": [
+      1.0478,
+      0.2495,
+      0.9621
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Plant_7_Big.glb",
+    "folder": "nature",
+    "size_m": [
+      1.3108,
+      0.2534,
+      1.3622
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Round_Small_1.glb",
+    "folder": "nature",
+    "size_m": [
+      1.0565,
+      0.1128,
+      1.4764
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Round_Small_2.glb",
+    "folder": "nature",
+    "size_m": [
+      1.1395,
+      0.1047,
+      1.3543
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Round_Small_3.glb",
+    "folder": "nature",
+    "size_m": [
+      1.179,
+      0.1093,
+      1.29
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Round_Thin.glb",
+    "folder": "nature",
+    "size_m": [
+      1.4574,
+      0.1103,
+      2.0892
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Round_Wide.glb",
+    "folder": "nature",
+    "size_m": [
+      2.1106,
+      0.1128,
+      2.129
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Square_Small_1.glb",
+    "folder": "nature",
+    "size_m": [
+      1.0189,
+      0.1499,
+      0.9739
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Square_Small_2.glb",
+    "folder": "nature",
+    "size_m": [
+      0.9927,
+      0.1493,
+      0.9661
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Square_Small_3.glb",
+    "folder": "nature",
+    "size_m": [
+      0.8359,
+      0.1736,
+      1.0763
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Square_Thin.glb",
+    "folder": "nature",
+    "size_m": [
+      1.5599,
+      0.1763,
+      1.9869
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/RockPath_Square_Wide.glb",
+    "folder": "nature",
+    "size_m": [
+      2.0516,
+      0.1763,
+      1.9869
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Rock_Medium_1.glb",
+    "folder": "nature",
+    "size_m": [
+      3.2251,
+      2.2598,
+      2.9891
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Rock_Medium_2.glb",
+    "folder": "nature",
+    "size_m": [
+      3.0488,
+      1.899,
+      2.4791
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/Rock_Medium_3.glb",
+    "folder": "nature",
+    "size_m": [
+      3.4201,
+      2.3163,
+      3.4761
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/TwistedTree_1.glb",
+    "folder": "nature",
+    "size_m": [
+      13.5158,
+      16.7255,
+      11.5494
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/TwistedTree_2.glb",
+    "folder": "nature",
+    "size_m": [
+      10.5629,
+      18.9492,
+      9.2026
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/TwistedTree_3.glb",
+    "folder": "nature",
+    "size_m": [
+      11.3575,
+      16.0725,
+      11.5056
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/TwistedTree_4.glb",
+    "folder": "nature",
+    "size_m": [
+      10.3808,
+      18.7382,
+      11.2931
+    ],
+    "animations": []
+  },
+  {
+    "path": "nature/TwistedTree_5.glb",
+    "folder": "nature",
+    "size_m": [
+      9.4947,
+      15.6622,
+      9.387
+    ],
+    "animations": []
+  }
+]

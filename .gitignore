@@ -12,3 +12,6 @@ output/logs/*
 !output/logs/render_final.log
 !output/logs/verify_final.txt
 !output/logs/calib.txt
+frames_v3/
+output/frames_v3/
+assets/face_atlas.raw

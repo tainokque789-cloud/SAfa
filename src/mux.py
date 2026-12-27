@@ -1,4 +1,4 @@
-"""FASE 5.3 (v2) — mux video + trilha: loudness normalisation 2-pass (-14 LUFS / TP -1.5) e
+"""FASE 5.3 (v3) — mux video + trilha: loudness normalisation 2-pass (-14 LUFS / TP -1.5) e
 encode H.264 crf20 veryfast yuv420p +faststart com AAC 48 kHz stereo."""
 import json
 import os
@@ -7,9 +7,9 @@ import subprocess
 import sys
 
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
-FRAMES = "frames/f%04d.png"
+FRAMES = os.environ.get("FRAMES_DIR", "frames") + "/f%04d.png"
 AUDIO = "output/sfx.wav"
-OUT = "output/video_final.mp4"
+OUT = os.environ.get("OUT_PATH", "output/video_final.mp4")
 TARGET_I, TARGET_TP, TARGET_LRA = -14.0, -1.5, 11.0
 
 

@@ -1,4 +1,4 @@
-"""Frame driver v2: cena -> rasterizador C -> legenda -> PNG.
+"""Frame driver v3: cena real (kit CC0) -> rasterizador C -> legenda -> PNG.
 
 Uso:
   python src/build_frames.py --out frames --start 0 --end 300 --jobs 2
@@ -16,75 +16,80 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import rig
-import shots
-import world
+import body
+import face
 import overlay
+import shots3
+import world3
 from mesh import merge
 from scenebin import Scene
 
 W, H = 1080, 1920
 FPS = 30
 SS = 2                      # 2 amostras rotacionadas por pixel (AA real, 1.3 s/frame)
-RASTER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "raster")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+RASTER = os.path.join(ROOT, "tools", "raster")
 
 STATIC = None
 CAPTIONS = None
 
 
+FACE_RAW = os.path.join(ROOT, "assets", "face_atlas.raw")
+
+
 def init_static():
-    """Constrói o cenário fixo UMA vez por processo (copas ficam no dinâmico)."""
+    """Cenario fixo uma vez por processo + textura do atlas de rosto em disco."""
     global STATIC, CAPTIONS
     if STATIC is not None:
         return
-    base, props = world.build_static()
-    STATIC = dict(sky=world.sky_dome(), base=base, props=props)
-    CAPTIONS = overlay.build_captions(shots.CAPTIONS)
+    base, props = world3.build_static()
+    STATIC = dict(sky=world3.sky_dome(), base=base, props=props)
+    if not os.path.exists(FACE_RAW):
+        face.dump_raw(FACE_RAW)
+    CAPTIONS = overlay.build_captions(shots3.CAPTIONS)
+
+
+CHAR_ORDER = ("pants", "top", "skin", "shoes", "hair")
 
 
 def build_scene(t):
-    eye, target, fov = shots.camera(t)
+    eye, target, fov = shots3.camera(t)
     sc = Scene(W, H, SS)
     sc.eye = np.asarray(eye, dtype=np.float64)
     sc.target = np.asarray(target, dtype=np.float64)
     sc.fov = fov
+    sc.texture_path = FACE_RAW
 
-    # ---- luz de golden hour: key quente lateral, fill frio, rim sutil
-    sc.light("dir", dir=(-0.78, 0.44, 0.45), color=(1.000, 0.828, 0.640),
-             intensity=1.46, shadow=1.0)
-    sc.light("dir", dir=(0.56, 0.62, -0.36), color=(0.596, 0.729, 0.886),
-             intensity=0.22)
-    sc.light("dir", dir=(0.10, 0.24, 1.00), color=(1.000, 0.930, 0.870),
-             intensity=0.15)
-
-    sc.sky = (0.152, 0.185, 0.250)
-    sc.exposure = 0.88
-    sc.bloom = 0.14
-    sc.vignette = 0.20
-    sc.grain = 0.0045
-    sc.fog_density = 0.0068
-    sc.fog_color = (0.815, 0.760, 0.680)
-    sc.shadow_center = (0.0, 1.0, 0.7)
-    sc.shadow_half = 7.2
+    # ---- golden hour: key quente lateral + fill frio (receita calibrada no v3)
+    sc.light("dir", dir=world3.SUN_DIR, color=(1.000, 0.860, 0.700),
+             intensity=1.45, shadow=1.0)
+    sc.light("dir", dir=(0.50, 0.30, -0.55), color=(0.550, 0.680, 0.850),
+             intensity=0.30)
+    sc.sky = (0.200, 0.240, 0.320)
+    sc.exposure = 0.92
+    sc.bloom = 0.10
+    sc.vignette = 0.18
+    sc.grain = 0.0040
+    sc.fog_density = 0.0040
+    sc.fog_color = (0.800, 0.740, 0.660)
+    sc.shadow_center = (0.0, 1.0, -1.0)
+    sc.shadow_half = 11.0
     sc.shadow_bias = 0.0018
     sc.shadow_strength = 0.82
 
-    # ---- cenário
-    sc.add(STATIC["sky"], mode="additive", order=0)   # céu não entra no shadow map
-    for m in STATIC["base"]:
-        sc.add(m, mode="nocast", order=1)
-    for m in STATIC["props"]:
-        sc.add(m, order=1)
-    for m in world.build_dynamic(t):
-        sc.add(m, order=1)
+    # ---- cenario (chao e predios nao entram no shadow map: so props + gente)
+    sc.add(STATIC["sky"], mode="additive", order=0)
+    sc.add(STATIC["base"], mode="nocast", order=1, cull=False)
+    sc.add(STATIC["props"], mode="opaque", order=1, cull=False)
 
-    # ---- personagens (trilhas independentes) + sombra de contato
-    pl = shots.lucas_pose(t)
-    pb = shots.bia_pose(t)
-    sc.add(rig.build(pl, "lucas"), order=3)
-    sc.add(rig.build(pb, "bia"), order=3)
-    sc.add(rig.contact_shadow(pl, None), order=2)
-    sc.add(rig.contact_shadow(pb, None), order=2)
+    # ---- personagens: corpo continuo (5 partes) + decal do rosto do atlas
+    pl, pb, el, eb = shots3.poses(t)
+    for ch, pose, expr in (("lucas", pl, el), ("bia", pb, eb)):
+        parts = body.posed(ch, pose)
+        for k in CHAR_ORDER:
+            sc.add(parts[k], mode="opaque", order=3)
+        decal = body.face_patch(pose, expr)
+        sc.add(decal, mode="decal", order=4, tex=True, cull=False)
     return sc
 
 

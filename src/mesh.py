@@ -11,7 +11,7 @@ F = np.float32
 
 
 class Mesh:
-    __slots__ = ("verts", "normals", "tris", "albedo", "rough", "metal", "emi", "ao")
+    __slots__ = ("verts", "normals", "tris", "albedo", "rough", "metal", "emi", "ao", "uv")
 
     def __init__(self, verts, normals, tris):
         self.verts = np.asarray(verts, dtype=np.float64).reshape(-1, 3)
@@ -23,6 +23,7 @@ class Mesh:
         self.metal = np.zeros(n)
         self.emi = np.zeros((n, 3))
         self.ao = np.ones(n)
+        self.uv = np.zeros((n, 2))
 
     # ---- material painting -------------------------------------------------
     def paint(self, albedo=None, rough=None, metal=None, emi=None, emi_strength=1.0, ao=None):
@@ -75,6 +76,7 @@ class Mesh:
 
     def copy(self):
         m = Mesh(self.verts.copy(), self.normals.copy(), self.tris.copy())
+        m.uv = self.uv.copy()
         m.albedo = self.albedo.copy()
         m.rough = self.rough.copy()
         m.metal = self.metal.copy()
