@@ -1,0 +1,61 @@
+FILE_OK=1
+-rw-r--r-- 1 user user 4.0M Dec 27 19:34 output/video_final.mp4
+--- FFPROBE VIDEO ---
+codec_name=h264
+width=1080
+height=1920
+pix_fmt=yuv420p
+r_frame_rate=30/1
+duration=10.000000
+nb_frames=300
+--- FFPROBE AUDIO ---
+codec_name=aac
+sample_rate=48000
+channels=2
+duration=10.000000
+--- SCENE CUTS ---
+2.200000
+4.800000
+7.600000
+--- BLACK DETECT ---
+BLACK_FRAMES=0
+--- FREEZE DETECT ---
+FREEZE_SEGMENTS=0
+--- AUDIO VOLUME ---
+[Parsed_volumedetect_0 @ 0x7f5640001a40] mean_volume: -17.3 dB
+[Parsed_volumedetect_0 @ 0x7f5640001a40] max_volume: -1.2 dB
+--- CONTACT SHEET (4x3 = 12 frames) ---
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'output/video_final.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+  Duration: 00:00:10.00, start: 0.000000, bitrate: 3338 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1080x1920, 3132 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 196 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> mjpeg (native))
+Press [q] to stop, [?] for help
+Output #0, image2, to 'output/contact_sheet.jpg':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: mjpeg, yuv420p(pc, progressive), 1080x1440, q=2-31, 200 kb/s, 0.10 fps, 0.10 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 mjpeg
+      handler_name    : VideoHandler
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/200000 buffer size: 0 vbv_delay: N/A
+[image2 @ 0x55b34897dc80] The specified filename 'output/contact_sheet.jpg' does not contain an image sequence pattern or a pattern is invalid.
+[image2 @ 0x55b34897dc80] Use a pattern such as %03d for an image sequence or use the -update option (with -frames:v 1 if needed) to write a single image.
+[out#0/image2 @ 0x55b3489e7e80] video:99KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=    1 fps=0.0 q=8.5 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=12.5x elapsed=0:00:00.79    
+-rw-r--r-- 1 user user 100K Dec 27 19:34 output/contact_sheet.jpg

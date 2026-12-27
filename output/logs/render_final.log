@@ -1,0 +1,22 @@
+=== RENDER COMPLETO v2 (timeout 480) ===
+frames 1/300  1.3s  (1.26 s/frame)
+frames 21/300  13.5s  (0.64 s/frame)
+frames 41/300  26.4s  (0.64 s/frame)
+frames 61/300  38.7s  (0.63 s/frame)
+frames 81/300  51.5s  (0.64 s/frame)
+frames 101/300  65.7s  (0.65 s/frame)
+frames 121/300  80.0s  (0.66 s/frame)
+frames 141/300  93.5s  (0.66 s/frame)
+frames 161/300  106.0s  (0.66 s/frame)
+frames 181/300  119.4s  (0.66 s/frame)
+frames 201/300  132.8s  (0.66 s/frame)
+frames 221/300  146.1s  (0.66 s/frame)
+frames 241/300  160.3s  (0.67 s/frame)
+frames 261/300  174.0s  (0.67 s/frame)
+frames 281/300  188.1s  (0.67 s/frame)
+frames 300/300  202.7s  (0.68 s/frame)
+TOTAL_TIME_S=202.70
+
+real	3m23.118s
+user	6m16.202s
+sys	0m25.363s

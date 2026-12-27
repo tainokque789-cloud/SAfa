@@ -1,12 +1,14 @@
 .venv/
 frames/
 preview/
-logs/
+/logs/
 tools/ffmpeg/
 tools/raster
 __pycache__/
 *.pyc
 state/bench_bpy/
 output/sfx.wav
-!logs/verify_final.txt
-!logs/render_final.log
+output/logs/*
+!output/logs/render_final.log
+!output/logs/verify_final.txt
+!output/logs/calib.txt

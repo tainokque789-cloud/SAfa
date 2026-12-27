@@ -1,0 +1,7 @@
+=== CALIBRACAO v2 FINAL - frame 150 (1080x1920, 2 amostras/pixel) ===
+frame 150 ok  1.3s  (1.30 s/frame)
+TOTAL_TIME_S=1.30
+
+real	0m1.713s
+user	0m1.717s
+sys	0m0.113s
