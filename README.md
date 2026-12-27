@@ -20,3 +20,9 @@ REPORT.md          relatório técnico com saídas brutas e desvios declarados
 
 Reproduzir tudo: `bash scripts/build_all.sh`  (precisa de `.venv` com numpy/scipy/pillow e
 de `ffmpeg`/`ffprobe` em `bin/` — ver `state/install_log.txt`).
+
+## Site de visualização
+`python3 site/serve.py` (ou `PORT=8000 python3 site/serve.py`) sobe o site estático em
+`0.0.0.0:8000` com suporte a HTTP Range — necessário para o player conseguir buscar/arrastar
+o MP4. A página mostra o vídeo em moldura 9:16, chips que pulam para cada plano, a tabela de
+gates de máquina, o contact sheet e a ficha técnica com os desvios declarados.
