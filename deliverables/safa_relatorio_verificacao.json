@@ -1,0 +1,41 @@
+{
+  "ffprobe": {
+    "duration": "00:00:10.00",
+    "video": "h264",
+    "res": "1080x1920",
+    "fps": "30",
+    "audio": [
+      " aac (LC) (mp4a / 0x6134706D)",
+      " 48000 Hz",
+      " stereo"
+    ]
+  },
+  "frame_diffs": {
+    "mean": 1.734,
+    "min": 0.343,
+    "argmin": 228,
+    "cuts": [
+      225,
+      75,
+      150
+    ],
+    "cut_values": [
+      57.65,
+      40.77,
+      33.59
+    ]
+  },
+  "loop_seam": {
+    "diff_last_first": 3.208,
+    "median_step": 1.143
+  },
+  "caption_overlap": {
+    "frames_bad": 0,
+    "examples": [],
+    "worst_area": 0
+  },
+  "audio": {
+    "peak_db": "-1.012388",
+    "rms_db": "-15.915111"
+  }
+}

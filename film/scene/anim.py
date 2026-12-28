@@ -194,8 +194,9 @@ def camera(t):
         r = 1.02 - 0.03 * u
         wr = np.array([0.719, 1.252, -0.383], F32)
         eye = wr + np.array([np.sin(az) * r, 0.13 - 0.03 * u, np.cos(az) * r], F32)
-        tgt = wr + np.array([-0.10, 0.10, -0.22], F32)
+        tgt = wr + np.array([-0.005, 0.235, -0.22], F32)
         eye = eye + sway * 0.6
+        FPX_C = 1660.0            # lente um pouco mais aberta no plano do pulso
     else:
         u = (t - 7.5) / 2.5
         # fechado na grelha -> recuo até a pose exata de A em t=0
@@ -209,7 +210,8 @@ def camera(t):
         tgtA = np.array([-0.40, 1.66, -1.75], F32)
         eye = eye * (1 - g) + (eyeA + sway * 0.5) * g
         tgt = tgt * (1 - g) + tgtA * g
-    return eye, tgt, 1782.0
+    fpx = FPX_C if 5.0 <= t < 7.5 else 1782.0
+    return eye, tgt, fpx
 
 
 def mist_state(t):

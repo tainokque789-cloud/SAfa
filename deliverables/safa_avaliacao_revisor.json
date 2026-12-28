@@ -1,0 +1,238 @@
+{
+  "analise": {
+    "shots": [
+      {
+        "shot": "A · gancho no aparelho",
+        "frames": [
+          0,
+          74
+        ],
+        "t": 1.23,
+        "dist_head_m": 1.4,
+        "head_h_px": 584,
+        "head_in_frame": false,
+        "ac_visible": true,
+        "ac_area_frac": 0.127,
+        "wrist_visible": false,
+        "cam_eye": [
+          0.08,
+          1.13,
+          0.36
+        ],
+        "contrast_p95_p10": 3.95,
+        "mean_luma": 0.386,
+        "warm_bias": -0.084
+      },
+      {
+        "shot": "B · reação 3/4",
+        "frames": [
+          75,
+          149
+        ],
+        "t": 3.73,
+        "dist_head_m": 1.11,
+        "head_h_px": 436,
+        "head_in_frame": true,
+        "ac_visible": true,
+        "ac_area_frac": 0.062,
+        "wrist_visible": false,
+        "cam_eye": [
+          1.33,
+          1.58,
+          0.21
+        ],
+        "contrast_p95_p10": 6.16,
+        "mean_luma": 0.314,
+        "warm_bias": -0.081
+      },
+      {
+        "shot": "C · ativação do pulso",
+        "frames": [
+          150,
+          224
+        ],
+        "t": 6.23,
+        "dist_head_m": 1.33,
+        "head_h_px": 326,
+        "head_in_frame": true,
+        "ac_visible": true,
+        "ac_area_frac": 0.054,
+        "wrist_visible": true,
+        "cam_eye": [
+          1.15,
+          1.37,
+          0.52
+        ],
+        "contrast_p95_p10": 5.24,
+        "mean_luma": 0.332,
+        "warm_bias": -0.084
+      },
+      {
+        "shot": "D · fechamento em loop",
+        "frames": [
+          225,
+          299
+        ],
+        "t": 8.73,
+        "dist_head_m": 0.95,
+        "head_h_px": 0,
+        "head_in_frame": false,
+        "ac_visible": true,
+        "ac_area_frac": 0.291,
+        "wrist_visible": false,
+        "cam_eye": [
+          -0.05,
+          1.52,
+          -0.43
+        ],
+        "contrast_p95_p10": 3.53,
+        "mean_luma": 0.609,
+        "warm_bias": -0.045
+      }
+    ],
+    "camera": [
+      {
+        "shot": "A · gancho no aparelho",
+        "translacao_m": 0.441,
+        "giro_eixo_deg": 6.76,
+        "passo_min_mm": 0.27,
+        "passo_max_mm": 1488.61
+      },
+      {
+        "shot": "B · reação 3/4",
+        "translacao_m": 0.3,
+        "giro_eixo_deg": 11.93,
+        "passo_min_mm": 0.2,
+        "passo_max_mm": 331.5
+      },
+      {
+        "shot": "C · ativação do pulso",
+        "translacao_m": 0.272,
+        "giro_eixo_deg": 12.86,
+        "passo_min_mm": 0.29,
+        "passo_max_mm": 1462.62
+      },
+      {
+        "shot": "D · fechamento em loop",
+        "translacao_m": 1.09,
+        "giro_eixo_deg": 6.45,
+        "passo_min_mm": 0.0,
+        "passo_max_mm": 86.56
+      }
+    ],
+    "continuity": {
+      "cuts_frames": [
+        75,
+        150,
+        225
+      ],
+      "cut_expected": [
+        75,
+        150,
+        225
+      ],
+      "cut_magnitudes": [
+        40.77,
+        33.59,
+        57.65
+      ],
+      "min_step": 0.3426,
+      "median_step": 1.1432,
+      "loop_seam_diff": 3.21,
+      "loop_seam_vs_step": 1.85
+    },
+    "text": {
+      "frames_with_caption": 250,
+      "rect": [
+        90,
+        280,
+        990,
+        452
+      ],
+      "inside_safe": true,
+      "max_lines": 2,
+      "uppercase": true
+    },
+    "por_plano": [
+      {
+        "shot": "A · gancho no aparelho",
+        "frames": [
+          0,
+          74
+        ],
+        "nota": 3,
+        "conteudo_previsto": true,
+        "legenda_sem_cruzamento": true,
+        "exposto": true,
+        "luminancia": 0.386,
+        "contraste": 3.95
+      },
+      {
+        "shot": "B · reação 3/4",
+        "frames": [
+          75,
+          149
+        ],
+        "nota": 3,
+        "conteudo_previsto": true,
+        "legenda_sem_cruzamento": true,
+        "exposto": true,
+        "luminancia": 0.314,
+        "contraste": 6.16
+      },
+      {
+        "shot": "C · ativação do pulso",
+        "frames": [
+          150,
+          224
+        ],
+        "nota": 3,
+        "conteudo_previsto": true,
+        "legenda_sem_cruzamento": true,
+        "exposto": true,
+        "luminancia": 0.332,
+        "contraste": 5.24
+      },
+      {
+        "shot": "D · fechamento em loop",
+        "frames": [
+          225,
+          299
+        ],
+        "nota": 3,
+        "conteudo_previsto": true,
+        "legenda_sem_cruzamento": true,
+        "exposto": true,
+        "luminancia": 0.609,
+        "contraste": 3.53
+      }
+    ]
+  },
+  "notas": {
+    "Aderência à shot list": 3,
+    "Enquadramento": 3,
+    "Iluminação": 2,
+    "Materiais": 3,
+    "Personagem": 3,
+    "Texto na zona segura": 3,
+    "Continuidade": 3,
+    "Movimento real de câmera": 2
+  },
+  "justificativas": {
+    "Aderência à shot list": "4/4 planos com o conteúdo previsto",
+    "Enquadramento": "3/4 planos com sujeito enquadrado; cabeça em quadro nos planos fechados",
+    "Iluminação": "contraste p95/p10 médio 4.7; desvio quente/frio médio -0.073",
+    "Materiais": "rugosidade medida: personagem 0.13-0.86, aparelho 0.20-0.45, cenário 0.12-0.85 (amplitude 0.74)",
+    "Personagem": "proporção medida 7.3 cabeças (alvo 7,5); 1.62 m de altura, malha articulada com 18158 triângulos",
+    "Texto na zona segura": "legenda em (90, 280, 990, 452) dentro da zona segura (90, 240, 990, 1520)",
+    "Continuidade": "cortes em [75, 150, 225] (esperado 75/150/225); emenda do loop = 1.85× o passo médio entre quadros",
+    "Movimento real de câmera": "A: 44 cm / 6.8°; B: 30 cm / 11.9°; C: 27 cm / 12.9°; D: 109 cm / 6.5° (lentes reais: 1782 px; 1660 px no plano C — sem zoom digital)"
+  },
+  "notas_por_plano": {
+    "A · gancho no aparelho": 3,
+    "B · reação 3/4": 3,
+    "C · ativação do pulso": 3,
+    "D · fechamento em loop": 3
+  },
+  "planos_abaixo_de_2": []
+}
