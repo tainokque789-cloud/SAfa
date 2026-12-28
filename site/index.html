@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SAFA · loop 10s</title>
+<style>
+  :root{
+    --bg:#0a0d12;
+    --ink:#eef2f7;
+    --dim:#8e9aab;
+    --accent:#7dd3fc;
+    --line:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 620px at 50% -12%, #1b2536 0%, rgba(27,37,54,0) 62%),
+      radial-gradient(760px 520px at 88% 108%, #16202c 0%, rgba(22,32,44,0) 60%),
+      var(--bg);
+    color:var(--ink);
+    font:400 15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex; flex-direction:column;
+    min-height:100%;
+  }
+  header{
+    display:flex; align-items:baseline; gap:14px;
+    padding:22px clamp(16px,4vw,40px) 6px;
+  }
+  .mark{
+    font-weight:700; letter-spacing:.42em; text-transform:uppercase; font-size:13px;
+  }
+  .mark span{color:var(--accent)}
+  .tag{color:var(--dim); font-size:12.5px; letter-spacing:.06em}
+  main{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    gap:clamp(20px,4vw,56px);
+    padding:clamp(8px,2vh,24px) clamp(16px,4vw,40px) clamp(20px,4vh,40px);
+    flex-wrap:wrap;
+  }
+  .stage{
+    position:relative;
+    height:min(78vh, 860px);
+    aspect-ratio:9/16;
+    border-radius:22px;
+    background:#05070a;
+    box-shadow:
+      0 40px 90px -40px rgba(0,0,0,.95),
+      0 0 0 1px rgba(255,255,255,.07),
+      0 0 90px -18px rgba(125,211,252,.16);
+    overflow:hidden;
+    isolation:isolate;
+  }
+  .stage::after{
+    content:""; position:absolute; inset:0; border-radius:22px; pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06), inset 0 -90px 90px -60px rgba(0,0,0,.6);
+  }
+  video{
+    width:100%; height:100%; display:block; object-fit:cover; background:#05070a;
+  }
+  .tap{
+    position:absolute; inset:0; z-index:3; display:none;
+    align-items:center; justify-content:center; cursor:pointer;
+    background:radial-gradient(60% 60% at 50% 50%, rgba(4,8,14,.30), rgba(4,8,14,.62));
+    backdrop-filter:blur(1.5px);
+  }
+  .stage.needs-play .tap{display:flex}
+  .tap span{
+    display:inline-flex; align-items:center; gap:11px;
+    padding:15px 22px; border-radius:999px; font-size:14px; font-weight:600;
+    color:#06222f; background:linear-gradient(180deg,#9adcff,#63c6f4);
+    box-shadow:0 18px 40px -18px rgba(125,211,252,.8);
+  }
+  .tap svg{width:16px;height:16px;fill:currentColor}
+  .hud{
+    position:absolute; left:12px; top:12px; z-index:2;
+    display:flex; gap:6px; align-items:center;
+    font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.14em; text-transform:uppercase; color:#cfe3f2;
+    background:rgba(6,10,16,.62); border:1px solid var(--line);
+    padding:7px 10px; border-radius:999px; backdrop-filter:blur(6px);
+    opacity:0; transition:opacity .35s ease;
+  }
+  .stage:hover .hud, .stage.is-paused .hud{opacity:1}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .paused .dot{background:#f8b4a0;box-shadow:0 0 10px #f8b4a0}
+
+  .panel{max-width:360px}
+  .panel h1{
+    margin:0 0 10px; font-size:clamp(19px,2.4vw,24px); line-height:1.25; font-weight:650;
+    letter-spacing:-.01em;
+  }
+  .panel h1 em{color:var(--accent); font-style:normal}
+  .panel p{margin:0 0 18px; color:var(--dim); font-size:14px}
+  .specs{
+    display:grid; grid-template-columns:1fr 1fr; gap:1px;
+    background:var(--line); border:1px solid var(--line);
+    border-radius:14px; overflow:hidden; margin-bottom:18px;
+  }
+  .specs div{background:#0e131b; padding:11px 13px}
+  .specs b{display:block; font:600 14px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--ink)}
+  .specs small{color:var(--dim); font-size:10.5px; letter-spacing:.13em; text-transform:uppercase}
+  .row{display:flex; gap:9px; flex-wrap:wrap}
+  a.btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:11px 15px; border-radius:11px; text-decoration:none;
+    color:var(--ink); font-size:13.5px; font-weight:550;
+    border:1px solid var(--line); background:#121822;
+    transition:background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  a.btn:hover{background:#17202c; border-color:rgba(125,211,252,.42); transform:translateY(-1px)}
+  a.btn.primary{background:linear-gradient(180deg,#8fd8ff,#63c6f4); color:#06222f; border-color:transparent}
+  a.btn.primary:hover{background:linear-gradient(180deg,#a3e0ff,#74cef7)}
+  footer{
+    padding:0 clamp(16px,4vw,40px) 18px; color:#5c6675; font-size:11.5px;
+    letter-spacing:.05em;
+  }
+  @media (max-width:760px){
+    main{flex-direction:column; gap:18px}
+    .stage{height:min(64vh,620px)}
+    .panel{max-width:min(560px,100%); text-align:center}
+    .row{justify-content:center}
+    .specs{text-align:left}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">SA<span>F</span>A</div>
+  <div class="tag">mini-filme vertical · loop de 10 s</div>
+</header>
+
+<main>
+  <div class="stage is-paused" id="stage">
+    <div class="hud" id="hud"><i class="dot"></i><span id="hudtxt">pausado</span></div>
+    <div class="tap" id="tap"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>assistir ao loop</span></div>
+    <video id="v" src="./media/safa_loop_10s_1080x1920.mp4"
+           poster="./media/poster.jpg"
+           controls playsinline preload="auto" muted loop></video>
+  </div>
+
+  <div class="panel">
+    <h1>O calor não cede.<br><em>Um toque acende o pulso.</em></h1>
+    <p>Quatro planos em 10 segundos, 126 BPM, corte no fim do compasso — o último quadro volta a ser o primeiro, sem emenda visível. Com som, o filme tem narração e trilha; o player abre em silêncio (regra dos navegadores) — toque no ícone de áudio.</p>
+
+    <div class="specs">
+      <div><small>Formato</small><b>1080 × 1920</b></div>
+      <div><small>Duração</small><b>10,00 s</b></div>
+      <div><small>Quadros</small><b>30 fps</b></div>
+      <div><small>Trilha</small><b>126 BPM</b></div>
+    </div>
+
+    <div class="row">
+      <a class="btn primary" href="./media/safa_loop_10s_1080x1920.mp4" download>Baixar o loop</a>
+      <a class="btn" href="#" id="sound">Assistir com som</a>
+      <a class="btn" href="./grade.html">Quadros-chave</a>
+    </div>
+  </div>
+</main>
+
+<footer>renderizado em NumPy · áudio sintetizado · verificação objetiva + avaliação independente</footer>
+
+<script>
+  const v = document.getElementById('v');
+  const stage = document.getElementById('stage');
+  const hudtxt = document.getElementById('hudtxt');
+
+  // tenta iniciar já rodando (silencioso, como os navegadores exigem)
+  function kick(){
+    const p = v.play();
+    if (p && p.catch) p.catch(() => stage.classList.add('needs-play'));
+  }
+  kick();
+  v.addEventListener('playing', () => stage.classList.remove('needs-play'));
+  document.getElementById('tap').addEventListener('click', () => { kick(); });
+  // som: precisa de um gesto do usuário
+  document.getElementById('sound').addEventListener('click', (e) => {
+    e.preventDefault();
+    v.muted = false;
+    v.currentTime = 0;
+    kick();
+    v.play().catch(() => {});
+  });
+
+  function sync(){
+    const paused = v.paused;
+    stage.classList.toggle('is-paused', paused);
+    hudtxt.textContent = paused ? 'pausado' : 'loop ' + v.currentTime.toFixed(1) + ' s';
+  }
+  v.addEventListener('play', sync);
+  v.addEventListener('pause', sync);
+  v.addEventListener('timeupdate', sync);
+  sync();
+
+  // clique no palco = play/pause (sem atrapalhar os controles nativos)
+  stage.addEventListener('click', (e) => {
+    if (e.target.closest('video') && e.offsetY > 40) return;
+    v.paused ? v.play() : v.pause();
+  });
+  // barra de espaço também
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space'){ e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  });
+</script>
+</body>
+</html>

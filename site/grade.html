@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SAFA · quadros-chave</title>
+<style>
+  :root{--bg:#0a0d12;--ink:#eef2f7;--dim:#8e9aab;--accent:#7dd3fc;--line:rgba(255,255,255,.10)}
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100%; background:
+      radial-gradient(1000px 560px at 50% -10%, #1b2536 0%, rgba(27,37,54,0) 60%),
+      var(--bg);
+    color:var(--ink);
+    font:400 15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:26px clamp(16px,4vw,44px) 48px;
+  }
+  header{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .mark{font-weight:700;letter-spacing:.42em;text-transform:uppercase;font-size:13px}
+  .mark span{color:var(--accent)}
+  .tag{color:var(--dim);font-size:12.5px}
+  a.back{color:var(--accent);text-decoration:none;font-size:13px}
+  a.back:hover{text-decoration:underline}
+  h2{
+    margin:34px 0 12px; font-size:13px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--dim); font-weight:600;
+  }
+  figure{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0e131b}
+  img{display:block;width:100%;height:auto}
+  footer{margin-top:34px;color:#5c6675;font-size:11.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">SA<span>F</span>A</div>
+  <div class="tag">quadros-chave do loop</div>
+  <div style="margin-left:auto"><a class="back" href="./">← voltar ao player</a></div>
+</header>
+
+<h2>1 quadro por segundo · 0 – 9 s</h2>
+<figure><img src="./media/safa_grade_1_por_segundo.jpg" alt="Grade com um quadro por segundo do filme de 10 segundos" /></figure>
+
+<h2>12 quadros nas viradas · gancho, reação, ativação, fechamento</h2>
+<figure><img src="./media/safa_grade_quadros_chave.jpg" alt="Grade com 12 quadros-chave do filme" /></figure>
+
+<footer>Planos A/B/C/D com cortes nos quadros 75, 150 e 225; o plano D fecha na pose exata do quadro 0.</footer>
+</body>
+</html>
