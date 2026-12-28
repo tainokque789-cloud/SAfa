@@ -1,0 +1,7 @@
+node_modules/
+build/
+out/frames/
+out/diag/
+out/audio_raw.wav
+tmp/
+*.log

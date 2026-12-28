@@ -1,0 +1,19 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<canvas id="c" width="600" height="600"></canvas>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:false});
+r.setSize(600,600,false); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+const sc=new THREE.Scene(); sc.background=new THREE.Color(0x101020);
+const cam=new THREE.PerspectiveCamera(50,1,0.1,100); cam.position.set(4,3.4,4); cam.lookAt(0,0.5,0);
+const sp=new THREE.SpotLight(0xffffff,60,30,0.6,0.4,1.2); sp.position.set(3,5,2); sp.castShadow=true;
+sp.shadow.mapSize.set(1024,1024); sc.add(sp, sp.target);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(20,20), new THREE.MeshStandardMaterial({color:0x8899aa}));
+g.rotation.x=-Math.PI/2; g.receiveShadow=true; sc.add(g);
+const b=new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshStandardMaterial({color:0xffffff}));
+b.position.y=0.5; b.castShadow=true; b.receiveShadow=true; sc.add(b);
+r.render(sc,cam); r.getContext().finish();
+window.__shot=()=>{r.render(sc,cam); return document.getElementById('c').toDataURL('image/png');};
+window.__ready=true;
+</script></body></html>

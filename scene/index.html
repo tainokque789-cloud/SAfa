@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>O Portal</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+      #gl, #out { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #gl { opacity: 0; pointer-events: none; }
+      #out { display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl" width="1080" height="1920"></canvas>
+    <canvas id="out" width="1080" height="1920"></canvas>
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three/build/three.module.js" } }
+    </script>
+    <script type="module">
+      import { init } from '/scene/main.js';
+      init().catch((e) => {
+        console.error('INIT_FAIL', e && e.message);
+        window.__error = String((e && e.stack) || e);
+      });
+    </script>
+  </body>
+</html>

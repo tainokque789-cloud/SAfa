@@ -1,0 +1,16 @@
+{
+  "name": "o-portal-anim",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Animacao 3D por codigo - O Portal (9:16, 10s)",
+  "scripts": {
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@sparticuz/chromium": "^138.0.0",
+    "puppeteer-core": "^24.0.0",
+    "three": "^0.160.0"
+  }
+}
