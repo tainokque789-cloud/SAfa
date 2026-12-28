@@ -7,6 +7,7 @@ Entrega principal: [`projeto_tiktok_3d/entrega/final_10s.mp4`](projeto_tiktok_3d
 - Auditoria (5 itens, APROVADO): `projeto_tiktok_3d/audit_report.txt`
 - Contact sheet 3x4: `projeto_tiktok_3d/contact_sheet.jpg`
 - Cadeia de instalação A→B→C→D: `projeto_tiktok_3d/fallback_log.txt`
+- Site/player: `projeto_tiktok_3d/site/` (rodar `python site/server.py`, porta 8000)
 - Diário e regras aprendidas: `projeto_tiktok_3d/progress.md`, `learned-rules.md`
 
 Render 100% CPU (sem GPU, sem Blender): renderizador procedural próprio em

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O capacete salvou — mini-filme 9:16</title>
+<meta name="description" content="Mini-filme vertical de 10 s, loop contínuo, sobre o mototáxi que erra a curva e o capacete que segura o impacto.">
+<link rel="stylesheet" href="/site/style.css">
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span> CAPACETE · FILM</div>
+  <div class="meta-pill">1080×1920 · 24 fps · 10,00 s · LOOP</div>
+</header>
+
+<main class="stage">
+
+  <!-- PLAYER -->
+  <section class="player-col">
+    <div class="phone" id="phone">
+      <div class="notch" aria-hidden="true"></div>
+      <video id="video" src="/entrega/final_10s.mp4" playsinline loop muted preload="auto" poster="/site/thumbs/t01.jpg"></video>
+
+      <button class="bigplay" id="bigplay" aria-label="Reproduzir com som">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+
+      <div class="hud">
+        <span class="rec"><i></i> TAKE 01</span>
+        <span id="clock">00:00 / 00:10</span>
+      </div>
+
+      <div class="tape" aria-hidden="true"></div>
+    </div>
+
+    <div class="controls">
+      <button id="playpause" class="ctl" aria-label="Play/Pause">
+        <svg viewBox="0 0 24 24" id="pp-icon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        <span id="pp-label">Pausar</span>
+      </button>
+      <button id="sound" class="ctl ctl-accent" aria-label="Ativar som">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z"/></svg>
+        <span id="sound-label">Ativar som</span>
+      </button>
+      <a class="ctl ctl-ghost" href="/entrega/final_10s.mp4" download>Baixar MP4</a>
+    </div>
+
+    <p class="hint">Toque para ouvir. O clipe reinicia sozinho — a emenda do quadro 239 com o 0 está invisível.</p>
+  </section>
+
+  <!-- INFO -->
+  <section class="info-col">
+
+    <h1>O capacete<br><em>salvou</em></h1>
+
+    <p class="lede">Quando o mototáxi erra a curva no asfalto molhado, o que decide
+      a história não é a habilidade — é 1,5 kg de policarbonato.</p>
+
+    <ol class="script">
+      <li><span class="tc">0–3 s</span><b>Gancho.</b> “Três segundos. Curva errada. Perder tudo.”</li>
+      <li><span class="tc">3–7 s</span><b>Tensão.</b> “Asfalto molhado puxou a roda. Capacete bateu seco, segurou.”</li>
+      <li><span class="tc">7–10 s</span><b>Virada.</b> “Quer ver o quadro exato onde começou?”</li>
+    </ol>
+
+    <div class="seeks" id="seeks">
+      <button data-t="0.2"><img src="/site/thumbs/t01.jpg" alt="quadro 0,2 s"></button>
+      <button data-t="1.4"><img src="/site/thumbs/t02.jpg" alt="quadro 1,4 s"></button>
+      <button data-t="2.9"><img src="/site/thumbs/t03.jpg" alt="quadro 2,9 s"></button>
+      <button data-t="3.9"><img src="/site/thumbs/t04.jpg" alt="quadro 3,9 s"></button>
+      <button data-t="4.7"><img src="/site/thumbs/t05.jpg" alt="quadro 4,7 s"></button>
+      <button data-t="6.2"><img src="/site/thumbs/t06.jpg" alt="quadro 6,2 s"></button>
+      <button data-t="7.8"><img src="/site/thumbs/t07.jpg" alt="quadro 7,8 s"></button>
+      <button data-t="9.4"><img src="/site/thumbs/t08.jpg" alt="quadro 9,4 s"></button>
+    </div>
+
+    <dl class="specs">
+      <div><dt>Formato</dt><dd>1080×1920 · 9:16 · H.264 + AAC 48 kHz</dd></div>
+      <div><dt>Cadência</dt><dd>24 fps fixo · 240 quadros · 10,000 s</dd></div>
+      <div><dt>Áudio</dt><dd>−16 LUFS · pico −1,24 dBFS · voz pt-BR</dd></div>
+      <div><dt>Loop</dt><dd>MAE 3,498 entre quadro 239 e 0 (limite 18)</dd></div>
+      <div><dt>Render</dt><dd>100% CPU · 3D procedural · 486×864 → 1080×1920</dd></div>
+      <div><dt>Auditoria</dt><dd class="ok">5/5 APROVADO</dd></div>
+    </dl>
+
+    <p class="note">Sem GPU e sem Blender neste ambiente: a cena é um renderizador 3D
+      procedural em numpy/Pillow — projeção perspectiva real, iluminação volumétrica por
+      integração de raio e reflexo especular no asfalto. Acabamento estilizado, de propósito.</p>
+
+  </section>
+</main>
+
+<footer class="foot">
+  <a href="/contact_sheet.jpg" target="_blank" rel="noopener">contact sheet 3×4</a>
+  <a href="/audit_report.txt" target="_blank" rel="noopener">relatório de auditoria</a>
+  <a href="/spec.md" target="_blank" rel="noopener">spec</a>
+  <a href="/fallback_log.txt" target="_blank" rel="noopener">cadeia A→D</a>
+  <span class="stamp">render CPU-only · 240 quadros · 178 s</span>
+</footer>
+
+<script src="/site/app.js"></script>
+</body>
+</html>

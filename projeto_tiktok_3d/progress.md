@@ -68,3 +68,13 @@ projeto_tiktok_3d/
 │             make_report.py, test_frames.py)
 └── trabalho/ (video_silent_1080.mp4, keys/)
 ```
+
+## Extra — site de apresentação (preview ao vivo)
+- `site/` com index.html + style.css + app.js: player 9:16 em moldura de celular, autoplay
+  silencioso com botão "Ativar som", contador de timecode, 8 miniaturas clicáveis com seek
+  (frames 0,2 / 1,4 / 2,9 / 3,9 / 4,7 / 6,2 / 7,8 / 9,4 s), ficha técnica e links para o
+  contact sheet, o relatório de auditoria, o spec e o fallback_log.
+- `site/server.py`: servidor estático em 0.0.0.0:8000 com **HTTP Range (206)** — necessário
+  para o `<video>` fazer seek e loop; sem X-Frame-Options (incorporável no preview).
+- Verificado: `/` 200 text/html · `/entrega/final_10s.mp4` 200 video/mp4 (20,5 MB) ·
+  Range `bytes=0-1023` -> 206 com Content-Range correto.

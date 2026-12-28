@@ -1,0 +1,85 @@
+/* O capacete salvou — player + micro-interações */
+(() => {
+  const v = document.getElementById('video');
+  const phone = document.getElementById('phone');
+  const bigplay = document.getElementById('bigplay');
+  const ppBtn = document.getElementById('playpause');
+  const ppIcon = document.getElementById('pp-icon');
+  const ppLabel = document.getElementById('pp-label');
+  const sndBtn = document.getElementById('sound');
+  const sndLabel = document.getElementById('sound-label');
+  const clock = document.getElementById('clock');
+  const seeks = document.getElementById('seeks');
+
+  const ICON_PLAY = 'M6 5h4v14H6zM14 5h4v14h-4z';   // pausa desenhada (2 barras)
+  const ICON_PAUSE = 'M8 5v14l11-7z';                 // play desenhado
+
+  const fmt = (s) => {
+    const t = Math.max(0, Math.min(9.9, s || 0));
+    return `00:${t.toFixed(1).padStart(4, '0')}`;   // 00:03.5
+  };
+
+  function paint() {
+    const paused = v.paused;
+    phone.classList.toggle('playing', !paused);
+    ppIcon.setAttribute('d', paused ? ICON_PAUSE : ICON_PLAY);
+    ppLabel.textContent = paused ? 'Reproduzir' : 'Pausar';
+    clock.textContent = `${fmt(v.currentTime)} / 00:10`;
+  }
+
+  function setSound(on) {
+    v.muted = !on;
+    sndBtn.classList.toggle('on', on);
+    sndLabel.textContent = on ? 'Som ligado' : 'Ativar som';
+  }
+
+  // autoplay silencioso (política dos navegadores) + som no primeiro toque
+  v.addEventListener('loadeddata', () => { v.play().catch(() => {}); paint(); });
+  v.addEventListener('play', paint);
+  v.addEventListener('pause', paint);
+  v.addEventListener('timeupdate', () => { clock.textContent = `${fmt(v.currentTime)} / 00:10`; });
+  v.addEventListener('ended', () => { v.currentTime = 0; v.play().catch(() => {}); });
+
+  bigplay.addEventListener('click', () => {
+    setSound(true);
+    v.currentTime = 0;
+    v.play().catch(() => {});
+    phone.classList.add('playing');
+  });
+
+  ppBtn.addEventListener('click', () => {
+    if (v.paused) { setSound(true); v.play().catch(() => {}); }
+    else { v.pause(); }
+  });
+
+  sndBtn.addEventListener('click', () => {
+    const on = v.muted;
+    setSound(on);
+    if (on && v.paused) v.play().catch(() => {});
+  });
+
+  // clicar no vídeo alterna play/pause
+  v.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+
+  // miniaturas -> seek
+  seeks.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-t]');
+    if (!b) return;
+    v.currentTime = parseFloat(b.dataset.t);
+    if (v.paused) v.play().catch(() => {});
+    setSound(true);
+  });
+
+  // teclado: espaço / setas
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+    if (e.code === 'ArrowRight') { v.currentTime = Math.min(9.9, v.currentTime + 0.5); }
+    if (e.code === 'ArrowLeft') { v.currentTime = Math.max(0, v.currentTime - 0.5); }
+    if (e.key.toLowerCase() === 'm') { setSound(v.muted); }
+  });
+
+  // loop visual do contador quando o vídeo ainda não começou
+  setInterval(() => { if (v.paused) clock.textContent = `${fmt(v.currentTime)} / 00:10`; }, 400);
+
+  paint();
+})();
