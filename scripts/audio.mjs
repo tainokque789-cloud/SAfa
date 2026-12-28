@@ -353,11 +353,16 @@ writeWav(raw, L, R);
 execFileSync(FFMPEG, [
   '-y', '-hide_banner', '-loglevel', 'error',
   '-i', raw,
-  '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11,aresample=48000',
-  '-c:a', 'pcm_s16le', '-ar', '48000', finalWav,
+  // ffmpeg estático deste ambiente não aceita aresample depois do loudnorm sem
+  // layout de canais; -ac 2 + -ar 48k fazem o mesmo trabalho.
+  '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11',
+  '-ac', '2', '-ar', '48000', '-c:a', 'pcm_s16le', finalWav,
 ]);
 
 const stats = execFileSync(FFMPEG, [
   '-hide_banner', '-i', finalWav, '-af', 'astats=metadata=1:reset=0', '-f', 'null', '-',
 ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const peaks = [...stats.matchAll(/Peak level dB: (-?[\d.]+)/g)].map((m) => parseFloat(m[1]));
+const rms = [...stats.matchAll(/RMS level dB: (-?[\d.]+)/g)].map((m) => parseFloat(m[1]));
 console.log('áudio →', finalWav);
+console.log('pico (dBFS):', Math.max(...peaks).toFixed(2), '| RMS (dB):', rms[rms.length - 1].toFixed(2));

@@ -127,7 +127,7 @@ async function main() {
       { f: Math.round(1.0 * FPS), label: 'PLANO 1  0,0-2,0s  close 1,2m  dolly-in' },
       { f: Math.round(3.4 * FPS), label: 'PLANO 2  2,0-5,0s  medio 2,4m  orbit 30' },
       { f: Math.round(6.6 * FPS), label: 'PLANO 3  5,0-8,0s  aberto 4,0m  pan lateral' },
-      { f: Math.round(9.7 * FPS), label: 'PLANO 4  8,0-10,0s  estatico  corte' },
+      { f: Math.round(8.9 * FPS), label: 'PLANO 4  8,0-10,0s  estatico  colapso/corte' },
     ];
     const inputs = [];
     for (const p of picks) {
@@ -136,14 +136,23 @@ async function main() {
       inputs.push(src);
     }
     // grade 2x2 com tarja de legenda e borda fina
+    // ffmpeg estático do ambiente não aceita drawbox=t=fill; a caixa vem do
+    // box=1 do drawtext (mesma leitura, sem filtro extra).
+    const FONT = '/tmp/fonts/fonts/Open_Sans/OpenSans-Regular.ttf';
+    const labels = [
+      'PLANO 1 · 0,0-2,0s · close 1,2m · dolly-in',
+      'PLANO 2 · 2,0-5,0s · medio 2,4m · orbit 30',
+      'PLANO 3 · 5,0-8,0s · aberto 4,0m · pan lateral',
+      'PLANO 4 · 8,0-10,0s · estatico · colapso/corte',
+    ];
     const filter = [
-      `[0:v]scale=540:960,drawbox=y=896:w=540:h=64:color=0x0B1020@0.85:t=fill,drawtext=fontfile=/tmp/fonts/fonts/Open_Sans/OpenSans-Regular.ttf:text='PLANO 1 · 0,0-2,0s · close 1,2m · dolly-in':fontcolor=white:fontsize=19:x=14:y=916[v0]`,
-      `[1:v]scale=540:960,drawbox=y=896:w=540:h=64:color=0x0B1020@0.85:t=fill,drawtext=fontfile=/tmp/fonts/fonts/Open_Sans/OpenSans-Regular.ttf:text='PLANO 2 · 2,0-5,0s · medio 2,4m · orbit 30':fontcolor=white:fontsize=19:x=14:y=916[v1]`,
-      `[2:v]scale=540:960,drawbox=y=896:w=540:h=64:color=0x0B1020@0.85:t=fill,drawtext=fontfile=/tmp/fonts/fonts/Open_Sans/OpenSans-Regular.ttf:text='PLANO 3 · 5,0-8,0s · aberto 4,0m · pan lateral':fontcolor=white:fontsize=19:x=14:y=916[v2]`,
-      `[3:v]scale=540:960,drawbox=y=896:w=540:h=64:color=0x0B1020@0.85:t=fill,drawtext=fontfile=/tmp/fonts/fonts/Open_Sans/OpenSans-Regular.ttf:text='PLANO 4 · 8,0-10,0s · estatico · corte seco':fontcolor=white:fontsize=19:x=14:y=916[v3]`,
-      `[v0][v1]hstack[top]`,
-      `[v2][v3]hstack[bot]`,
-      `[top][bot]vstack,pad=16:16:16:16:color=0x05070f[out]`,
+      ...[0, 1, 2, 3].map(
+        (i) =>
+          `[${i}:v]scale=540:960,drawtext=fontfile=${FONT}:text='${labels[i]}':fontcolor=white:fontsize=18:x=14:y=h-46:box=1:boxcolor=0x0B1020@0.82:boxborderw=9[v${i}]`
+      ),
+      '[v0][v1]hstack[top]',
+      '[v2][v3]hstack[bot]',
+      '[top][bot]vstack,pad=iw+32:ih+32:16:16:color=0x05070F[out]',
     ].join(';');
     execFileSync(FFMPEG, [
       '-y', '-hide_banner', '-loglevel', 'error',
