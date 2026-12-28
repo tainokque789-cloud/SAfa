@@ -1,6 +1,6 @@
 # Mini-filme vertical "O capacete salvou" (TikTok 9:16)
 
-Entrega principal: [`projeto_tiktok_3d/out/final_10s.mp4`](projeto_tiktok_3d/out/final_10s.mp4)
+Entrega principal: [`projeto_tiktok_3d/entrega/final_10s.mp4`](projeto_tiktok_3d/entrega/final_10s.mp4)
 — 1080x1920, 24 fps, 240 quadros, 10,000 s, H.264 + AAC 48 kHz, loop contínuo.
 
 - Contrato: `projeto_tiktok_3d/spec.md`

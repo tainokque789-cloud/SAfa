@@ -1,6 +1,6 @@
 ==============================================================================
 AUDIT REPORT — mini-filme vertical 'O capacete salvou' (TikTok 9:16)
-Arquivo auditado: out/final_10s.mp4
+Arquivo auditado: entrega/final_10s.mp4
 Auditoria automatica, baseada em medicao do PROPRIO arquivo entregue.
 ==============================================================================
 
@@ -146,7 +146,7 @@ O QUE FALHOU / LIMITACOES DECLARADAS
 ------------------------------------------------------------------------------
 CAMINHOS EXATOS
 ------------------------------------------------------------------------------
-  ENTREGA ........ /home/user/SAfa/projeto_tiktok_3d/scripts/../out/final_10s.mp4
+  ENTREGA ........ /home/user/SAfa/projeto_tiktok_3d/scripts/../entrega/final_10s.mp4
   contact sheet .. /home/user/SAfa/projeto_tiktok_3d/scripts/../contact_sheet.jpg
   este relatorio . /home/user/SAfa/projeto_tiktok_3d/scripts/../audit_report.txt
   contrato ....... /home/user/SAfa/projeto_tiktok_3d/scripts/../spec.md
@@ -159,7 +159,7 @@ CAMINHOS EXATOS
   render 3D ...... /home/user/SAfa/projeto_tiktok_3d/scripts/../scripts/render_scene.py
   montagem ....... /home/user/SAfa/projeto_tiktok_3d/scripts/../scripts/assemble.py
   auditoria ...... /home/user/SAfa/projeto_tiktok_3d/scripts/../scripts/audit.py
-  amostra 1,0 s .. /home/user/SAfa/projeto_tiktok_3d/scripts/../out/sample_1s_540x960.mp4
+  amostra 1,0 s .. /home/user/SAfa/projeto_tiktok_3d/scripts/../entrega/sample_1s_540x960.mp4
   medicoes JSON .. /home/user/SAfa/projeto_tiktok_3d/scripts/../audit/audit_round*.json
 
 ==============================================================================

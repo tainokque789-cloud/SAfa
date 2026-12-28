@@ -57,8 +57,8 @@
 ## Arquivos finais
 ```
 projeto_tiktok_3d/
-├── out/final_10s.mp4          <- ENTREGA (20 MB)
-├── out/sample_1s_540x960.mp4  <- amostra da Etapa 4
+├── entrega/final_10s.mp4          <- ENTREGA (20 MB)
+├── entrega/sample_1s_540x960.mp4  <- amostra da Etapa 4
 ├── contact_sheet.jpg
 ├── audit_report.txt
 ├── spec.md / progress.md / learned-rules.md / fallback_log.txt
@@ -66,5 +66,5 @@ projeto_tiktok_3d/
 ├── audit/audit_round1.json
 ├── scripts/ (render_scene.py, audio_build.py, assemble.py, audit.py, contact_sheet.py,
 │             make_report.py, test_frames.py)
-└── build/ (video_silent_1080.mp4, keys/)
+└── trabalho/ (video_silent_1080.mp4, keys/)
 ```

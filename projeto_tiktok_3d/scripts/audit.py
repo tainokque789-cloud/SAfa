@@ -17,7 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 FF = os.path.join(ROOT, "bin", "ffmpeg")
-OUT = os.path.join(ROOT, "out")
+OUT = os.path.join(ROOT, "entrega")
 FINAL = os.path.join(OUT, "final_10s.mp4")
 AUD = os.path.join(ROOT, "audio")
 SAFE = dict(x0=0.08, x1=0.92, y0=0.15, y1=1.0 - 0.28)   # zona segura TikTok

@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
-out/sample/
-out/test_*.png
+entrega/sample/
+entrega/test_*.png
 build/keys/
 audio/_*
 audio/*_raw.wav

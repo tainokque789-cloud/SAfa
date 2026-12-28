@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
-FF = os.path.join(ROOT, "bin", "ffmpeg"); OUT = os.path.join(ROOT, "out")
+FF = os.path.join(ROOT, "bin", "ffmpeg"); OUT = os.path.join(ROOT, "entrega")
 FINAL = os.path.join(OUT, "final_10s.mp4")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 

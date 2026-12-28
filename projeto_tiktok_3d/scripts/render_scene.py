@@ -796,7 +796,7 @@ def main():
     ap.add_argument("--keys-dir", default=None)
     args = ap.parse_args()
     base = os.path.dirname(os.path.abspath(__file__))
-    outdir = os.path.join(base, "..", "out")
+    outdir = os.path.join(base, "..", "entrega")
 
     if args.sample:
         ow, oh = 540, 960
@@ -823,9 +823,9 @@ def main():
 
     if args.full:
         a, b = args.full
-        out = args.out or os.path.join(base, "..", "build", "video_silent_1080.mp4")
+        out = args.out or os.path.join(base, "..", "trabalho", "video_silent_1080.mp4")
         keyidx = set(int(x) for x in args.keyframes.split(",") if x.strip())
-        kdir = args.keys_dir or os.path.join(base, "..", "build", "keys")
+        kdir = args.keys_dir or os.path.join(base, "..", "trabalho", "keys")
         if keyidx:
             os.makedirs(kdir, exist_ok=True)
         R = Renderer(args.iw, args.ih)

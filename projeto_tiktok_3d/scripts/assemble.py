@@ -11,8 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 FF = os.path.join(ROOT, "bin", "ffmpeg")
 AUD = os.path.join(ROOT, "audio")
-OUT = os.path.join(ROOT, "out")
-VID = os.path.join(ROOT, "build", "video_silent_1080.mp4")
+OUT = os.path.join(ROOT, "entrega")
+VID = os.path.join(ROOT, "trabalho", "video_silent_1080.mp4")
 
 def run(cmd, want_stderr=False):
     r = subprocess.run(cmd, capture_output=True, text=True)
