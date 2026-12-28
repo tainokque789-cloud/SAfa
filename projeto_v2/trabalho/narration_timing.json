@@ -1,0 +1,52 @@
+{
+ "voice_segments": [
+  {
+   "seg": "seg1",
+   "start": 0.12,
+   "dur": 1.575,
+   "plan": "P1 0,0-2,0 roda dianteira"
+  },
+  {
+   "seg": "seg2",
+   "start": 2.12,
+   "dur": 1.131,
+   "plan": "P2 2,0-4,0 lateral"
+  },
+  {
+   "seg": "seg3",
+   "start": 4.14,
+   "dur": 1.214,
+   "plan": "P3 4,0-6,2 derrapagem"
+  },
+  {
+   "seg": "seg4",
+   "start": 6.3,
+   "dur": 1.622,
+   "plan": "P4 6,2-8,2 impacto"
+  },
+  {
+   "seg": "seg5",
+   "start": 8.32,
+   "dur": 1.224,
+   "plan": "P5 8,2-10,0 retorno"
+  }
+ ],
+ "voice_total_s": 6.766,
+ "cuts": [
+  2.0,
+  4.0,
+  6.2,
+  8.2
+ ],
+ "bed_layers": [
+  "rain",
+  "wind",
+  "engine",
+  "skid",
+  "impact",
+  "whoosh"
+ ],
+ "ducking_db": -7.5,
+ "target_lufs": -15.0,
+ "true_peak_dbtp": -1.5
+}

@@ -1,0 +1,58 @@
+AUDITORIA v2 — final_10s_v2.mp4
+==============================================================
+arquivo : /home/user/SAfa/projeto_v2/entrega/final_10s_v2.mp4 (12.04 MB)
+vídeo   : h264 1080x1920 24.000 fps | áudio: aac
+motor   : rasterizador numpy (CPU) — PBR GGX + IBL mip + SSR alongado + volumetria + ACES
+cenário : 5 planos P1, P2, P3, P4, P5, fim | 15416 triângulos
+
+CRITÉRIOS
+  [OK ] duração 10,0 s ±0,1              10.000 s
+  [OK ] 1080x1920 (9:16)                 1080x1920
+  [OK ] 24 fps                           24.000 fps
+  [OK ] áudio AAC presente               aac
+  [OK ] MAE loop 239→0 ≤ 14              1.96 (piso quadros adjacentes 1.80)
+  [OK ] voz -14..-16 LUFS                -15.6 LUFS / TP -1.4 dBTP
+  [OK ] pico ≤ -1 dB                     -1.4
+  [OK ] sem estouro (pixels 255 < 2%)    0.00%
+  [OK ] legendas na zona segura          10 legendas
+  [OK ] nenhum plano preto               mín 0.123
+
+MÉDIAS POR PLANO (luma 0..1 | p99.5 do topo)
+  P1: média 0.131 | luma 0.122 | p99.5 0.780
+  P2: média 0.134 | luma 0.126 | p99.5 0.651
+  P3: média 0.126 | luma 0.121 | p99.5 0.667
+  P4: média 0.123 | luma 0.118 | p99.5 0.655
+  P5: média 0.138 | luma 0.127 | p99.5 1.000
+  fim: média 0.131 | luma 0.122 | p99.5 0.780
+
+LEGENDAS (2–4 palavras, zona segura x 8–92%, y 15–72%)
+    'ISSO COMEÇA NA RODA': x[0.182,0.823] y[0.577,0.677] OK
+    'FAROL NA CHUVA': x[0.269,0.737] y[0.581,0.677] OK
+    'ASFALTO MOLHADO': x[0.264,0.737] y[0.581,0.677] OK
+    'CURVA ERRADA': x[0.138,0.865] y[0.608,0.651] OK
+    'CARENAGEM RASPA': x[0.208,0.786] y[0.581,0.677] OK
+    'FAÍSCA NO CHÃO': x[0.251,0.750] y[0.577,0.681] OK
+    'IMPACTO NO CAPACETE': x[0.206,0.795] y[0.581,0.677] OK
+    'ELE SEGUROU': x[0.181,0.817] y[0.608,0.651] OK
+    'DE VOLTA AO INÍCIO': x[0.192,0.809] y[0.581,0.681] OK
+    'MESMA CURVA': x[0.158,0.847] y[0.608,0.651] OK
+
+ÁUDIO — camadas: voz (5 frases, 6,77 s, uma por plano) + chuva + vento +
+motor/giro + atrito + impacto (2x) + whoosh (5x); ducking -7,5 dB sob a voz.
+  integrado -15.6 LUFS | pico -1.4 dBTP | LRA 2.3 LU
+
+REPROVAÇÕES DA v1 E COMO FORAM TRATADAS
+  moto-caixa ....... chassi/tanque/carenagem com bevel (superelipsoide e>0.3),
+                     para-lamas, garfo, disco, escape; 12.148 triângulos hierárquicos.
+  cabeça-esfera .... capacete = superelipsoide deformado (mandíbula estreitada) +
+                     viseira derivada da superfície + queixeira + aerofólio + ventilações.
+  luz estourada .... clamp de especular, exposição 0.62, ACES, bloom só acima de 0.85
+                     e teto de 2% de pixels em 255 (medido acima).
+  asfalto chapado .. material procedural (asfalto/poça/marcas) + SSR alongado +
+                     gradiente de rugosidade (0.40 seco / 0.028 poça).
+  partículas 2D .... chuva e faíscas são pontos 3D projetados com atenuação pelo
+                     farol, fog e rastro na direção da velocidade.
+  edição estática .. 5 planos com corte a cada 2,0–2,2 s, câmera sempre em movimento
+                     (dolly/tilt/whip) + shake amortecido no impacto.
+
+RESULTADO: APROVADO em todos os critérios medidos
