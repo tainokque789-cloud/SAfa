@@ -1,0 +1,71 @@
+{
+  "pre": 0.15,
+  "gap": 0.35,
+  "tail": 0.9,
+  "total_main": 49.30016666666666,
+  "lines": [
+    {
+      "index": 0,
+      "start": 0.15,
+      "end": 4.177395833333334,
+      "dur": 4.027395833333333,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_00.wav"
+    },
+    {
+      "index": 1,
+      "start": 4.527395833333333,
+      "end": 9.662270833333334,
+      "dur": 5.134875,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_01.wav"
+    },
+    {
+      "index": 2,
+      "start": 10.012270833333332,
+      "end": 14.897624999999998,
+      "dur": 4.885354166666667,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_02.wav"
+    },
+    {
+      "index": 3,
+      "start": 15.247625,
+      "end": 20.783270833333333,
+      "dur": 5.535645833333334,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_03.wav"
+    },
+    {
+      "index": 4,
+      "start": 21.133270833333334,
+      "end": 26.387687500000002,
+      "dur": 5.254416666666667,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_04.wav"
+    },
+    {
+      "index": 5,
+      "start": 26.7376875,
+      "end": 32.11383333333333,
+      "dur": 5.376145833333333,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_05.wav"
+    },
+    {
+      "index": 6,
+      "start": 32.46383333333333,
+      "end": 38.0589375,
+      "dur": 5.595104166666666,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_06.wav"
+    },
+    {
+      "index": 7,
+      "start": 38.4089375,
+      "end": 43.726,
+      "dur": 5.3170625,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_07.wav"
+    },
+    {
+      "index": 8,
+      "start": 44.076,
+      "end": 48.400166666666664,
+      "dur": 4.324166666666667,
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_08.wav"
+    }
+  ]
+}

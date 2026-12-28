@@ -1,0 +1,56 @@
+[
+  {
+    "index": 0,
+    "text": "Ele encontrou a estrela perdida — e o vale inteiro brilhou de novo!",
+    "t_in": 0.17,
+    "t_out": 4.387
+  },
+  {
+    "index": 1,
+    "text": "Mas, minutos antes, o céu estava escuro... e ninguém acreditava no pequeno Bibo.",
+    "t_in": 4.547,
+    "t_out": 9.872
+  },
+  {
+    "index": 2,
+    "text": "Bibo era um robôzinho curioso, que juntava luzes caídas no quintal da vila.",
+    "t_in": 10.032,
+    "t_out": 15.108
+  },
+  {
+    "index": 3,
+    "text": "Naquela noite, uma estrela cadente pousou no campo — apagada, triste e sem brilho.",
+    "t_in": 15.268,
+    "t_out": 20.993
+  },
+  {
+    "index": 4,
+    "text": "A vila inteira duvidou: robô não tem coração... ele nunca acenderia coisa nenhuma!",
+    "t_in": 21.153,
+    "t_out": 26.598
+  },
+  {
+    "index": 5,
+    "text": "Bibo não discutiu. Ele abraçou a estrelinha, cantou baixinho e esperou o sol nascer.",
+    "t_in": 26.758,
+    "t_out": 32.324
+  },
+  {
+    "index": 6,
+    "text": "Ao primeiro raio de luz, a estrela pulou dos seus braços... e subiu, subiu, subiu!",
+    "t_in": 32.484,
+    "t_out": 38.269
+  },
+  {
+    "index": 7,
+    "text": "O céu se encheu de cor, a vila acordou em festa — e Bibo sorriu, de olhos piscando.",
+    "t_in": 38.429,
+    "t_out": 43.936
+  },
+  {
+    "index": 8,
+    "text": "Moral: quem guarda a luz dos outros... nunca fica no escuro.",
+    "t_in": 44.096,
+    "t_out": 49.16
+  }
+]

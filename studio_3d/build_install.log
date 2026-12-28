@@ -1,0 +1,253 @@
+=== STUDIO 3D - BUILD INSTALL LOG ===
+Data: 2026-12-28 | SO: Debian GNU/Linux 12 (bookworm), x86_64 | CPUs: 2 | RAM: 3.8GB
+Ambiente inicial: g++ 12.2 OK; python3 3.11.2 OK; ffmpeg/ffprobe AUSENTES; numpy/Pillow AUSENTES; TTS AUSENTE; fontes: apenas DejaVu.
+Python orchestrator note: verificacoes A(apt)/B(binario estatico)/C(espelho/wheel)/D(procedural) por dependencia.
+
+===== TENTATIVA B (binario estatico oficial via GitHub releases) =====
+
+===== TENTATIVA A/C (pip/PyPI: numpy pillow imageio-ffmpeg piper-tts fonttools brotli) =====
+
+===== TENTATIVA A (apt - gerenciador oficial) =====
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443 
+tar: Child returned status 2
+tar: Error is not recoverable: exiting now
+
+===== FONTES (GitHub google/fonts) =====
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to raw.githubusercontent.com:443 
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to raw.githubusercontent.com:443 
+total 0
+drwxr-xr-x 2 user user 60 Dec 28 19:59 .
+drwxr-xr-x 4 user user 60 Dec 28 19:59 ..
+
+===== VOZ TTS: sondagem de fontes da voz pt_BR =====
+-- HF HEAD:
+-- sherpa-onnx release tts-models (assets pt_BR):
+"name": "vits-piper-pt_BR-jeff-medium.tar.bz2"
+"name": "vits-piper-pt_BR-jeff-medium-int8.tar.bz2"
+"name": "vits-piper-pt_BR-jeff-medium-fp16.tar.bz2"
+"name": "vits-piper-pt_BR-faber-medium.tar.bz2"
+"name": "vits-piper-pt_BR-cadu-medium.tar.bz2"
+"name": "vits-piper-pt_BR-faber-medium-int8.tar.bz2"
+"name": "vits-piper-pt_BR-miro-high.tar.bz2"
+"name": "vits-piper-pt_BR-cadu-medium-int8.tar.bz2"
+"name": "vits-piper-pt_BR-miro-high-int8.tar.bz2"
+"name": "vits-piper-pt_BR-faber-medium-fp16.tar.bz2"
+[DL-RESULT] fim sondagem
+W: Failed to fetch http://deb.debian.org/debian/dists/bookworm/InRelease  Connection failed [IP: 151.101.130.132 80]
+W: Failed to fetch http://deb.debian.org/debian/dists/bookworm-updates/InRelease  Connection failed [IP: 151.101.194.132 80]
+W: Failed to fetch http://deb.debian.org/debian-security/dists/bookworm-security/InRelease  Connection failed [IP: 151.101.130.132 80]
+W: Some index files failed to download. They have been ignored, or old ones used instead.
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Package ffmpeg is not available, but is referred to by another package.
+This may mean that the package is missing, has been obsoleted, or
+is only available from another source
+
+E: Package 'ffmpeg' has no installation candidate
+E: Unable to locate package espeak-ng
+E: Unable to locate package fonts-montserrat
+[APT-RESULT] ffmpeg=AUSENTE ffprobe=AUSENTE espeak-ng=AUSENTE
+Collecting packaging
+  Downloading packaging-26.4-py3-none-any.whl (140 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 140.0/140.0 kB 38.8 MB/s eta 0:00:00
+Collecting protobuf>=4.25.8
+  Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 360.7/360.7 kB 73.2 MB/s eta 0:00:00
+Installing collected packages: flatbuffers, brotli, protobuf, pillow, pathvalidate, packaging, numpy, imageio-ffmpeg, fonttools, onnxruntime, piper-tts
+Successfully installed brotli-1.2.1 flatbuffers-26.12.11 fonttools-4.69.1 imageio-ffmpeg-0.8.2 numpy-2.4.6 onnxruntime-1.32.0 packaging-26.4 pathvalidate-3.3.1 pillow-13.0.0 piper-tts-1.9.2 protobuf-7.37.1
+[PIP-RESULT] numpy 2.4.6 pillow 13.0.0
+[PIP-RESULT] imageio-ffmpeg bin: /usr/local/lib/python3.11/dist-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2
+<string>:1: DeprecationWarning: The 'piper' package was renamed to 'piper_tts'; 'import piper' will stop working in piper 2.0
+[PIP-RESULT] piper-tts OK
+
+===== TENTATIVA C (npm registry: ffmpeg/ffprobe/fontes com binario embutido no tarball) =====
+[@ffmpeg-installer/linux-x64] tarball=https://registry.npmjs.org/@ffmpeg-installer/linux-x64/-/linux-x64-4.1.0.tgz
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  2 22.0M    2  523k    0     0   646k      0  0:00:34 --:--:--  0:00:34  646k
+  5 22.0M    5 1211k    0     0   670k      0  0:00:33  0:00:01  0:00:32  670k
+  8 22.0M    8 1899k    0     0   676k      0  0:00:33  0:00:02  0:00:31  676k
+ 11 22.0M   11 2603k    0     0   683k      0  0:00:32  0:00:03  0:00:29  683k
+ 14 22.0M   14 3291k    0     0   684k      0  0:00:32  0:00:04  0:00:28  684k
+ 17 22.0M   17 3979k    0     0   685k      0  0:00:32  0:00:05  0:00:27  691k
+ 20 22.0M   20 4683k    0     0   688k      0  0:00:32  0:00:06  0:00:26  694k
+ 23 22.0M   23 5371k    0     0   687k      0  0:00:32  0:00:07  0:00:25  694k
+ 26 22.0M   26 6075k    0     0   689k      0  0:00:32  0:00:08  0:00:24  694k
+ 30 22.0M   30 6763k    0     0   689k      0  0:00:32  0:00:09  0:00:23  694k
+ 33 22.0M   33 7451k    0     0   689k      0  0:00:32  0:00:10  0:00:22  694k
+ 36 22.0M   36 8155k    0     0   690k      0  0:00:32  0:00:11  0:00:21  694k
+ 39 22.0M   39 8843k    0     0   690k      0  0:00:32  0:00:12  0:00:20  694k
+ 42 22.0M   42 9531k    0     0   690k      0  0:00:32  0:00:13  0:00:19  691k
+ 45 22.0M   45  9.9M    0     0   691k      0  0:00:32  0:00:14  0:00:18  693k
+100 22.0M  100 22.0M    0     0  1481k      0  0:00:15  0:00:15 --:--:-- 3423k
+[@ffprobe-installer/linux-x64] tarball=https://registry.npmjs.org/@ffprobe-installer/linux-x64/-/linux-x64-5.2.0.tgz
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  1 27.6M    1  368k    0     0   814k      0  0:00:34 --:--:--  0:00:34  814k
+  4 27.6M    4 1287k    0     0   887k      0  0:00:31  0:00:01  0:00:30  887k
+  7 27.6M    7 2215k    0     0   903k      0  0:00:31  0:00:02  0:00:29  903k
+ 11 27.6M   11 3127k    0     0   906k      0  0:00:31  0:00:03  0:00:28  906k
+ 14 27.6M   14 4055k    0     0   910k      0  0:00:31  0:00:04  0:00:27  910k
+100 27.6M  100 27.6M    0     0  5605k      0  0:00:05  0:00:05 --:--:-- 6077k
+[@fontsource/lilita-one] tarball=https://registry.npmjs.org/@fontsource/lilita-one/-/lilita-one-6.0.0.tgz
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100 17568  100 17568    0     0   122k      0 --:--:-- --:--:-- --:--:--  123k
+[@fontsource/montserrat] tarball=https://registry.npmjs.org/@fontsource/montserrat/-/montserrat-6.0.1.tgz
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100 1591k  100 1591k    0     0  14.4M      0 --:--:-- --:--:-- --:--:-- 14.5M
+-- binarios encontrados:
+work/npm-ffmpeg/package/package.json
+work/npm-ffmpeg/package/ffmpeg
+work/npm-ffmpeg/package/README.md
+work/npm-ffprobe/package/ffprobe
+work/npm-ffprobe/package/package.json
+work/npm-ffprobe/package/README.md
+ffmpeg version N-47683-g0e8eb07980-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2018 the FFmpeg developers
+ V..... libx264              libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (codec h264)
+ V..... libx264rgb           libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 RGB (codec h264)
+ A..... aac                  AAC (Advanced Audio Coding)
+ffprobe version N-66595-gc2b38619c0-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2007-2023 the FFmpeg developers
+-- fontes fontsource:
+work/npm-lilita/package/files/lilita-one-latin-400-normal.woff2
+work/npm-montserrat/package/files/montserrat-latin-400-normal.woff2
+work/npm-montserrat/package/files/montserrat-latin-600-normal.woff2
+work/npm-montserrat/package/files/montserrat-latin-700-normal.woff2
+
+===== CONVERSAO WOFF2 -> TTF (fonttools) =====
+OK assets/fonts/LilitaOne-Regular.ttf
+OK assets/fonts/Montserrat-Regular.ttf
+OK assets/fonts/Montserrat-SemiBold.ttf
+OK assets/fonts/Montserrat-Bold.ttf
+total 196
+drwxr-xr-x 2 user user  4096 Dec 28 20:00 .
+drwxr-xr-x 4 user user    60 Dec 28 19:59 ..
+-rw-r--r-- 1 user user 23840 Dec 28 20:00 LilitaOne-Regular.ttf
+-rw-r--r-- 1 user user 55444 Dec 28 20:00 Montserrat-Bold.ttf
+-rw-r--r-- 1 user user 55408 Dec 28 20:00 Montserrat-Regular.ttf
+-rw-r--r-- 1 user user 55508 Dec 28 20:00 Montserrat-SemiBold.ttf
+
+===== VOZ PIPER pt_BR: testando download do asset GitHub (sherpa-onnx) =====
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to release-assets.githubusercontent.com:443 
+http=302 size=0
+===== VOZ: teste HF (huggingface.co) verbose curto =====
+http=000
+===== VOZ: busca de repos espelho via api.github.com =====
+"full_name": "Code-Genious/Piper-voices"
+"full_name": "yeager/piper-voices-sv"
+"full_name": "theboringhumane/openai-voices.piper"
+"full_name": "TheGB0077/piper-voices"
+"full_name": "Zehlewi/piper-voices"
+"full_name": "jaydeexsf/Piper-Voices"
+"full_name": "tramsey-coder/piper-voices"
+"full_name": "EricsHomeAutomation/Piper-Voices"
+node: v22.22.3 npm: 10.9.8
+[C2-RESULT] fim
+
+===== VOZ pt_BR (tentativa C2: espelhos via codeload.github.com) =====
+-- arvore de Code-Genious/Piper-voices (paths pt_BR .onnx):
+-- arvore de TheGB0077/piper-voices (paths pt_BR .onnx):
+-- arvore de Zehlewi/piper-voices (paths pt_BR .onnx):
+-- Code-Genious/Piper-voices download_ok=1 tamanho=1689897
+-- TheGB0077/piper-voices download_ok=1 tamanho=262
+-- Zehlewi/piper-voices download_ok=1 tamanho=781
+VOICE_FAIL: nenhum .onnx pt_BR real nos espelhos
+total 0
+drwxr-xr-x 2 user user 60 Dec 28 19:59 .
+drwxr-xr-x 4 user user 60 Dec 28 19:59 ..
+[C3-RESULT] fim da tentativa de voz
+
+===== VOZ tentativa D: sondagens finais (tarball espelho, npm, wheels PyPI) =====
+-- conteudo Code-Genious/Piper-voices (1.7MB):
+Piper-voices-main/
+Piper-voices-main/.github/
+Piper-voices-main/.github/FUNDING.yml
+Piper-voices-main/.github/workflows/
+Piper-voices-main/.github/workflows/generate_alexa.yml
+Piper-voices-main/.github/workflows/generate_siri.yml
+Piper-voices-main/.github/workflows/generate_siri_modern.yml
+Piper-voices-main/README.md
+Piper-voices-main/Samples/
+Piper-voices-main/Samples/Alexa.ogg
+Piper-voices-main/Samples/AlfredPennyworth.ogg
+Piper-voices-main/Samples/ApuNahasamapeeliton.ogg
+Piper-voices-main/Samples/BarneyGumble.ogg
+Piper-voices-main/Samples/BartSimpson.ogg
+Piper-voices-main/Samples/DankPods.ogg
+Piper-voices-main/Samples/GLaDOS.ogg
+Piper-voices-main/Samples/HAL9000.ogg
+Piper-voices-main/Samples/HomerSimpson.ogg
+Piper-voices-main/Samples/JARVIS.ogg
+Piper-voices-main/Samples/Kronk.ogg
+Piper-voices-main/Samples/MajelBarrett.ogg
+Piper-voices-main/Samples/MrBurns.ogg
+Piper-voices-main/Samples/NedFlanders.ogg
+Piper-voices-main/Samples/NelsonMuntz.ogg
+Piper-voices-main/Samples/OptimusPrime.ogg
+-- npm registry: pacote piper-voices?
+"Not Found"
+-- wheels candidatos (download sem instalar):
+Saved ./work/probe/espeakng_loader-0.2.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+Successfully downloaded espeakng-loader
+Saved ./work/probe/sherpa_onnx-2.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+Successfully downloaded sherpa-onnx
+total 14888
+drwxr-xr-x  2 user user     4096 Dec 28 20:03 .
+drwxr-xr-x 12 user user     4096 Dec 28 20:03 ..
+-rw-r--r--  1 user user 10078484 Dec 28 20:03 espeakng_loader-0.2.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+-rw-r--r--  1 user user  5154364 Dec 28 20:03 sherpa_onnx-2.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+== work/probe/espeakng_loader-0.2.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+espeakng_loader/__init__.py
+espeakng_loader/libespeak-ng.so
+espeakng_loader/libespeak-ng.so.1
+espeakng_loader/libespeak-ng.so.1.52.0
+espeakng_loader/espeak-ng-data/af_dict
+espeakng_loader/espeak-ng-data/am_dict
+espeakng_loader/espeak-ng-data/an_dict
+espeakng_loader/espeak-ng-data/ar_dict
+espeakng_loader/espeak-ng-data/as_dict
+espeakng_loader/espeak-ng-data/az_dict
+espeakng_loader/espeak-ng-data/ba_dict
+espeakng_loader/espeak-ng-data/be_dict
+== work/probe/sherpa_onnx-2.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+sherpa_onnx/lib/_sherpa_onnx.cpython-311-x86_64-linux-gnu.so
+
+===== VOZ tentativa D2: probes finais =====
+-- pypi piper-voices:
+{"message": "Not Found"}
+-- pypi piper-pt-br:
+{"message": "Not Found"}
+-- pypi pt-br-piper-voice:
+{"message": "Not Found"}
+-- api search repos piper pt_BR:
+"full_name": "diegormirhan/voice-assistant"
+"full_name": "adlergoncalves/claudinho-s_voice"
+"full_name": "leonardovin/autopanel-voice-models"
+"full_name": "G45P4R82/jarvis"
+"full_name": "eliasrosa/voxlocal-skill"
+"full_name": "carcaradotdev/estuda-sus-voices"
+-- api search code (esperado 401 sem auth):
+http=200
+-- instalando espeakng-loader (fallback TTS via wheel oficial):
+Installing collected packages: espeakng-loader
+Successfully installed espeakng-loader-0.2.4
+loader: /usr/local/lib/python3.11/dist-packages/espeakng_loader/__init__.py
+['__init__.py', '__pycache__', 'espeak-ng-data', 'libespeak-ng.so', 'libespeak-ng.so.1', 'libespeak-ng.so.1.52.0']
+data contem mbrola? False
+pt dicts: ['pt_dict']
+voices: ['!v']
+
+===== VOZ tentativa D3: candidatos de repositorios + code search =====
+-- code search in:path pt_BR-faber:
+-- leonardovin/autopanel-voice-models branch=main
+-- carcaradotdev/estuda-sus-voices branch=main
+-- diegormirhan/voice-assistant branch=main
+
+[FINAL] 2026-12-28 entrega aprovada: renders finais + gauntlet 27/27 PASS (out/audit_report.txt).
+[DEGRAD-1] voz: espeak-ng pt-BR+f2 (neural pt-BR indisponivel na rede: SSL release-assets/HF).
+[DEGRAD-2] resolucao interna 720x1280 -> upscale lanczos+unsharp p/ 1080x1920 (gate de tempo).
+[BUG-FIX] engine: lookup de cena t=0/t>=fim sem clamp -> corrigido; principal re-renderizado.

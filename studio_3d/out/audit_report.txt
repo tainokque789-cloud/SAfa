@@ -1,0 +1,34 @@
+=== GAUNTLET / AUDITORIA CRITICA ===
+ffprobe: /home/user/SAfa/studio_3d/src_py/../work/npm-ffprobe/package/ffprobe
+ffmpeg : /home/user/SAfa/studio_3d/src_py/../work/npm-ffmpeg/package/ffmpeg
+PASS  main stream video: codec=h264
+PASS  main resolucao: 1080x1920
+PASS  main fps/pixfmt: 30/1 yuv420p
+PASS  main stream audio: codec=aac sr=48000
+PASS  main audio AAC48k: aac 48000Hz
+PASS  main duracao>0: 49.30s
+PASS  main duracao exata: 49.300s (esperado 49.3)
+PASS  mini stream video: codec=h264
+PASS  mini resolucao: 1080x1920
+PASS  mini fps/pixfmt: 30/1 yuv420p
+PASS  mini n_quadros: 600 (esperado 600)
+PASS  mini stream audio: codec=aac sr=48000
+PASS  mini audio AAC48k: aac 48000Hz
+PASS  mini duracao>0: 20.00s
+PASS  mini duracao exata: 20.000s (esperado 20.0)
+PASS  main frames pretos: 0 eventos []
+PASS  main frames congelados (>0,5s): 0 eventos []
+PASS  main pico de audio <= -1,0 dB: max_volume=-1.2 dB
+PASS  main varredura de movimento: quadros lidos=1479 MAE min=0.106 med=1.232 maior_run_estatico=0 quadros (0.00s)
+PASS  mini frames pretos: 0 eventos []
+PASS  mini frames congelados (>0,5s): 0 eventos []
+PASS  mini pico de audio <= -1,0 dB: max_volume=-1.2 dB
+PASS  mini varredura de movimento: quadros lidos=600 MAE min=1.357 med=2.523 maior_run_estatico=0 quadros (0.00s)
+PASS  mini MAE loop (f599 x f0) <= 12,0: MAE=2.709
+PASS  mini seam de audio sem clique (master wav): salto_emenda=0.0000 max_salto_geral=0.0564 amostras=960000
+  nota: mp4/AAC carrega priming+padding (~1536 amostras) fora do conteudo; seam do master=0 por construcao
+PASS  legendas na zona segura: 9 cartoes; faixasY=65%-73%,66%-72%,65%-73%,66%-72%,66%-72%,66%-72%,65%-73%,66%-72%,64%-74%
+[sheet] main -> /home/user/SAfa/studio_3d/src_py/../out/contact_sheet.jpg tempos=[0.1, 6.2, 12.3, 18.5, 24.6, 30.8, 36.9, 43.1, 49.2]
+[sheet] mini -> /home/user/SAfa/studio_3d/src_py/../out/loop_contact_sheet.jpg tempos=[0.05, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5, 19.9]
+
+RESULTADO GERAL: APROVADO

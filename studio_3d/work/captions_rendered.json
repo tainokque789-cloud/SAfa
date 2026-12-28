@@ -1,0 +1,119 @@
+[
+  {
+    "index": 0,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_00.png",
+    "bbox": [
+      112,
+      1246,
+      968,
+      1402
+    ],
+    "top_pct": 0.649,
+    "bot_pct": 0.73,
+    "safe": true
+  },
+  {
+    "index": 1,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_01.png",
+    "bbox": [
+      116,
+      1262,
+      964,
+      1386
+    ],
+    "top_pct": 0.657,
+    "bot_pct": 0.722,
+    "safe": true
+  },
+  {
+    "index": 2,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_02.png",
+    "bbox": [
+      101,
+      1255,
+      979,
+      1393
+    ],
+    "top_pct": 0.654,
+    "bot_pct": 0.726,
+    "safe": true
+  },
+  {
+    "index": 3,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_03.png",
+    "bbox": [
+      104,
+      1262,
+      976,
+      1386
+    ],
+    "top_pct": 0.657,
+    "bot_pct": 0.722,
+    "safe": true
+  },
+  {
+    "index": 4,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_04.png",
+    "bbox": [
+      114,
+      1267,
+      966,
+      1381
+    ],
+    "top_pct": 0.66,
+    "bot_pct": 0.719,
+    "safe": true
+  },
+  {
+    "index": 5,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_05.png",
+    "bbox": [
+      109,
+      1262,
+      971,
+      1386
+    ],
+    "top_pct": 0.657,
+    "bot_pct": 0.722,
+    "safe": true
+  },
+  {
+    "index": 6,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_06.png",
+    "bbox": [
+      101,
+      1255,
+      979,
+      1393
+    ],
+    "top_pct": 0.654,
+    "bot_pct": 0.726,
+    "safe": true
+  },
+  {
+    "index": 7,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_07.png",
+    "bbox": [
+      112,
+      1260,
+      968,
+      1388
+    ],
+    "top_pct": 0.656,
+    "bot_pct": 0.723,
+    "safe": true
+  },
+  {
+    "index": 8,
+    "path": "/home/user/SAfa/studio_3d/src_py/../work/captions/cap_08.png",
+    "bbox": [
+      103,
+      1234,
+      977,
+      1414
+    ],
+    "top_pct": 0.643,
+    "bot_pct": 0.736,
+    "safe": true
+  }
+]

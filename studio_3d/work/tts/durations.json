@@ -1,0 +1,73 @@
+{
+  "sr": 22050,
+  "voice": "pt-BR+f2",
+  "rate_nominal": 172,
+  "pitch": 52,
+  "lines": [
+    {
+      "index": 0,
+      "text": "Ele encontrou a estrela perdida — e o vale inteiro brilhou de novo!",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_00.wav",
+      "duration": 4.027392290249433,
+      "words": 12
+    },
+    {
+      "index": 1,
+      "text": "Mas, minutos antes, o céu estava escuro... e ninguém acreditava no pequeno Bibo.",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_01.wav",
+      "duration": 5.134875283446712,
+      "words": 13
+    },
+    {
+      "index": 2,
+      "text": "Bibo era um robôzinho curioso, que juntava luzes caídas no quintal da vila.",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_02.wav",
+      "duration": 4.885351473922903,
+      "words": 13
+    },
+    {
+      "index": 3,
+      "text": "Naquela noite, uma estrela cadente pousou no campo — apagada, triste e sem brilho.",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_03.wav",
+      "duration": 5.535646258503402,
+      "words": 13
+    },
+    {
+      "index": 4,
+      "text": "A vila inteira duvidou: robô não tem coração... ele nunca acenderia coisa nenhuma!",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_04.wav",
+      "duration": 5.254421768707483,
+      "words": 13
+    },
+    {
+      "index": 5,
+      "text": "Bibo não discutiu. Ele abraçou a estrelinha, cantou baixinho e esperou o sol nascer.",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_05.wav",
+      "duration": 5.376145124716554,
+      "words": 14
+    },
+    {
+      "index": 6,
+      "text": "Ao primeiro raio de luz, a estrela pulou dos seus braços... e subiu, subiu, subiu!",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_06.wav",
+      "duration": 5.595102040816326,
+      "words": 15
+    },
+    {
+      "index": 7,
+      "text": "O céu se encheu de cor, a vila acordou em festa — e Bibo sorriu, de olhos piscando.",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_07.wav",
+      "duration": 5.317052154195012,
+      "words": 17
+    },
+    {
+      "index": 8,
+      "text": "Moral: quem guarda a luz dos outros... nunca fica no escuro.",
+      "wav": "/home/user/SAfa/studio_3d/src_py/../work/tts/line_08.wav",
+      "duration": 4.324172335600907,
+      "words": 11
+    }
+  ],
+  "total_spoken": 45.45015873015873,
+  "total_words": 121
+}

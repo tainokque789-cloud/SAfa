@@ -1,0 +1,83 @@
+[
+  {
+    "line": 0,
+    "start": 0.15,
+    "end": 4.53,
+    "sky": 2,
+    "charMode": 2,
+    "starMode": 4,
+    "text": "Ele encontrou a estrela perdida — e o vale inteiro brilhou de novo!"
+  },
+  {
+    "line": 1,
+    "start": 4.53,
+    "end": 10.01,
+    "sky": 2,
+    "charMode": 0,
+    "starMode": 0,
+    "text": "Mas, minutos antes, o céu estava escuro... e ninguém acreditava no pequeno Bibo."
+  },
+  {
+    "line": 2,
+    "start": 10.01,
+    "end": 15.25,
+    "sky": 2,
+    "charMode": 1,
+    "starMode": 0,
+    "text": "Bibo era um robôzinho curioso, que juntava luzes caídas no quintal da vila."
+  },
+  {
+    "line": 3,
+    "start": 15.25,
+    "end": 21.13,
+    "sky": 2,
+    "charMode": 1,
+    "starMode": 1,
+    "text": "Naquela noite, uma estrela cadente pousou no campo — apagada, triste e sem brilho."
+  },
+  {
+    "line": 4,
+    "start": 21.13,
+    "end": 26.74,
+    "sky": 2,
+    "charMode": 0,
+    "starMode": 1,
+    "text": "A vila inteira duvidou: robô não tem coração... ele nunca acenderia coisa nenhuma!"
+  },
+  {
+    "line": 5,
+    "start": 26.74,
+    "end": 32.46,
+    "sky": 3,
+    "charMode": 4,
+    "starMode": 2,
+    "text": "Bibo não discutiu. Ele abraçou a estrelinha, cantou baixinho e esperou o sol nascer."
+  },
+  {
+    "line": 6,
+    "start": 32.46,
+    "end": 38.41,
+    "sky": 0,
+    "charMode": 3,
+    "starMode": 3,
+    "text": "Ao primeiro raio de luz, a estrela pulou dos seus braços... e subiu, subiu, subiu!"
+  },
+  {
+    "line": 7,
+    "start": 38.41,
+    "end": 44.08,
+    "sky": 0,
+    "charMode": 2,
+    "starMode": 4,
+    "text": "O céu se encheu de cor, a vila acordou em festa — e Bibo sorriu, de olhos piscando."
+  },
+  {
+    "line": 8,
+    "start": 44.08,
+    "end": 49.3,
+    "sky": 1,
+    "charMode": 0,
+    "starMode": 4,
+    "text": "Moral: quem guarda a luz dos outros... nunca fica no escuro."
+  }
+]
