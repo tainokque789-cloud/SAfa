@@ -18,10 +18,19 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "CapaceteFilm/1.0"
     protocol_version = "HTTP/1.1"
 
+    # espelhos adicionais: /v2/* -> projeto_v2/* (entrega nova) e /raiz/* -> repo
+    MOUNTS = (("/v2/", os.path.join(os.path.dirname(ROOT), "projeto_v2")),)
+
     def translate(self, path):
         p = urllib.parse.unquote(urllib.parse.urlparse(path).path)
         if p in ("/", "/index.html", ""):
             return os.path.join(ROOT, "site", "index.html")
+        for pre, base in self.MOUNTS:
+            if p.startswith(pre):
+                rel = posixpath.normpath(p[len(pre):]).lstrip("/")
+                if ".." in rel.split("/"):
+                    return None
+                return os.path.join(base, rel)
         p = posixpath.normpath(p).lstrip("/")
         if ".." in p.split("/"):
             return None

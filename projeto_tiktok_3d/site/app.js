@@ -10,6 +10,44 @@
   const sndLabel = document.getElementById('sound-label');
   const clock = document.getElementById('clock');
   const seeks = document.getElementById('seeks');
+  const verbar = document.getElementById('verbar');
+  const take = document.getElementById('take');
+  const dl = document.getElementById('dl');
+  const stamp = document.getElementById('stamp');
+
+  const VER = {
+    v2: { src: '/v2/entrega/final_10s_v2.mp4', poster: '/site/thumbs/v2/t01.jpg',
+          take: 'TAKE 02', dl: '/v2/entrega/final_10s_v2.mp4',
+          stamp: 'render CPU-only · rasterizador numpy · 553 s' },
+    v1: { src: '/entrega/final_10s.mp4', poster: '/site/thumbs/t01.jpg',
+          take: 'TAKE 01', dl: '/entrega/final_10s.mp4',
+          stamp: 'render CPU-only · 240 quadros · 178 s' }
+  };
+  let cur = document.body.dataset.ver || 'v2';
+
+  function setVer(name) {
+    if (!VER[name] || name === cur) return;
+    const wasMuted = v.muted;
+    cur = name;
+    document.body.dataset.ver = name;
+    [...verbar.querySelectorAll('button')].forEach((b) =>
+      b.classList.toggle('on', b.dataset.verBtn === name));
+    const c = VER[name];
+    v.src = c.src;
+    v.poster = c.poster;
+    take.textContent = c.take;
+    dl.href = c.dl;
+    stamp.textContent = c.stamp;
+    v.load();
+    v.muted = wasMuted;
+    v.play().catch(() => {});
+    paint();
+  }
+
+  verbar.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-ver-btn]');
+    if (b) setVer(b.dataset.verBtn);
+  });
 
   const ICON_PLAY = 'M6 5h4v14H6zM14 5h4v14h-4z';   // pausa desenhada (2 barras)
   const ICON_PAUSE = 'M8 5v14l11-7z';                 // play desenhado

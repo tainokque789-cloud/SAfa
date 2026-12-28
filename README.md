@@ -15,6 +15,13 @@ rasterizador próprio em numpy: G-buffer + PBR GGX + IBL com mips + SSR alongado
 - Plano de cena: `projeto_v2/scene_plan.md` · diário: `projeto_v2/progress.md`
 - Código: `projeto_v2/scripts/{v2_geom,v2_scene,v2_render,v2_audio,v2_finish}.py`
 
+### Site
+
+`projeto_tiktok_3d/site/` (rodar `python site/server.py`, porta 8000) serve **as duas
+versões** com alternador no topo do player: a v2 vem por padrão
+(`/v2/entrega/final_10s_v2.mp4`, montado por `MOUNTS` em `server.py`) e a v1 fica em
+`/entrega/final_10s.mp4`. HTTP Range 206 validado para seek/loop.
+
 ## v1 (entrega histórica): `projeto_tiktok_3d/entrega/final_10s.mp4`
 
 — 1080x1920, 24 fps, 240 quadros, 10,000 s, H.264 + AAC 48 kHz, loop contínuo.

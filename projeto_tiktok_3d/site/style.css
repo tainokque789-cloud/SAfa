@@ -206,3 +206,21 @@ h1 em{
 @media (prefers-reduced-motion:reduce){
   *{animation:none !important; transition:none !important}
 }
+
+/* --------------------------------------------------- v1 / v2 switcher */
+body[data-ver="v2"] .v1-only, body[data-ver="v1"] .v2-only{display:none !important}
+.verbar{display:flex; gap:8px; margin:0 0 14px}
+.verbar button{
+  flex:1; padding:9px 12px; border-radius:11px; cursor:pointer;
+  border:1px solid var(--line); background:#0b0c12; color:#9aa1b4;
+  font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700;
+  transition:color .18s ease, border-color .18s ease, background .18s ease;
+}
+.verbar button:hover{color:#dfe3ee; border-color:rgba(255,179,71,.45)}
+.verbar button.on{
+  color:#0a0b11; background:linear-gradient(180deg,#ffcd7a,#ffb347); border-color:transparent;
+}
+.seek-set{display:grid; grid-template-columns:repeat(8,1fr); gap:6px}
+.seeks{grid-template-columns:1fr}
+@media (max-width:720px){ .seek-set{grid-template-columns:repeat(4,1fr)} }
+body[data-ver="v2"] .v1set, body[data-ver="v1"] .v2set{display:none !important}

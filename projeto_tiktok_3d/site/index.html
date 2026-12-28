@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>O capacete salvou — mini-filme 9:16</title>
-<meta name="description" content="Mini-filme vertical de 10 s, loop contínuo, sobre o mototáxi que erra a curva e o capacete que segura o impacto.">
+<title>O capacete salvou — mini-filme 9:16 · v2</title>
+<meta name="description" content="Mini-filme vertical de 10 s, loop contínuo. v2 renderizada em CPU por rasterizador numpy: PBR, IBL, SSR e volumetria.">
 <link rel="stylesheet" href="/site/style.css">
 </head>
-<body>
+<body data-ver="v2">
 
 <div class="grain" aria-hidden="true"></div>
 
@@ -20,16 +20,21 @@
 
   <!-- PLAYER -->
   <section class="player-col">
+    <div class="verbar" id="verbar">
+      <button data-ver-btn="v2" class="on">v2 · nova</button>
+      <button data-ver-btn="v1">v1 · original</button>
+    </div>
+
     <div class="phone" id="phone">
       <div class="notch" aria-hidden="true"></div>
-      <video id="video" src="/entrega/final_10s.mp4" playsinline loop muted preload="auto" poster="/site/thumbs/t01.jpg"></video>
+      <video id="video" src="/v2/entrega/final_10s_v2.mp4" playsinline loop muted preload="auto" poster="/site/thumbs/v2/t01.jpg"></video>
 
       <button class="bigplay" id="bigplay" aria-label="Reproduzir com som">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
       </button>
 
       <div class="hud">
-        <span class="rec"><i></i> TAKE 01</span>
+        <span class="rec"><i></i> <span id="take">TAKE 02</span></span>
         <span id="clock">00:00 / 00:10</span>
       </div>
 
@@ -45,10 +50,10 @@
         <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z"/></svg>
         <span id="sound-label">Ativar som</span>
       </button>
-      <a class="ctl ctl-ghost" href="/entrega/final_10s.mp4" download>Baixar MP4</a>
+      <a class="ctl ctl-ghost" id="dl" href="/v2/entrega/final_10s_v2.mp4" download>Baixar MP4</a>
     </div>
 
-    <p class="hint">Toque para ouvir. O clipe reinicia sozinho — a emenda do quadro 239 com o 0 está invisível.</p>
+    <p class="hint">Toque para ouvir. Loop contínuo: <span class="v2-only">a emenda do quadro 239 com o 0 tem MAE 1,96 — o mesmo tanto que dois quadros vizinhos.</span><span class="v1-only">a emenda do quadro 239 com o 0 está invisível (MAE 3,498).</span></p>
   </section>
 
   <!-- INFO -->
@@ -59,24 +64,53 @@
     <p class="lede">Quando o mototáxi erra a curva no asfalto molhado, o que decide
       a história não é a habilidade — é 1,5 kg de policarbonato.</p>
 
-    <ol class="script">
+    <ol class="script v2-only">
+      <li><span class="tc">0–2 s</span><b>Roda.</b> “Isso começa na roda.” Farol abrindo cone na chuva.</li>
+      <li><span class="tc">2–4 s</span><b>Asfalto.</b> “Asfalto molhado.” Lateral acompanhando a inclinação.</li>
+      <li><span class="tc">4–6,2 s</span><b>Faísca.</b> “Faísca no chão.” Rasante na derrapagem.</li>
+      <li><span class="tc">6,2–8,2 s</span><b>Impacto.</b> “Impacto no capacete.” Shake amortecido.</li>
+      <li><span class="tc">8,2–10 s</span><b>Retorno.</b> “De volta ao início.” Chicote que casa com o quadro 0.</li>
+    </ol>
+
+    <ol class="script v1-only">
       <li><span class="tc">0–3 s</span><b>Gancho.</b> “Três segundos. Curva errada. Perder tudo.”</li>
       <li><span class="tc">3–7 s</span><b>Tensão.</b> “Asfalto molhado puxou a roda. Capacete bateu seco, segurou.”</li>
       <li><span class="tc">7–10 s</span><b>Virada.</b> “Quer ver o quadro exato onde começou?”</li>
     </ol>
 
     <div class="seeks" id="seeks">
-      <button data-t="0.2"><img src="/site/thumbs/t01.jpg" alt="quadro 0,2 s"></button>
-      <button data-t="1.4"><img src="/site/thumbs/t02.jpg" alt="quadro 1,4 s"></button>
-      <button data-t="2.9"><img src="/site/thumbs/t03.jpg" alt="quadro 2,9 s"></button>
-      <button data-t="3.9"><img src="/site/thumbs/t04.jpg" alt="quadro 3,9 s"></button>
-      <button data-t="4.7"><img src="/site/thumbs/t05.jpg" alt="quadro 4,7 s"></button>
-      <button data-t="6.2"><img src="/site/thumbs/t06.jpg" alt="quadro 6,2 s"></button>
-      <button data-t="7.8"><img src="/site/thumbs/t07.jpg" alt="quadro 7,8 s"></button>
-      <button data-t="9.4"><img src="/site/thumbs/t08.jpg" alt="quadro 9,4 s"></button>
+      <div class="seek-set v2set">
+        <button data-t="0.8"><img src="/site/thumbs/v2/t01.jpg" alt="v2 · quadro 0,8 s"></button>
+        <button data-t="1.7"><img src="/site/thumbs/v2/t02.jpg" alt="v2 · quadro 1,7 s"></button>
+        <button data-t="2.7"><img src="/site/thumbs/v2/t03.jpg" alt="v2 · quadro 2,7 s"></button>
+        <button data-t="3.6"><img src="/site/thumbs/v2/t04.jpg" alt="v2 · quadro 3,6 s"></button>
+        <button data-t="4.9"><img src="/site/thumbs/v2/t05.jpg" alt="v2 · quadro 4,9 s"></button>
+        <button data-t="5.9"><img src="/site/thumbs/v2/t06.jpg" alt="v2 · quadro 5,9 s"></button>
+        <button data-t="7.2"><img src="/site/thumbs/v2/t07.jpg" alt="v2 · quadro 7,2 s"></button>
+        <button data-t="9.2"><img src="/site/thumbs/v2/t08.jpg" alt="v2 · quadro 9,2 s"></button>
+      </div>
+      <div class="seek-set v1set">
+        <button data-t="0.2"><img src="/site/thumbs/t01.jpg" alt="v1 · quadro 0,2 s"></button>
+        <button data-t="1.4"><img src="/site/thumbs/t02.jpg" alt="v1 · quadro 1,4 s"></button>
+        <button data-t="2.9"><img src="/site/thumbs/t03.jpg" alt="v1 · quadro 2,9 s"></button>
+        <button data-t="3.9"><img src="/site/thumbs/t04.jpg" alt="v1 · quadro 3,9 s"></button>
+        <button data-t="4.7"><img src="/site/thumbs/t05.jpg" alt="v1 · quadro 4,7 s"></button>
+        <button data-t="6.2"><img src="/site/thumbs/t06.jpg" alt="v1 · quadro 6,2 s"></button>
+        <button data-t="7.8"><img src="/site/thumbs/t07.jpg" alt="v1 · quadro 7,8 s"></button>
+        <button data-t="9.4"><img src="/site/thumbs/t08.jpg" alt="v1 · quadro 9,4 s"></button>
+      </div>
     </div>
 
-    <dl class="specs">
+    <dl class="specs v2-only">
+      <div><dt>Formato</dt><dd>1080×1920 · 9:16 · H.264 + AAC 48 kHz</dd></div>
+      <div><dt>Cadência</dt><dd>24 fps fixo · 240 quadros · 10,000 s</dd></div>
+      <div><dt>Áudio</dt><dd>−15,6 LUFS · pico −1,4 dBTP · voz pt-BR + 6 camadas</dd></div>
+      <div><dt>Loop</dt><dd>MAE 1,96 entre quadro 239 e 0 (limite 14)</dd></div>
+      <div><dt>Render</dt><dd>100% CPU · rasterizador numpy · 15.416 triângulos · 480×854 → 1080×1920</dd></div>
+      <div><dt>Auditoria</dt><dd class="ok">10/10 OK</dd></div>
+    </dl>
+
+    <dl class="specs v1-only">
       <div><dt>Formato</dt><dd>1080×1920 · 9:16 · H.264 + AAC 48 kHz</dd></div>
       <div><dt>Cadência</dt><dd>24 fps fixo · 240 quadros · 10,000 s</dd></div>
       <div><dt>Áudio</dt><dd>−16 LUFS · pico −1,24 dBFS · voz pt-BR</dd></div>
@@ -85,7 +119,11 @@
       <div><dt>Auditoria</dt><dd class="ok">5/5 APROVADO</dd></div>
     </dl>
 
-    <p class="note">Sem GPU e sem Blender neste ambiente: a cena é um renderizador 3D
+    <p class="note v2-only">v2 refeita do zero: sem GPU, sem Blender e sem WebGL neste ambiente,
+      o motor é um rasterizador próprio em numpy — G-buffer, BRDF GGX, environment map com mips
+      por rugosidade, reflexo screen-space alongado e volumetria integrada por raio. Capacete com
+      viseira/queixeira, motor escuro, para-lamas e 15.416 triângulos bevelados.</p>
+    <p class="note v1-only">Sem GPU e sem Blender neste ambiente: a cena é um renderizador 3D
       procedural em numpy/Pillow — projeção perspectiva real, iluminação volumétrica por
       integração de raio e reflexo especular no asfalto. Acabamento estilizado, de propósito.</p>
 
@@ -93,11 +131,12 @@
 </main>
 
 <footer class="foot">
-  <a href="/contact_sheet.jpg" target="_blank" rel="noopener">contact sheet 3×4</a>
-  <a href="/audit_report.txt" target="_blank" rel="noopener">relatório de auditoria</a>
-  <a href="/spec.md" target="_blank" rel="noopener">spec</a>
+  <a class="v2-only" href="/v2/contact_sheet_v2.jpg" target="_blank" rel="noopener">contact sheet v2</a>
+  <a class="v2-only" href="/v2/audit_v2.txt" target="_blank" rel="noopener">auditoria v2</a>
+  <a class="v1-only" href="/contact_sheet.jpg" target="_blank" rel="noopener">contact sheet 3×4</a>
+  <a class="v1-only" href="/audit_report.txt" target="_blank" rel="noopener">relatório de auditoria</a>
   <a href="/fallback_log.txt" target="_blank" rel="noopener">cadeia A→D</a>
-  <span class="stamp">render CPU-only · 240 quadros · 178 s</span>
+  <span class="stamp" id="stamp">render CPU-only · 240 quadros · 553 s</span>
 </footer>
 
 <script src="/site/app.js"></script>
