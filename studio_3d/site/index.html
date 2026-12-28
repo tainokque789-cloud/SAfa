@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vídeo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; }
+  body { display: grid; place-items: center; }
+  video {
+    width: 100vw;
+    height: 100dvh;
+    object-fit: contain;
+    background: #000;
+  }
+</style>
+</head>
+<body>
+<video src="video.mp4" controls autoplay muted loop playsinline preload="auto"></video>
+</body>
+</html>
