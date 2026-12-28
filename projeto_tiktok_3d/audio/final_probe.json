@@ -1,0 +1,18 @@
+{
+ "video": {
+  "duration": 10.0,
+  "vcodec": "h264",
+  "pix": "High",
+  "w": 1080,
+  "h": 1920,
+  "fps": 24.0,
+  "acodec": "aac",
+  "ar": 48000,
+  "raw": "Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/home/user/SAfa/projeto_tiktok_3d/scripts/../out/final_10s.mp4':\n  Metadata:\n    major_brand     : isom\n    minor_version   : 512\n    compatible_brands: isomiso2avc1mp41\n    encoder         : Lavf63.1.102\n  Duration: 00:00:10.00, start: 0.000000, bitrate: 16432 kb/s\n  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709/unknown/unknown, progressive), 1080x1920, 16233 kb/s, 24 fps, 24 tbr, 12288 tbn (default)\n    Metadata:\n      handler_name    : VideoHandler\n      encoder         : Lavc63.1.102 libx264\n  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 192 kb/s (default)\n    Metadata:\n      handler_name    : SoundHandler\nAt least one output file must be specified\n"
+ },
+ "audio": {
+  "rms_db": -19.382967469402384,
+  "peak_db": -1.244773040405632,
+  "dur": 10.0
+ }
+}

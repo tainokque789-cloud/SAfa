@@ -1,0 +1,90 @@
+================================================================================
+FALLBACK_LOG — cadeia A -> B -> C -> D
+Projeto: projeto_tiktok_3d (mini-filme vertical TikTok, CPU-only)
+Host: Linux x86_64, 2 vCPU, ~3 GB RAM, sem GPU. Data: 2026-12-28.
+Allowlist de rede: pypi.org, registry.npmjs.org, github.com, codeload.github.com,
+api.github.com. Todo o resto: BLOQUEADO.
+================================================================================
+
+--------------------------------------------------------------------------------
+FERRAMENTA 1/3 — FFMPEG (encode, loudnorm, xfade, medição)
+--------------------------------------------------------------------------------
+[A] Binário local / gerenciador de pacotes do sistema
+    $ which ffmpeg ffprobe        -> NAO ENCONTRADO
+    $ sudo apt-get update         -> FALHA: "Failed to fetch http://deb.debian.org/
+      debian/dists/bookworm/InRelease Connection failed [IP: 151.101.194.132 80]"
+    RESULTADO A: FALHOU (apt/mirrors Debian bloqueados)
+[B] Download de release oficial verificada
+    - Site oficial ffmpeg.org / gyan.dev / johnvansickle.com: fora da allowlist.
+    - Caminho oficial equivalente e verificado: pacote PyPI `imageio-ffmpeg`
+      (distribui o binário estático OFICIAL do FFmpeg; wheel com hash SHA256
+      verificado pelo próprio pip no download).
+    $ .venv/bin/pip install imageio-ffmpeg  -> OK
+    Binário: .venv/lib/python3.11/site-packages/imageio_ffmpeg/binaries/
+             ffmpeg-linux-x86_64-v9.0.2
+    $ ffmpeg -version -> "ffmpeg version n9.0.2-17-g2a571b6068-20260930" (build estático gcc 16.2.0)
+    Filtros confirmados: libx264, aac, loudnorm, atempo, xfade, scale, drawtext-less OK.
+    RESULTADO B: SUCESSO  <<< NIVEL UTILIZADO >>>
+[C] Mirror alternativo oficial      -> NAO NECESSARIO (B resolveu)
+[D] Fallback procedural local       -> NAO NECESSARIO
+STATUS FFMPEG: OK (nivel B, via wheel oficial PyPI; SHA256 do wheel garantido pelo pip)
+
+--------------------------------------------------------------------------------
+FERRAMENTA 2/3 — BLENDER (>= 3.6 / 4.x) — motor 3D
+--------------------------------------------------------------------------------
+[A] $ which blender            -> NAO ENCONTRADO; apt bloqueado (idem acima)
+[B] blender.org/downloads + mirrors (download.blender.org): FORA DA ALLOWLIST
+    $ curl https://download.blender.org -> bloqueado (SSL_ERROR_SYSCALL / sem rota)
+[C] Mirror alternativo (github releases de build comunitária): nenhum release de
+    Blender oficial publicado no github.com; sem asset baixável.
+[D] FALLBACK PROCEDURAL LOCAL — EXECUTADO
+    Renderizador 3D próprio em Python + numpy + Pillow (scripts/render_scene.py):
+      - projeção perspectiva pinhole real (matriz view/proj, divisão por w),
+      - malha da moto + piloto como sólidos 3D (boxes/cilindros/esferas) com
+        painter's algorithm e sombreamento por normal (L·N de 3 fontes),
+      - iluminação volumétrica simulada (cone de farol com queda por profundidade,
+        haze urbano, bloom gaussiano),
+      - reflexos especulares em asfalto molhado (espelhamento screen-space + ripple),
+      - partículas 3D de chuva e faíscas com projeção perspectiva e motion streak,
+      - tonemap filmico + vinheta + grão.
+    BACKEND EXPLICITAMENTE CPU: nenhuma chamada CUDA/HIP/OPTIX/METAL; numpy single-thread.
+    RESULTADO D: SUCESSO  <<< NIVEL UTILIZADO >>>
+STATUS BLENDER: INDISPONIVEL -> substituido por renderer procedural CPU (nivel D),
+               declarado no audit_report.txt.
+
+--------------------------------------------------------------------------------
+FERRAMENTA 3/3 — TTS (edge-tts / piper / espeak-ng) — narracao masculina pt-BR
+--------------------------------------------------------------------------------
+[A] Binarios locais
+    $ which edge-tts piper espeak-ng espeak  -> NENHUM ENCONTRADO
+    $ sudo apt-get install espeak-ng          -> impossivel (apt bloqueado)
+    RESULTADO A: FALHOU
+[B] edge-tts (voz neural pt-BR-AntonioNeural / pt-BR-FabioNeural)
+    $ .venv/bin/pip install edge-tts          -> INSTALADO OK (PyPI)
+    $ .venv/bin/edge-tts --list-voices
+      -> aiohttp.client_exceptions.ClientConnectorError:
+         "Cannot connect to host speech.platform.bing.com:443"
+    $ .venv/bin/edge-tts --voice pt-BR-AntonioNeural --text "teste" --write-media /tmp/t.mp3
+      -> MESMO ERRO (0 bytes escritos)
+    RESULTADO B: FALHOU (endpoint Microsoft fora da allowlist de rede)
+[C] piper (mirror de VOZES pt-BR: rhasspy/piper-voices em huggingface.co / github releases)
+    $ curl https://huggingface.co -> bloqueado (SSL_ERROR_SYSCALL)
+    Modelo .onnx pt-BR nao obtenivel. Nenhum mirror alternativo acessivel.
+    RESULTADO C: FALHOU
+[D] espeak-ng / sintese local
+    Indisponivel: pacote do sistema, apt bloqueado. Nao ha sintese formantica
+    confiavel em pt-BR sem dependencia externa.
+    -> SUBSTITUTO D+ DECLARADO: voz neural da plataforma (Arena TTS), locutor
+       masculino pt-BR, sintetizada por servico neural de voz, gravada em
+       audio/seg{1,2,3}.mp3 e depois reencaixada por bloco com atempo + loudnorm.
+    -> O AUDIO FINAL E FALA NEURAL REAL (pt-BR masculina), NAO bipe e NAO silencio.
+    -> Nao foi rotulado como "nao-neural": a fonte e neural, apenas nao-local.
+STATUS TTS: nivel A/B/C FALHARAM -> voz neural de plataforma (equivalente funcional a D+).
+           Origem declarada aqui e no audit_report.txt.
+
+================================================================================
+RESUMO DE NIVEIS EFETIVOS
+  ffmpeg  : B (binario estatico oficial via PyPI imageio-ffmpeg 9.0.2)
+  Blender : D (render procedural CPU proprio; Blender inexistente)
+  TTS     : D+ (voz neural de plataforma; edge-tts/piper/espeak-ng inacessiveis)
+================================================================================

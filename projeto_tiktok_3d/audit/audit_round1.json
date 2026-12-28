@@ -1,0 +1,231 @@
+{
+ "exists": true,
+ "size_mb": 20.54,
+ "probe": {
+  "duration": 10.0,
+  "vcodec": "h264",
+  "pix": "High",
+  "w": 1080,
+  "h": 1920,
+  "fps": 24.0,
+  "acodec": "aac",
+  "ar": 48000,
+  "ach": "stereo"
+ },
+ "frames": 240,
+ "lufs": [
+  -16.0,
+  -1.0
+ ],
+ "audio": {
+  "rms_db": -19.38296890258789,
+  "peak_db": -1.244773030281067,
+  "dur": 10.0,
+  "windows": [
+   {
+    "label": "bloco1",
+    "rms_db": -19.30457878112793,
+    "cv": 0.5532361624755227,
+    "nuclei": 11,
+    "centroid": 1265.7484579559548,
+    "silent_frac": 0.0,
+    "words": 6
+   },
+   {
+    "label": "bloco2",
+    "rms_db": -18.80241584777832,
+    "cv": 0.6249528720102537,
+    "nuclei": 16,
+    "centroid": 1829.6309791742688,
+    "silent_frac": 0.0,
+    "words": 9
+   },
+   {
+    "label": "bloco3",
+    "rms_db": -18.795028686523438,
+    "cv": 0.394665405842728,
+    "nuclei": 11,
+    "centroid": 1560.5079619684068,
+    "silent_frac": 0.0,
+    "words": 7
+   }
+  ]
+ },
+ "mae_loop": 3.4984884580761317,
+ "captions": [
+  {
+   "text": "3 SEGUNDOS",
+   "t": 0.6,
+   "found": true,
+   "x0": 231,
+   "x1": 847,
+   "y0": 559,
+   "y1": 1289,
+   "inside": true
+  },
+  {
+   "text": "CURVA ERRADA",
+   "t": 2.2,
+   "found": true,
+   "x0": 165,
+   "x1": 916,
+   "y0": 508,
+   "y1": 1289,
+   "inside": true
+  },
+  {
+   "text": "ASFALTO MOLHADO",
+   "t": 3.6,
+   "found": true,
+   "x0": 299,
+   "x1": 782,
+   "y0": 777,
+   "y1": 1339,
+   "inside": true
+  },
+  {
+   "text": "O CAPACETE SEGUROU",
+   "t": 5.6,
+   "found": true,
+   "x0": 120,
+   "x1": 833,
+   "y0": 1059,
+   "y1": 1339,
+   "inside": true
+  },
+  {
+   "text": "O QUADRO EXATO",
+   "t": 8.2,
+   "found": true,
+   "x0": 283,
+   "x1": 795,
+   "y0": 517,
+   "y1": 1339,
+   "inside": true
+  }
+ ],
+ "fallback_log": {
+  "exists": true,
+  "bytes": 5788,
+  "niveis": true,
+  "ferramentas": true,
+  "tem_resultado": true
+ },
+ "controls": {
+  "bipe_440Hz": [
+   -23.010000228881836,
+   0.039,
+   20
+  ],
+  "silencio": [
+   -240.0,
+   0.0,
+   0
+  ]
+ },
+ "verdict": {
+  "1_arquivo": {
+   "ok": true,
+   "dur": 10.0,
+   "w": 1080,
+   "h": 1920,
+   "fps": 24.0,
+   "frames": 240
+  },
+  "2_audio": {
+   "ok": true,
+   "rms": -19.38,
+   "lufs": -16.0,
+   "block_rms": [
+    -19.3,
+    -18.8,
+    -18.8
+   ],
+   "block_cv": [
+    0.553,
+    0.625,
+    0.395
+   ],
+   "block_nuclei": [
+    11,
+    16,
+    11
+   ],
+   "block_centroid_hz": [
+    1266,
+    1830,
+    1561
+   ],
+   "block_silent_frac": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "controls": {
+    "bipe_440Hz": [
+     -23.010000228881836,
+     0.039,
+     20
+    ],
+    "silencio": [
+     -240.0,
+     0.0,
+     0
+    ]
+   }
+  },
+  "3_loop": {
+   "ok": true,
+   "mae": 3.498
+  },
+  "4_legendas": {
+   "ok": true,
+   "det": [
+    [
+     "3 SEGUNDOS",
+     true,
+     231,
+     847,
+     559,
+     1289
+    ],
+    [
+     "CURVA ERRADA",
+     true,
+     165,
+     916,
+     508,
+     1289
+    ],
+    [
+     "ASFALTO MOLHADO",
+     true,
+     299,
+     782,
+     777,
+     1339
+    ],
+    [
+     "O CAPACETE SEGUROU",
+     true,
+     120,
+     833,
+     1059,
+     1339
+    ],
+    [
+     "O QUADRO EXATO",
+     true,
+     283,
+     795,
+     517,
+     1339
+    ]
+   ]
+  },
+  "5_log": {
+   "ok": true
+  }
+ },
+ "aprovado": true
+}

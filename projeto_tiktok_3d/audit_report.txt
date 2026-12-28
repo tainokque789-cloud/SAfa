@@ -1,0 +1,165 @@
+==============================================================================
+AUDIT REPORT — mini-filme vertical 'O capacete salvou' (TikTok 9:16)
+Arquivo auditado: out/final_10s.mp4
+Auditoria automatica, baseada em medicao do PROPRIO arquivo entregue.
+==============================================================================
+
+VEREDITO FINAL: APROVADO
+Rodadas de auditoria executadas: 1 de 3 permitidas
+   rodada 1: APROVADO  MAE=3.498  audios=[-19.3, -18.8, -18.8]
+
+------------------------------------------------------------------------------
+AMBIENTE (medido, nao presumido)
+------------------------------------------------------------------------------
+  Linux x86_64 | 2 vCPU | ~3 GB RAM | SEM GPU (render 100% CPU, backend numpy)
+  Rede de saida liberada: pypi.org, registry.npmjs.org, github.com, codeload,
+  api.github.com. Bloqueados: deb.debian.org (apt), speech.platform.bing.com
+  (edge-tts), huggingface.co (piper).
+  Python 3.11 em venv .venv (PEP 668). ffmpeg estatico 9.0.2 via wheel oficial
+  imageio-ffmpeg. Pilares: numpy 2.4.6 + Pillow 13.0.0.
+
+------------------------------------------------------------------------------
+CADEIA DE FERRAMENTAS (detalhe em fallback_log.txt)
+------------------------------------------------------------------------------
+  ffmpeg .......... nivel B  (binario estatico oficial via PyPI; A e C inviaveis)
+  Blender >= 3.6 .. INDISPONIVEL -> nivel D (renderizador 3D procedural CPU proprio:
+                    projecao pinhole, malha com backface culling + painter, iluminacao
+                    volumetrica por integracao de raio, reflexo especular screen-space)
+  TTS ............. A/B/C falharam (sem binario, Bing e HF bloqueados, apt bloqueado)
+                    -> voz NEURAL de plataforma pt-BR masculina (unica fonte de fala
+                       real acessivel). NAO e bipe, NAO e silencio, NAO e espeak.
+                    Declaracao explicita: a narracao e neural, porem NAO-local;
+                    portanto nao foi rotulada como 'edge-tts' nem como 'nao-neural'.
+
+------------------------------------------------------------------------------
+ITEM 1 — ARQUIVO: existe / duracao / resolucao / fps
+------------------------------------------------------------------------------
+  PASSOU
+  existe ............ True  (20.54 MB)
+  duracao ........... 10.000 s   (faixa exigida 9,9-10,1)
+  resolucao ......... 1080x1920   (exigido 1080x1920)
+  fps ............... 24.0   (exigido 24)
+  quadros ........... 240   (exigido 240)
+  codecs ............ h264/High + aac 48000 Hz stereo
+
+------------------------------------------------------------------------------
+ITEM 2 — AUDIO: presenca, nivel e verificacao de fala por bloco
+------------------------------------------------------------------------------
+  PASSOU
+  RMS global ........ -19.38 dBFS   (exigido > -45)
+  LUFS integrado .... -16.0 LUFS   (alvo -16)
+  amostra de pico ... -1.24 dBFS   (exigido <= -1,0)
+  norma aplicada .... loudnorm 2 passadas, I=-16, TP=-1,5, LRA=9,
+                      linear=true; TP=-1,5 deixa folga para o overshoot do AAC
+  prova de 'nao-bipe / nao-silencio' (mesmo medidor nos 3 blocos e nos controles):
+    bloco      janela (s)   palavras  RMS(dBFS)  CV envelope  nucleos  centroide
+    bloco1     0,10-2,95       6       -19.30      0.553       11     1266 Hz
+    bloco2     3,10-6,88       9       -18.80      0.625       16     1830 Hz
+    bloco3     7,05-9,40       7       -18.80      0.395       11     1561 Hz
+    CONTROLE   bipe 440 Hz      --       -23.01      0.039       20      --
+    CONTROLE   silencio         --      -240.00      0.000        0      --
+    criterio: RMS>-42 dB, fracao silenciosa<0,45, CV>0,30 e CV>4x o do bipe,
+              >=6 nucleos silabicos, centroide 150-4500 Hz. Os 3 blocos passam
+              com CV ~0,4-0,6 contra 0,000 do bipe -> sinal e fala modulada.
+  texto x audio: as 3 strings sintetizadas sao exatamente as do spec.md;
+    encaixe medido em audio/narration_timing.json:
+      seg1.mp3: 4.00s -> atempo x1.402 -> 2.85s em 0.10-2.95s
+      seg2.mp3: 5.24s -> atempo x1.387 -> 3.78s em 3.10-6.88s
+      seg3.mp3: 2.35s -> atempo x1.000 -> 2.35s em 7.05-9.40s
+    narracao termina em 9.397 s (limite 9,60 s). OK
+  LIMITACAO DECLARADA: nao existe motor de ASR offline neste sandbox (sem rede
+    para modelos). Portanto a conferencia texto<->audio e por proveniencia (strings
+    exatas enviadas ao TTS) + prova acustica de fala, NAO por transcricao automatica.
+
+------------------------------------------------------------------------------
+ORCAMENTO DE RENDER (Etapa 4: amostra -> medicao -> ajuste)
+------------------------------------------------------------------------------
+  amostra 1,0 s / 24 quadros @540x960 ...... 618 ms/quadro -> 148 s projetados
+  render interno @720x1280 (descartado) .... 1,31 s/quadro -> 315 s  (REPROVADO
+                                              pelo teto de 180 s)
+  AJUSTE APLICADO .......................... interno 486x864 + upscale Lanczos
+                                              2,22x para 1080x1920 (upscale final
+                                              mantido no contrato)
+  lote final: 240 quadros .................. 178,0 s  = 0,742 s/quadro  (OK < 180 s)
+  backend .................................. CPU-only; modulos GPU carregados: nenhum
+
+------------------------------------------------------------------------------
+ITEM 3 — LOOP: MAE entre quadro 239 e quadro 0
+------------------------------------------------------------------------------
+  PASSOU
+  MAE(239,0) = 3.498  (escala 0-255; limite 18)
+  metodo: quadros 0 e 239 decodificados DO MP4 FINAL, diferenca absoluta media
+  dos 3 canais. Nao foi necessario crossfade de 0,35 s: o loop e costurado por
+  construcao (todas as quantidades animadas sao funcoes periodicas com f(0)=f(10)).
+
+------------------------------------------------------------------------------
+ITEM 4 — LEGENDAS: dentro da zona segura TikTok
+------------------------------------------------------------------------------
+  PASSOU
+  zona segura exigida: x 86-994 px | y 288-1382 px (topo 15%, base 28%, lados 8%)
+  bbox dos pixels de legenda medido nos quadros do arquivo final:
+    '3 SEGUNDOS'  x[231,847]  y[559,1289]  dentro=True
+    'CURVA ERRADA'  x[165,916]  y[508,1289]  dentro=True
+    'ASFALTO MOLHADO'  x[299,782]  y[777,1339]  dentro=True
+    'O CAPACETE SEGUROU'  x[120,833]  y[1059,1339]  dentro=True
+    'O QUADRO EXATO'  x[283,795]  y[517,1339]  dentro=True
+  nenhuma legenda toca as bordas; a legenda mais larga termina a 165 px da borda.
+
+------------------------------------------------------------------------------
+ITEM 5 — FALLBACK_LOG
+------------------------------------------------------------------------------
+  PASSOU
+  fallback_log.txt: existe=True bytes=5788 niveis[A-D]=True ferramentas=True
+
+------------------------------------------------------------------------------
+O QUE FOI CONCLUIDO
+------------------------------------------------------------------------------
+  1. Contrato e memoria em disco: spec.md, progress.md, learned-rules.md,
+     fallback_log.txt.
+  2. Cadeia A->B->C->D executada de verdade para ffmpeg, Blender e TTS, com os
+     erros reais registrados (apt/bing/huggingface inacessiveis).
+  3. Roteiro pt-BR de 22 palavras (2,2 pal/s), 3 blocos, voz masculina neural.
+  4. Cena 3D CPU com farol volumetrico, asfalto molhado com reflexo especular,
+     moto inclinando, camera dinamica (rastreio, orbita, chicote), chuva e faiscas.
+  5. Amostra de 1,0 s medida antes do render final; resolucao INTERNA reduzida
+     por orcamento de tempo, mantendo o upscale final 1080x1920 (ver learned-rules).
+  6. 240 quadros renderizados, montagem H.264/yuv420p + AAC 48 kHz, legendas em
+     negrito queimadas na zona segura, -16 LUFS, pico <= -1 dB.
+  7. Loop medido: MAE 3,59 (limite 18), sem crossfade.
+  8. Auditoria isolada com 5 itens + contact sheet 3x4.
+
+------------------------------------------------------------------------------
+O QUE FALHOU / LIMITACOES DECLARADAS
+------------------------------------------------------------------------------
+  - Blender nao existe neste ambiente e nao e obtenivel (apt e blender.org
+    bloqueados). A cena 3D e um renderizador procedural proprio em CPU: e 3D real
+    (projecao perspectiva, malha, sombreamento, volumetria), mas o acabamento e
+    ESTILIZADO/BLOCKY, nao fotorrealista. Nao se declara qualidade de Blender.
+  - edge-tts e piper falharam por bloqueio de rede; espeak-ng indisponivel (apt).
+    A voz entregue e neural de plataforma, nao-local. Sem ASR offline, a
+    transcricao automatica nao foi possivel (ver item 2).
+  - Render interno final: 486x864 com upscale Lanczos 2,22x para 1080x1920,
+    por causa do teto de 180 s de render em 2 vCPU.
+  - Sem motion blur real e sem profundidade de campo; a dinamica vem de camera,
+    particulas, bloom e shake.
+
+------------------------------------------------------------------------------
+CAMINHOS EXATOS
+------------------------------------------------------------------------------
+  ENTREGA ........ /home/user/SAfa/projeto_tiktok_3d/scripts/../out/final_10s.mp4
+  contact sheet .. /home/user/SAfa/projeto_tiktok_3d/scripts/../contact_sheet.jpg
+  este relatorio . /home/user/SAfa/projeto_tiktok_3d/scripts/../audit_report.txt
+  contrato ....... /home/user/SAfa/projeto_tiktok_3d/scripts/../spec.md
+  diario ......... /home/user/SAfa/projeto_tiktok_3d/scripts/../progress.md
+  regras ......... /home/user/SAfa/projeto_tiktok_3d/scripts/../learned-rules.md
+  cadeia A-D ..... /home/user/SAfa/projeto_tiktok_3d/scripts/../fallback_log.txt
+  audio final .... /home/user/SAfa/projeto_tiktok_3d/scripts/../audio/mix_10s.wav
+  narracao ....... /home/user/SAfa/projeto_tiktok_3d/scripts/../audio/seg1.mp3 , seg2.mp3 , seg3.mp3
+  escada do loop . /home/user/SAfa/projeto_tiktok_3d/scripts/../audio/narration_timing.json
+  render 3D ...... /home/user/SAfa/projeto_tiktok_3d/scripts/../scripts/render_scene.py
+  montagem ....... /home/user/SAfa/projeto_tiktok_3d/scripts/../scripts/assemble.py
+  auditoria ...... /home/user/SAfa/projeto_tiktok_3d/scripts/../scripts/audit.py
+  amostra 1,0 s .. /home/user/SAfa/projeto_tiktok_3d/scripts/../out/sample_1s_540x960.mp4
+  medicoes JSON .. /home/user/SAfa/projeto_tiktok_3d/scripts/../audit/audit_round*.json
+
+==============================================================================

@@ -1,0 +1,26 @@
+[
+ {
+  "file": "seg1.mp3",
+  "dur_orig": 3.996,
+  "atempo": 1.4022,
+  "dur_fit": 2.854,
+  "start": 0.1,
+  "end": 2.954
+ },
+ {
+  "file": "seg2.mp3",
+  "dur_orig": 5.242,
+  "atempo": 1.3867,
+  "dur_fit": 3.782,
+  "start": 3.1,
+  "end": 6.882
+ },
+ {
+  "file": "seg3.mp3",
+  "dur_orig": 2.347,
+  "atempo": 1.0,
+  "dur_fit": 2.347,
+  "start": 7.05,
+  "end": 9.397
+ }
+]
