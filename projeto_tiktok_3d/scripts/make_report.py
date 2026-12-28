@@ -4,7 +4,7 @@
 import os, json, glob, sys
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, ".."))
 AUD = os.path.join(ROOT, "audit")
 
 def load():
@@ -158,7 +158,7 @@ def main():
     A("     por orcamento de tempo, mantendo o upscale final 1080x1920 (ver learned-rules).")
     A("  6. 240 quadros renderizados, montagem H.264/yuv420p + AAC 48 kHz, legendas em")
     A("     negrito queimadas na zona segura, -16 LUFS, pico <= -1 dB.")
-    A("  7. Loop medido: MAE 3,59 (limite 18), sem crossfade.")
+    A(f"  7. Loop medido: MAE {r['mae_loop']:.3f} (limite 18), sem crossfade.")
     A("  8. Auditoria isolada com 5 itens + contact sheet 3x4.")
     A("")
     A("-" * 78)
