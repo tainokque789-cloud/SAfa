@@ -1,0 +1,22 @@
+{
+  "resolucao": "540x960",
+  "quadros": [
+    1,
+    75,
+    150,
+    300,
+    450,
+    600
+  ],
+  "segundos": [
+    1.595,
+    1.384,
+    1.403,
+    1.721,
+    1.407,
+    1.408
+  ],
+  "media_s_por_quadro": 1.487,
+  "estimativa_600": 891.9,
+  "reduzir_custo": true
+}

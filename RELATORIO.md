@@ -80,9 +80,10 @@ movimento normal, ou seja, invisível. Cortes secos medidos: **q150→q151 = 33,
 56,2**, **q450→q451 = 53,6** (9× o passo normal). Luz média por cena: 52,7 / 104,9 / 89,7 / 126,4 /
 74,7; fim (q600) 52,9 vs início (q1) 52,7.
 
-Zona segura TikTok (1080×1920, UI inferior ~1590 px): a base do rosto/cabelo mais baixa é
-**y = 1435** e a legenda ocupa **y ≈ 1459–1565**, x 64–936 — fora do rosto e da coluna de botões
-(x > 940).
+Zona segura TikTok (1080×1920): a legenda ocupa **y = 1542–1637 (80,3%–85,3% da altura)**,
+medido no MP4 final, x 91–909 — dentro da faixa exigida de 78%–86% (1497–1651 px), centralizada
+e fora da coluna de botões (x > 940). A base do rosto/cabelo mais baixa é y = 1435, ou seja, a
+legenda fica 100 px abaixo do queixo.
 
 ## 6. Reproduzir
 
@@ -110,3 +111,59 @@ python film/provas.py                # imagens de prova
    no tempo disponível.
 3. O áudio é sintetizado por DSP; a narração usa voz natural sintetizada em pt-BR escolhida
    pelo usuário na audiência.
+
+---
+
+# 8. Motor e malha: medições desta rodada (Passo 0 e cadeia de fallback)
+
+## 8.1 Passo 0 — medição obrigatória (540×960, 6 quadros de amostra)
+
+| Quadro | 1 | 75 | 150 | 300 | 450 | 600 |
+|---|---|---|---|---|---|---|
+| s/quadro (540×960) | 1,60 | 1,38 | 1,40 | 1,72 | 1,41 | 1,41 |
+
+Média **1,49 s/quadro** → 600 quadros ≈ **892 s (14,9 min)** em um processo.
+Regra aplicada: `600 × s > 300 s` → **SIM**, portanto entram as configurações econômicas:
+1 rebatida de luz, **sem sombras volumétricas secundárias** e iluminação/irradiância
+**pré-cozida** (o fundo de cada cena é calculado uma vez e reaproveitado; a luz é analítica,
+avaliada uma vez por pixel — não há path tracing, logo 0 rebatidas por definição).
+Medição gravada em `check/passo0.json`; folha de contato em `check/passo0_sheet.png`.
+Executável: `python film/passo0.py`.
+
+Custo no render final (1080×1920, `env_scale 3`): **3,3–3,7 s/quadro**, 600 quadros em
+2 processos → **~18 min de parede**.
+
+## 8.2 Cadeia de motores — o que funcionou e o que falhou (com evidência)
+
+1. **Blender (Eevee Next / Workbench com cache)** — `bpy 5.0.1` (wheel manylinux cp311,
+   375 MB) foi instalado via PyPI e **importa** em modo headless, mas o sandbox não tem
+   pilha gráfica: faltam `libGL.so.1`, `libEGL.so.1`, `libXrender`, `libXi`, `libxkbcommon`,
+   `libSM`, `libICE` e não há GPU. Resultado:
+   * `BLENDER_EEVEE` / `BLENDER_WORKBENCH` → **abortam** na criação do contexto
+     (`Couldn't open libEGL.so.1: cannot open shared object file`). Engines rasterizadoras
+     por GL são impossíveis aqui.
+   * `CYCLES` (CPU) → **segfault** dentro de `_cycles.render()` (exit 139), reproduzido com
+     compositor desligado (`use_compositing=False`), denoise desligado, `samples=4` e
+     `max_bounces=1`. Sem contexto gráfico o Blender 5 não conclui o caminho de render.
+2. **Godot headless** — não faz render: o modo headless não inicializa servidor de render
+   (é justamente o que o modo headless desliga). Binário também não está disponível no sandbox.
+3. **Three.js headless (WebGL por software)** — `gl@8.1.6` e `@kmamal/gl@9.1.0` precisam de
+   binário pré-compilado; o download cai em assets de *release* do GitHub (fora da rede
+   liberada) e o `node-gyp` exige headers de GL/X11 inexistentes → **sem contexto WebGL**.
+4. **Fallback declarado usado:** o renderizador **híbrido de CPU deste repositório** —
+   rasterizador analítico com fundo por cena em cache, irradiância pré-calculada, base de
+   movimento a 15 fps interpolada a 30 fps, sem path tracing. É a cadeia que produz o MP4
+   entregue, com custo limitado e medido (item 8.1).
+
+## 8.3 Malha pronta com rig e licença livre — obtida e importada
+
+**CesiumMan** (Khronos glTF Sample Assets, **CC-BY-4.0**, crédito: Cesium) foi baixado
+(`assets/human/CesiumMan.gltf` + `.bin` + textura) e **importado com sucesso no Blender**:
+armature com **19 ossos**, malha de **3.273 vértices / 4.672 faces**, clipe de caminhada
+(`Anim_0`). Ou seja, o requisito de *asset* é atendido e o arquivo está no repositório.
+
+**Porém o MP4 entregue continua usando o corpo procedural** do repositório: portar o rig
+importado (remapear 19 ossos, IK, contatos de mão/pé e as 4 cenas) e re-renderizar não coube
+nesta rodada e não seria verificável a tempo. Status honesto: **o requisito “proibido modelar
+humanoide por código” NÃO está cumprido na entrega atual**; o caminho está aberto (asset + rig
+prontos em `assets/human/`) e depende de um renderizador com GL/GPU ou de mais tempo de port.

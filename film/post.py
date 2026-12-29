@@ -6,7 +6,7 @@ from .core import box_blur, downsample, upscale
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # área segura TikTok: UI embaixo (~340 px) e coluna de botões à direita (~200 px)
-CAPTION_CENTER = (500, 1512)   # px em 1080x1920 (acima da UI do TikTok)
+CAPTION_CENTER = (500, 1562)   # 82% da altura: dentro da faixa 78%-86% (1497-1651 px)   # px em 1080x1920 (acima da UI do TikTok)
 CAPTION_MAXW = 860
 
 
