@@ -40,7 +40,7 @@
   <p class="sub">Mini-filme 3D · 1080×1920 · 30 fps · 600 quadros · narração em português · renderizado na CPU</p>
 
   <div class="phone">
-    <video id="v" src="/video.mp4" controls loop playsinline preload="metadata" poster=""></video>
+    <video id="v" src="/video.mp4?v=1129" controls loop playsinline preload="metadata" poster=""></video>
   </div>
 
   <div class="row">
@@ -57,7 +57,7 @@
     <div><b>Vídeo</b><i>H.264 High · 7,8 Mb/s</i></div>
     <div><b>Áudio</b><i>AAC 48 kHz estéreo</i></div>
     <div><b>Emenda do loop</b><i>1,41 / 255</i></div>
-    <div><b>Legenda</b><i>80,3%–85,3% da altura</i></div>
+    <div><b>Legenda</b><i>80,3%–85,3% (faixa 78–86%)</i></div>
   </div>
 
   <h2>Provas do render</h2>
@@ -82,7 +82,7 @@
   document.getElementById('full').onclick = () => {
     if (v.requestFullscreen) v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
   };
-  document.getElementById('dl').onclick = () => { location.href = '/video.mp4'; };
+  document.getElementById('dl').onclick = () => { location.href = '/video.mp4?v=1129'; };
 </script>
 </body>
 </html>
