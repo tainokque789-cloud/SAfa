@@ -37,10 +37,10 @@
 </head>
 <body>
   <h1>O Túnel <span>·</span> 20 s em loop</h1>
-  <p class="sub">Mini-filme 3D · 1080×1920 · 30 fps · 600 quadros · narração em português · renderizado na CPU</p>
+  <p class="sub">Mini-filme 3D · 1080×1920 · 30 fps · 600 quadros · narração em português · malha pronta com rig deformada na CPU</p>
 
   <div class="phone">
-    <video id="v" src="/video.mp4?v=1129" controls loop playsinline preload="metadata" poster=""></video>
+    <video id="v" src="/video.mp4?v=2010" controls loop playsinline preload="metadata" poster=""></video>
   </div>
 
   <div class="row">
@@ -54,9 +54,9 @@
     <div><b>Duração</b><i>20,00 s</i></div>
     <div><b>Resolução</b><i>1080 × 1920 (9:16)</i></div>
     <div><b>Frames</b><i>30 fps · 600</i></div>
-    <div><b>Vídeo</b><i>H.264 High · 7,8 Mb/s</i></div>
+    <div><b>Vídeo</b><i>H.264 High · 10,0 Mb/s</i></div>
     <div><b>Áudio</b><i>AAC 48 kHz estéreo</i></div>
-    <div><b>Emenda do loop</b><i>1,41 / 255</i></div>
+    <div><b>Emenda do loop</b><i>1,38 / 255</i></div>
     <div><b>Legenda</b><i>80,3%–85,3% (faixa 78–86%)</i></div>
   </div>
 
@@ -70,7 +70,7 @@
     <figure><img src="/provas/emenda_loop.png" alt="Loop"><figcaption>Emenda q595 → q600 → q2</figcaption></figure>
   </div>
 
-  <p class="note">Tudo aqui foi gerado por código neste repositório — personagem, cenário, animação, luz,
+  <p class="note">Personagem: Soldier/Vanguard (Mixamo, via three.js examples — CC-BY), 49 ossos e 7.325 vértices, deformado em CPU no bpy e desenhado pelo rasterizador do repositório. Tudo o resto foi gerado por código neste repositório — personagem, cenário, animação, luz,
   efeitos e trilha — sem usar GPU. O loop é perfeito: o quadro 600 é o mesmo estado do quadro 1.</p>
 
 <script>
@@ -82,7 +82,7 @@
   document.getElementById('full').onclick = () => {
     if (v.requestFullscreen) v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
   };
-  document.getElementById('dl').onclick = () => { location.href = '/video.mp4?v=1129'; };
+  document.getElementById('dl').onclick = () => { location.href = '/video.mp4?v=2010'; };
 </script>
 </body>
 </html>

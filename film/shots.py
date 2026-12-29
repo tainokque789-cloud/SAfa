@@ -227,8 +227,8 @@ def scene2a(t, u=0.0):
     st['env'].update(wet=1.0, amber=0.55 - 0.25 * u, top=0.55 + 0.45 * u, gate_open=0.0,
                      tube=0.0, ring=0.0, fog=0.085)
     st['light'].update(amber=0.75, top=0.35 + 0.5 * u, fill=0.85, ambient=0.9)
-    st['cam'].update(anchor=np.array([0.0, 1.655, zc]), az=0.62 - 0.12 * u, rho=0.60,
-                     h=-0.010, look_dy=0.0, look_ahead=0.0, fov=46.0,
+    st['cam'].update(anchor=np.array([0.0, 1.42, zc + 0.05]), az=0.62 - 0.12 * u, rho=1.45,
+                     h=0.04, look_dy=0.04, look_ahead=0.0, fov=42.0,
                      roll=1.6 - 0.8 * u, heading=0.0)
     st['cap'] = ("Um toque rachou o vidro e soltou a memória da sala.", smooth(u / 0.2))
     st['post']['exposure'] = 1.0
@@ -267,8 +267,8 @@ def scene2b(t, u=0.0):
     st['flash'] = burst
     st['light']['flash'] = burst * 1.6
     st['sparks'] = ((u - 0.62) * (72.0 / 30.0), C) if (u - 0.62) > 0 and burst > 0.001 else None
-    st['cam'].update(anchor=np.array([0.0, 0.62, zc + 0.35]), az=0.75, rho=0.95, h=0.10,
-                     look_dy=0.42, look_ahead=0.0, fov=52.0, roll=-2.2, heading=0.0)
+    st['cam'].update(anchor=np.array([0.0, 1.12, zc + 0.10]), az=0.62, rho=2.20, h=0.16,
+                     look_dy=-0.06, look_ahead=0.0, fov=42.0, roll=-1.4, heading=0.0)
     st['cap'] = ("Um toque rachou o vidro e soltou a memória da sala.",
                  smooth(u / 0.2) * (1 - smooth((u - 0.82) / 0.15)))
     return st
@@ -370,6 +370,12 @@ def scene4(t, u=0.0):
 # ---------------------------------------------------------------- despacho
 def state_at(f):
     """f: índice 0..599 -> estado completo do quadro."""
+    st = _state_at(f)
+    st['f'] = f
+    return st
+
+
+def _state_at(f):
     if f < 150:
         return scene1(f / FPS_OUT)
     if f < 228:

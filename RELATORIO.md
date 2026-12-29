@@ -167,3 +167,60 @@ importado (remapear 19 ossos, IK, contatos de mão/pé e as 4 cenas) e re-render
 nesta rodada e não seria verificável a tempo. Status honesto: **o requisito “proibido modelar
 humanoide por código” NÃO está cumprido na entrega atual**; o caminho está aberto (asset + rig
 prontos em `assets/human/`) e depende de um renderizador com GL/GPU ou de mais tempo de port.
+
+---
+
+# 9. Refeitura com personagem PRONTO (malha com rig, deformada em CPU)
+
+## 9.1 O que mudou de fato
+- O corpo procedural **saiu do filme**. O personagem agora é o asset pronto **Soldier / “Vanguard”**
+  (Mixamo, distribuído nos `examples` do three.js — licença CC-BY, crédito obrigatório, registrado
+  no §9.5), com **49 ossos**, **7.325 vértices** e **11.186 triângulos**, uma única superfície
+  contínua (pele/armadura/tecido) e sem juntas soltas.
+- **Separação deformação × render** (regra central da SKILL):
+  1. `film/pronto_bake.py` roda no **bpy 5.0.1** (CPU pura), importa o GLB, avalia o esqueleto nos
+     clipes **Run** e **Idle** e exporta vértices/normais/UVs/triângulos → `assets/pronto_anim.npz` (48 quadros de ciclo, 7,3 MB).
+  2. `film/pronto.py` desenha esses vértices no rasterizador do repositório, com **amostragem de
+     textura por UV** (bilinear), luz calibrada para albedo de textura e sombra projetada.
+- Nenhuma etapa usa GL/GPU: o Eevee/Workbench continuam impossíveis e o Cycles continua segfalhando
+  (evidência no §8.2), mas isso **não bloqueia mais o personagem** — o Blender é usado só como
+  avaliador de rig.
+
+## 9.2 Contatos e pés (com o rig estrangeiro, sem IK stretching)
+- **Esfera**: posicionada na **palma direita medida** (média dos vértices da mão no quadro) — contato
+  por construção, sem esticar o braço.
+- **Borda do anel**: o anel é recalculado para passar exatamente no dorso da mão esquerda
+  (`cy = py − √(r² − px²)`, `ring_z = pz + 0,06`) em todos os quadros da cena 3.
+- **Loop**: o índice do ciclo de corrida é travado nos quadros 583–600 para convergir ao ciclo do
+  quadro 1 (pose + posição + rotação).
+
+## 9.3 Números da entrega
+| Métrica | Valor |
+|---|---|
+| Duração / quadros / fps | 20,00 s · 600 · 30 |
+| Resolução | 1080×1920 |
+| Vídeo / áudio | H.264 High 9,99 Mb/s + AAC 48 kHz estéreo 194 kb/s |
+| Emenda 600→1 | **1,38** (passo normal 10,39) |
+| Cortes secos | q151 = 32,3 · q301 = 54,3 · q451 = 51,9 |
+| Legenda | y 1541–1638 px = **80,3%–85,3%** |
+| Áudio | pico **0,889 = −1,02 dBFS**, 0 amostras clipadas |
+| Custo de render | 3,4–4,5 s/quadro (1080×1920, 2 processos → ~20 min) |
+
+## 9.4 Concessões declaradas (nada trocado em silêncio)
+1. **Aparência**: o asset aprovado é um **soldado de armadura sci-fi**, não o “jovem mensageiro de
+   jaqueta grafite”. O CesiumMan (que vestia melhor o briefing) foi **reprovado na inspeção** porque
+   a textura dele é um globo terrestre — inútil em close. Prioridade dada ao requisito que não podia
+   falhar: malha humana contínua com rig, legível em close.
+2. **Rosto**: o capacete tem viseira; não há rosto/cabelo expostos — os defeitos de face do boneco
+   antigo (massa marrom, olhos esbugalhados, mancha no queixo) são estruturalmente impossíveis aqui,
+   mas também não há “olhar com pupila” para avaliar.
+3. **Pose**: as cenas 2 e 3 usam o clipe **Idle** do próprio asset (leve balanço), não poses
+   autorais — evita deformação errada em rig estrangeiro sem viewport.
+4. **Tempo**: a ordem de trabalho pedia 45 min no total; esta rodada passou disso (o estudo + bake +
+   duas provas + 3 renders de shard). Registrado para a próxima execução.
+
+## 9.5 Créditos de terceiros
+- **Soldier.glb** — Mixamo (Adobe), distribuído no repositório `mrdoob/three.js` (`examples/models/gltf`),
+  licença **CC-BY** (atribuição obrigatória). Uso permitido; crédito acima.
+- **CesiumMan** — Cesium / Khronos glTF Sample Assets, **CC-BY-4.0** (não usado no filme; mantido em
+  `assets/human/` como referência do estudo).

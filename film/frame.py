@@ -7,6 +7,9 @@ from .char import Character
 from .render import render_character, render_shadow, light_setup
 from .fx import make_sphere, glass_shade, crack_ribbons, draw_crack, draw_radial_sprites, spark_pos
 from .shots import state_at, pose_from_state, make_cam, SPHERE_R
+from . import pronto as PR
+
+USE_PRONTO = True   # personagem PRONTO (Soldier.glb) deformado em CPU pelo bpy
 from .post import bloom_add, grade, draw_caption, aces
 
 GRIDS = {}
@@ -57,16 +60,64 @@ class FrameRenderer:
         bg, dist = self.env_layer(st, cam)
         bg = upscale(bg, W, H)
         pose = pose_from_state(st)
+        if USE_PRONTO:
+            f = st.get('f', 0)
+            b = st['body']
+            t = np.array(b['pos'], float)
+            # cenas 1/4: câmera atrás -> de costas; cenas 2/3: câmera à frente -> de frente
+            extra = 180.0   # gira o asset para a frente dele encarar a câmera em todas as cenas
+            R = PR.rot_y(float(np.degrees(b['yaw'])) + extra)
+            running = not (150 <= f < 450)
+            clip = 'run' if running else 'idle'
+            if running:
+                idx = int(round(f * 1.45))          # ~0,55 s por ciclo de corrida
+                if f >= 583:                        # trava do loop: converge ao ciclo do quadro 1
+                    w = min(1.0, (f - 583) / 16.0)
+                    w = w * w * (3 - 2 * w)
+                    idx = int(round((1 - w) * f * 1.45 + w * 24.0))
+            else:
+                idx = int(round(f * 0.55))          # sway lento no parado
+            if 300 <= f < 450:
+                t = t + np.array([0.0, 0.50, 0.0])  # flutua 0,5 m (cena 3)
+            p = dict(ch=PR.load(), idx=idx, R=R, t=t, clip=clip)
+            st['pronto'] = p
+            ch = p['ch']
+            # CONTATO REAL: esfera na palma direita
+            if st.get('sphere') is not None:
+                Vd, _ = PR.deformed(ch, idx, R, t, clip=clip)
+                m = (Vd[:, 1] > 0.72) & (Vd[:, 1] < 1.18) & (Vd[:, 0] > 0.12)
+                if m.any():
+                    hand = Vd[m][Vd[m][:, 0].argsort()[-40:]].mean(axis=0)
+                    st['sphere'] = hand + np.array([0.0, 0.0, 0.05])
+            # CONTATO REAL: borda do anel no dorso da mão esquerda
+            if st['env'].get('ring', 0) > 0.05:
+                Vd, _ = PR.deformed(ch, idx, R, t, clip=clip)
+                ml = (Vd[:, 1] > 0.72) & (Vd[:, 1] < 1.25) & (Vd[:, 0] < -0.12)
+                if ml.any():
+                    hand = Vd[ml][Vd[ml][:, 0].argsort()[:40]].mean(axis=0)
+                    r = float(st['env']['ring_r'])
+                    cy = hand[1] - np.sqrt(max(r * r - hand[0] ** 2, 0.01))
+                    st['env']['ring_cy'] = float(cy)
+                    st['env']['ring_z'] = float(hand[2] + 0.06)
         # sombra projetada no chão (meia resolução + blur)
         if with_char:
             ld = normalize(np.array([-0.55, 0.78, -0.30]))
             hs, ws = H // 2, W // 2
             camS = make_cam(**st['cam'], W=ws, H=hs)
-            sh = render_shadow(self.ch, pose, camS, ws, hs, ld, spread=1.0)
+            if USE_PRONTO:
+                p = st['pronto']
+                sh = PR.render_shadow_pronto(p['ch'], p['idx'], p['R'], p['t'], camS, ws, hs, ld, clip=p['clip'])
+            else:
+                sh = render_shadow(self.ch, pose, camS, ws, hs, ld, spread=1.0)
             sh = box_blur(sh, 7, passes=2)
             sh = upscale(sh, W, H)
             bg = bg * (1.0 - np.clip(sh, 0, 1)[..., None] * 0.62)
-            rgb, alpha, depth = render_character(self.ch, pose, cam, W, H, self._lights(st))
+            if USE_PRONTO:
+                p = st['pronto']
+                rgb, alpha, depth = PR.render(p['ch'], p['idx'], p['R'], p['t'], cam, W, H,
+                                              self._lights(st), clip=p['clip'])
+            else:
+                rgb, alpha, depth = render_character(self.ch, pose, cam, W, H, self._lights(st))
             img = bg * (1 - alpha[..., None]) + rgb
         else:
             img = bg
