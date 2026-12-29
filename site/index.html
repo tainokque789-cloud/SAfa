@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Túnel — 20 s em loop</title>
+<style>
+  :root{ --bg:#0a0d12; --card:#121722; --line:#222c3a; --amber:#e8a14a; --slate:#7f9cbb; --txt:#e8eef7; --dim:#8fa0b6;}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 50% -10%, #16202e 0%, #0a0d12 60%);
+       color:var(--txt);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       display:flex;flex-direction:column;align-items:center;padding:30px 18px 60px;}
+  h1{font-size:clamp(22px,4vw,32px);margin:0 0 6px;letter-spacing:-.02em}
+  h1 span{color:var(--amber)}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:26px;text-align:center}
+  .phone{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:12px;
+         box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset;}
+  video{display:block;width:min(88vw, 400px);aspect-ratio:9/16;background:#000;border-radius:16px;outline:none}
+  .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+  button{background:#1b2432;color:var(--txt);border:1px solid var(--line);border-radius:999px;
+         padding:9px 16px;font-size:14px;cursor:pointer;transition:.15s}
+  button:hover{background:#243146;border-color:#35455c}
+  button.on{background:var(--amber);color:#161009;border-color:var(--amber);font-weight:600}
+  .meta{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:10px;width:min(92vw,720px)}
+  .meta div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .meta b{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:600}
+  .meta i{font-style:normal;font-size:15px}
+  h2{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:44px 0 14px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(92vw,880px)}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  figure img{display:block;width:100%;height:auto}
+  figcaption{font-size:12px;color:var(--dim);padding:8px 10px}
+  .note{width:min(92vw,720px);color:var(--dim);font-size:13px;margin-top:22px;text-align:center;
+        border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+  <h1>O Túnel <span>·</span> 20 s em loop</h1>
+  <p class="sub">Mini-filme 3D · 1080×1920 · 30 fps · 600 quadros · narração em português · renderizado na CPU</p>
+
+  <div class="phone">
+    <video id="v" src="/video.mp4" controls loop playsinline preload="metadata" poster=""></video>
+  </div>
+
+  <div class="row">
+    <button id="play">▶ Tocar com som</button>
+    <button id="loopbtn" class="on">🔁 Loop ligado</button>
+    <button id="full">⛶ Tela cheia</button>
+    <button id="dl">⬇ Baixar MP4</button>
+  </div>
+
+  <div class="meta">
+    <div><b>Duração</b><i>20,00 s</i></div>
+    <div><b>Resolução</b><i>1080 × 1920 (9:16)</i></div>
+    <div><b>Frames</b><i>30 fps · 600</i></div>
+    <div><b>Vídeo</b><i>H.264 High · 7,8 Mb/s</i></div>
+    <div><b>Áudio</b><i>AAC 48 kHz estéreo</i></div>
+    <div><b>Emenda do loop</b><i>1,41 / 255</i></div>
+  </div>
+
+  <h2>Provas do render</h2>
+  <div class="grid">
+    <figure><img src="/provas/chave_cena1_q100.png" alt="Cena 1"><figcaption>C1 · q100 — corrida no beco</figcaption></figure>
+    <figure><img src="/provas/chave_cena2b_q270.png" alt="Cena 2"><figcaption>C2 · q270 — trinca dourada</figcaption></figure>
+    <figure><img src="/provas/chave_cena3_q380.png" alt="Cena 3"><figcaption>C3 · q380 — anel de luz</figcaption></figure>
+    <figure><img src="/provas/chave_cena4_q520.png" alt="Cena 4"><figcaption>C4 · q520 — retorno ao beco</figcaption></figure>
+    <figure><img src="/provas/mao_no_anel.png" alt="Contato"><figcaption>Mão esquerda na borda · q400–q445</figcaption></figure>
+    <figure><img src="/provas/emenda_loop.png" alt="Loop"><figcaption>Emenda q595 → q600 → q2</figcaption></figure>
+  </div>
+
+  <p class="note">Tudo aqui foi gerado por código neste repositório — personagem, cenário, animação, luz,
+  efeitos e trilha — sem usar GPU. O loop é perfeito: o quadro 600 é o mesmo estado do quadro 1.</p>
+
+<script>
+  const v = document.getElementById('v'), pb = document.getElementById('play'),
+        lb = document.getElementById('loopbtn');
+  v.loop = true;
+  pb.onclick = () => { v.muted = false; v.play(); pb.textContent = '▶ Tocando com som'; };
+  lb.onclick = () => { v.loop = !v.loop; lb.classList.toggle('on', v.loop); };
+  document.getElementById('full').onclick = () => {
+    if (v.requestFullscreen) v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  };
+  document.getElementById('dl').onclick = () => { location.href = '/video.mp4'; };
+</script>
+</body>
+</html>
