@@ -70,7 +70,7 @@ class FrameRenderer:
             running = not (150 <= f < 450)
             clip = 'run' if running else 'idle'
             if running:
-                idx = int(round(f * 1.45))          # ~0,55 s por ciclo de corrida
+                idx = int(round(f * 1.45))          # taxa do ciclo usada no MP4 entregue
                 if f >= 583:                        # trava do loop: converge ao ciclo do quadro 1
                     w = min(1.0, (f - 583) / 16.0)
                     w = w * w * (3 - 2 * w)

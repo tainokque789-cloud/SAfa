@@ -224,3 +224,12 @@ prontos em `assets/human/`) e depende de um renderizador com GL/GPU ou de mais t
   licença **CC-BY** (atribuição obrigatória). Uso permitido; crédito acima.
 - **CesiumMan** — Cesium / Khronos glTF Sample Assets, **CC-BY-4.0** (não usado no filme; mantido em
   `assets/human/` como referência do estudo).
+
+## 9.6 Falha medida e NÃO corrigida nesta rodada (honestidade)
+**Deslizamento do pé de apoio**: medido em **142 mm/quadro (média)** na cena 1 com o ciclo em
+1,45 quadros/quadro e o corpo a 85 mm/quadro. A correção correta é **extração de movimento-raiz por
+passo** (detectar o segmento de contato do pé plantado e deslocar a raiz para manter esse pé fixo até
+o próximo toque) — não foi implementada a tempo; a tentativa simples por "vértices mais baixos"
+piorou a métrica (364 mm) e foi revertida. Critério 5 do aceite: **mãos SIM (0 mm), pés NÃO**.
+Para a próxima execução: implementar root-motion por passo em `film/pronto.py` (`support_offset`
+já existe como ponto de partida) e re-renderizar os shards 0 e 3.
