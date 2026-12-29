@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+frames/
+cache/
+audio/mix/
+out/*.wav
+out/seg_*.mp4
+check/*.npy
+check/*.png
