@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<style>html,body{margin:0;padding:0;background:#111}canvas{display:block}</style></head>
+<body><script type="module">
+import * as THREE from 'three';
+const W = new URLSearchParams(location.search);
+const VW = parseInt(W.get('w')||'540'), VH = parseInt(W.get('h')||'960');
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:false});
+renderer.setSize(VW, VH);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf7b267);
+scene.fog = new THREE.Fog(0xf7b267, 18, 60);
+const camera = new THREE.PerspectiveCamera(62, VW/VH, 0.1, 200);
+const sun = new THREE.DirectionalLight(0xffd9a0, 2.2);
+sun.position.set(-6, 8, -14); sun.castShadow = true; scene.add(sun);
+scene.add(new THREE.AmbientLight(0xffe0b8, 0.7));
+// ground + building + windows (representative draw load)
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60,80), new THREE.MeshStandardMaterial({color:0x9a938a}));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+const bmat = new THREE.MeshStandardMaterial({color:0xd9c39a, roughness:0.95});
+const building = new THREE.Mesh(new THREE.BoxGeometry(10,36,50), bmat);
+building.position.set(9,18,-10); building.castShadow = true; building.receiveShadow = true; scene.add(building);
+const wmat = new THREE.MeshStandardMaterial({color:0x2c3e50, roughness:0.3, metalness:0.4});
+for (let f=0; f<11; f++) for (let i=0; i<9; i++) {
+  const win = new THREE.Mesh(new THREE.BoxGeometry(0.1,1.5,1.8), wmat);
+  win.position.set(3.95, 2+f*3, -30+i*5.2); scene.add(win);
+}
+// stickman-ish: capsule limbs + sphere head (representative of buildStickman3D)
+function limb(a, b, r, color) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.01,len-2*r), 3, 8),
+    new THREE.MeshStandardMaterial({color, roughness:0.7}));
+  m.position.copy(a).addScaledVector(dir, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+  m.castShadow = true; scene.add(m); return m;
+}
+const V = (x,y,z)=>new THREE.Vector3(x,y,z);
+limb(V(0,1.05,0), V(0,1.55,0), 0.09, 0xffd23f);                 // torso tee
+limb(V(0,1.55,0), V(0,1.78,0), 0.07, 0xf2c9a0);                 // neck/head stem
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12),
+  new THREE.MeshStandardMaterial({color:0xf5d7b0, roughness:0.6}));
+head.position.set(0,1.92,0); head.castShadow = true; scene.add(head);
+limb(V(-0.22,1.5,0), V(-0.42,1.15,0.12), 0.045, 0xffd23f);
+limb(V(-0.42,1.15,0.12), V(-0.3,0.95,0.3), 0.04, 0xf2c9a0);
+limb(V(0.22,1.5,0), V(0.4,1.2,-0.1), 0.045, 0xffd23f);
+limb(V(0.4,1.2,-0.1), V(0.28,1.05,0.16), 0.04, 0xf2c9a0);
+limb(V(-0.1,1.05,0), V(-0.18,0.55,0.2), 0.055, 0x2255aa);
+limb(V(-0.18,0.55,0.2), V(-0.2,0.06,0.34), 0.045, 0x2255aa);
+limb(V(0.1,1.05,0), V(0.2,0.55,-0.18), 0.055, 0x2255aa);
+limb(V(0.2,0.55,-0.18), V(0.22,0.06,-0.3), 0.045, 0x2255aa);
+window.__renderer = renderer; window.__scene = scene; window.__camera = camera;
+window.__glinfo = (()=>{ const gl = renderer.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown'; })();
+window.__step = (t)=>{
+  camera.position.set(Math.sin(t*0.7)*3, 1.7+Math.sin(t*0.4)*0.3, 7.5);
+  camera.lookAt(0, 1.3, 0);
+  renderer.render(scene, camera);
+};
+window.__step(0);
+window.__ready = true;
+</script></body></html>

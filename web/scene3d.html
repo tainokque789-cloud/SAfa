@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cena 3D interativa — Av. Paulista (Three.js)</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden;font-family:system-ui,sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  #cap{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);max-width:92vw;text-align:center;
+       color:#fff;font-weight:800;font-size:clamp(16px,3.2vw,30px);letter-spacing:.4px;text-transform:uppercase;
+       text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000,0 4px 14px rgba(0,0,0,.65);pointer-events:none}
+  #cap .hl{color:#ffb020}
+  #hud{position:fixed;top:14px;left:14px;color:#e8eaf2;background:rgba(10,12,18,.66);border:1px solid #2a3042;
+       border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;backdrop-filter:blur(4px)}
+  #hud b{color:#ffb020}
+  #hud a{color:#ffb020}
+  #speedo{position:fixed;top:14px;right:14px;color:#fff;background:rgba(14,12,18,.72);border:2px solid #ffb020;
+       border-radius:12px;padding:8px 16px;font-weight:800;font-size:20px;display:none}
+  #speedo span{color:#ffb020;font-size:28px}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud"><b>Cena Three.js (navegador)</b> — método A interativo<br>
+Arraste para orbitar · volte ao <a href="index.html">vídeo final</a></div>
+<div id="speedo"><span id="spd">26</span> km/h</div>
+<div id="cap"></div>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- renderer / cena ----------
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xf2a56b, 25, 90);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 300);
+
+// céu pôr do sol (gradiente em canvas)
+function skyTexture() {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#2b3558'); gr.addColorStop(0.45, '#7a5478');
+  gr.addColorStop(0.72, '#e08a5c'); gr.addColorStop(1, '#ffc98a');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+scene.background = skyTexture();
+
+const sun = new THREE.DirectionalLight(0xffd9a3, 2.4);
+sun.position.set(-14, 10, -30); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffd9b0, 0x4a4238, 0.85));
+
+// ---------- texturas procedurais ----------
+function sidewalkTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#8f8b84'; g.fillRect(0, 0, 512, 512);
+  const s = 32;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const wave = Math.sin(y * 0.55) > 0;
+    const dark = wave ? ((x + (y >> 1)) % 2 === 0) : ((x + y) % 2 === 0);
+    g.fillStyle = dark ? '#3a3a40' : '#cfccc2';
+    g.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3.5, 24);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function facadeTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = '#c9b18c'; g.fillRect(0, 0, 1024, 1024);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) { // manchas/escorrido
+    g.fillStyle = `rgba(90,76,58,${0.05 + rnd() * 0.12})`;
+    g.fillRect(rnd() * 1024, rnd() * 700, 6 + rnd() * 26, 60 + rnd() * 260);
+  }
+  for (let f = 0; f < 12; f++) for (let b = 0; b < 10; b++) {
+    const x = 24 + b * 100, y = 30 + f * 82;
+    g.fillStyle = '#6f6a60'; g.fillRect(x - 4, y - 4, 68, 58);
+    g.fillStyle = (f * 31 + b * 17) % 7 === 0 ? '#ffc46e' : '#2e4256';
+    g.fillRect(x, y, 60, 50);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, y, 60, 10);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function textTexture(txt, fg, bg, w = 512, h = 128, fontPx = 64) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
+  g.fillStyle = fg; g.font = `800 ${fontPx}px system-ui, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(txt, w / 2, h / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ---------- chão / rua ----------
+const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 70),
+  new THREE.MeshStandardMaterial({ map: sidewalkTexture(), roughness: 0.95 }));
+sidewalk.rotation.x = -Math.PI / 2; sidewalk.position.set(0.9, 0, -12);
+sidewalk.receiveShadow = true; scene.add(sidewalk);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 70),
+  new THREE.MeshStandardMaterial({ color: 0x3b3b42, roughness: 1 }));
+road.rotation.x = -Math.PI / 2; road.position.set(-6.8, -0.02, -12);
+road.receiveShadow = true; scene.add(road);
+
+// ---------- prédios ----------
+const facade = new THREE.Mesh(new THREE.BoxGeometry(8, 36, 48),
+  new THREE.MeshStandardMaterial({ map: facadeTexture(), roughness: 0.95 }));
+facade.position.set(8.5, 18, -14); facade.castShadow = facade.receiveShadow = true; scene.add(facade);
+const far = new THREE.Mesh(new THREE.BoxGeometry(26, 19, 6),
+  new THREE.MeshStandardMaterial({ color: 0x6b5a6e, roughness: 1 }));
+far.position.set(-1, 9.5, -44); scene.add(far);
+
+// placa Av. Paulista
+const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.4, 8),
+  new THREE.MeshStandardMaterial({ color: 0x55585e }));
+signPole.position.set(-2.4, 1.7, -9); signPole.castShadow = true; scene.add(signPole);
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45),
+  new THREE.MeshBasicMaterial({ map: textTexture('Av. Paulista', '#14532d', '#f5f5f0', 512, 128, 58) }));
+sign.position.set(-2.4, 3.25, -8.97); scene.add(sign);
+
+// ---------- ônibus verde ----------
+const bus = new THREE.Group();
+{
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.55, 3.0, 11),
+    new THREE.MeshStandardMaterial({ color: 0x228c48, roughness: 0.5, metalness: 0.15 }));
+  body.position.y = 2.0; body.castShadow = true; bus.add(body);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.85, 10.2),
+    new THREE.MeshStandardMaterial({ color: 0x3d6b74, roughness: 0.25, metalness: 0.4 }));
+  win.position.y = 2.75; bus.add(win);
+  const dest = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.42),
+    new THREE.MeshBasicMaterial({ map: textTexture('675A  PAULISTA', '#ffd64a', '#141416', 640, 112, 62) }));
+  dest.position.set(0, 3.3, 5.53); bus.add(dest);
+  const wheelG = new THREE.CylinderGeometry(0.5, 0.5, 0.3, 20);
+  const wheelM = new THREE.MeshStandardMaterial({ color: 0x1c1c20, roughness: 0.9 });
+  for (const [x, z] of [[-1.28, 3.6], [1.28, 3.6], [-1.28, -3.6], [1.28, -3.6]]) {
+    const w = new THREE.Mesh(wheelG, wheelM);
+    w.rotation.z = Math.PI / 2; w.position.set(x, 0.5, z); bus.add(w);
+  }
+  bus.position.set(-5.4, 0, -14);
+  scene.add(bus);
+}
+
+// ---------- stickman (fábrica hierárquica) ----------
+function limbMesh(r, color) {
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, 0.26, 4, 10),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.65 }));
+  m.castShadow = true; return m;
+}
+function buildStickman({ shirt, pants, skin = 0xf2c9a0, shoes = 0xeeeeee, pack = true } = {}) {
+  const g = new THREE.Group();
+  const hip = new THREE.Group(); hip.position.y = 0.98; g.add(hip);
+  const torso = new THREE.Group(); hip.add(torso);
+  const chest = limbMesh(0.115, shirt); chest.position.y = 0.26; chest.scale.y = 1.5; torso.add(chest);
+  const pelvis = limbMesh(0.115, pants); pelvis.rotation.z = Math.PI / 2; pelvis.scale.y = 0.7; hip.add(pelvis);
+  const headG = new THREE.Group(); headG.position.y = 0.62; torso.add(headG);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 16),
+    new THREE.MeshStandardMaterial({ color: skin, roughness: 0.55 }));
+  head.castShadow = true; headG.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.168, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+    new THREE.MeshStandardMaterial({ color: 0x2e221a, roughness: 0.85 }));
+  hair.position.y = 0.015; headG.add(hair);
+  // fone de ouvido
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.022, 8, 20, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x202028, roughness: 0.5 }));
+  band.rotation.z = 0; band.rotation.y = Math.PI / 2; band.position.y = 0.03; headG.add(band);
+  for (const s of [-1, 1]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.035, 14),
+      new THREE.MeshStandardMaterial({ color: 0x24242c }));
+    cup.rotation.z = Math.PI / 2; cup.position.set(s * 0.165, 0, 0); headG.add(cup);
+  }
+  // olhos + boca (frente +z)
+  const dark = new THREE.MeshBasicMaterial({ color: 0x26201c });
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), dark);
+    eye.position.set(s * 0.06, 0.02, 0.15); headG.add(eye);
+  }
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 6, 14, Math.PI), dark);
+  mouth.position.set(0, -0.045, 0.15); mouth.rotation.z = Math.PI; headG.add(mouth);
+  const mkArm = (side) => {
+    const sh = new THREE.Group(); sh.position.set(side * 0.21, 0.47, 0); torso.add(sh);
+    const up = limbMesh(0.052, shirt); up.position.y = -0.15; up.scale.y = 1.1; sh.add(up);
+    const el = new THREE.Group(); el.position.y = -0.30; sh.add(el);
+    const fo = limbMesh(0.042, skin); fo.position.y = -0.135; fo.scale.y = 1.05; el.add(fo);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8),
+      new THREE.MeshStandardMaterial({ color: skin }));
+    hand.position.y = -0.28; el.add(hand);
+    return { sh, el, hand };
+  };
+  const mkLeg = (side) => {
+    const hipJ = new THREE.Group(); hipJ.position.set(side * 0.11, -0.02, 0); g.add(hipJ);
+    hipJ.position.y = 0.98;
+    const th = limbMesh(0.066, pants); th.position.y = -0.23; th.scale.y = 1.25; hipJ.add(th);
+    const kn = new THREE.Group(); kn.position.y = -0.46; hipJ.add(kn);
+    const sn = limbMesh(0.052, pants); sn.position.y = -0.22; sn.scale.y = 1.2; kn.add(sn);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.24),
+      new THREE.MeshStandardMaterial({ color: shoes, roughness: 0.6 }));
+    foot.position.set(0, -0.47, 0.05); foot.castShadow = true; kn.add(foot);
+    return { hipJ, kn };
+  };
+  const armL = mkArm(-1), armR = mkArm(1), legL = mkLeg(-1), legR = mkLeg(1);
+  if (pack) {
+    const bp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.46, 0.2),
+      new THREE.MeshStandardMaterial({ color: 0xc4302c, roughness: 0.8 }));
+    bp.position.set(0, 0.27, -0.21); bp.castShadow = true; torso.add(bp);
+  }
+  const phone = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.15, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0x18181e, roughness: 0.35 }));
+  phone.position.set(0, -0.31, 0.05); armR.el.add(phone);
+  return { g, torso, headG, armL, armR, legL, legR };
+}
+const vitor = buildStickman({ shirt: 0xffcd28, pants: 0x2452b2 });
+scene.add(vitor.g);
+const ped = buildStickman({ shirt: 0x28968c, pants: 0x343640, pack: false });
+ped.g.position.set(3.0, 0, -2); scene.add(ped.g);
+
+// ---------- unidade de AC (herói) ----------
+const acUnit = new THREE.Group();
+{
+  const boxM = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.64, 0.9),
+    new THREE.MeshStandardMaterial({ color: 0xdcdfe2, roughness: 0.45, metalness: 0.25 }));
+  boxM.castShadow = true; acUnit.add(boxM);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.68, 0.94),
+    new THREE.MeshStandardMaterial({ color: 0xf2741c, roughness: 0.5 }));
+  frame.scale.set(1, 1, 1); frame.position.x = 0.012;
+  frame.material.wireframe = false;
+  // moldura apenas como contorno frontal: 4 barras
+  acUnit.remove(frame);
+  const mkBar = (y, z, sy, sz) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, sy, sz),
+      new THREE.MeshStandardMaterial({ color: 0xf2741c }));
+    b.position.set(-0.17, y, z); acUnit.add(b);
+  };
+  mkBar(0.30, 0, 0.06, 0.92); mkBar(-0.30, 0, 0.06, 0.92);
+  mkBar(0, -0.43, 0.54, 0.06); mkBar(0, 0.43, 0.54, 0.06);
+  const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 24),
+    new THREE.MeshStandardMaterial({ color: 0x60646a, roughness: 0.6 }));
+  fan.rotation.z = Math.PI / 2; fan.position.set(-0.17, 0.03, 0); acUnit.add(fan);
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.2),
+    new THREE.MeshBasicMaterial({ map: textTexture('35 kg', '#141414', '#ffcd28', 512, 144, 84) }));
+  label.rotation.y = -Math.PI / 2; label.position.set(-0.175, -0.2, 0); acUnit.add(label);
+}
+acUnit.position.set(4.15, 27.5, -3); scene.add(acUnit);
+const cablePts = [];
+const cableGeo = new THREE.BufferGeometry();
+const cableLine = new THREE.Line(cableGeo, new THREE.LineBasicMaterial({ color: 0x8a5a34 }));
+scene.add(cableLine);
+
+// ---------- balancim + técnicos ----------
+const balancim = new THREE.Group();
+{
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 2.7),
+    new THREE.MeshStandardMaterial({ color: 0x969aa0, metalness: 0.5, roughness: 0.5 }));
+  plat.castShadow = true; balancim.add(plat);
+  const railM = new THREE.MeshStandardMaterial({ color: 0xaa5a28, roughness: 0.5, metalness: 0.4 });
+  for (const sx of [-0.4, 0.4]) for (const sz of [-1.32, 1.32]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.0, 8), railM);
+    post.position.set(sx, 0.5, sz); balancim.add(post);
+  }
+  for (const sx of [-0.4, 0.4]) {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.7, 8), railM);
+    rail.rotation.x = Math.PI / 2; rail.position.set(sx, 1.0, 0); balancim.add(rail);
+  }
+  balancim.position.set(3.55, 29.0, -3); scene.add(balancim);
+}
+function technician(zOff) {
+  const t = buildStickman({ shirt: 0x2454a8, pants: 0x2454a8, pack: false, shoes: 0x342c24 });
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.185, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+    new THREE.MeshStandardMaterial({ color: 0xf8c420, roughness: 0.4 }));
+  helm.position.y = 0.02; t.headG.add(helm);
+  t.g.position.set(3.55, 29.04, -3 + zOff); t.g.rotation.y = Math.PI / 2;
+  scene.add(t.g); return t;
+}
+const tech1 = technician(-0.72), tech2 = technician(0.78);
+
+// ---------- fios aéreos ----------
+{
+  const wireM = new THREE.LineBasicMaterial({ color: 0x1c1a1c });
+  const wire = (a, b, sag) => {
+    const pts = []; const n = 16;
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      pts.push(new THREE.Vector3(
+        a.x + (b.x - a.x) * u,
+        a.y + (b.y - a.y) * u - sag * 4 * u * (1 - u),
+        a.z + (b.z - a.z) * u));
+    }
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireM));
+  };
+  wire(new THREE.Vector3(-2.6, 5.4, -6), new THREE.Vector3(4.4, 7.6, -8), 0.7);
+  wire(new THREE.Vector3(-2.6, 5.4, -16), new THREE.Vector3(4.4, 7.6, -18), 0.8);
+  wire(new THREE.Vector3(-2.6, 5.5, -26), new THREE.Vector3(-2.6, 5.5, 4), 0.6);
+}
+
+// ---------- câmera orbital simples ----------
+let az = 0.35, pol = 1.32, dist = 11, dragging = false, px = 0, py = 0;
+const target0 = new THREE.Vector3(1.2, 1.4, -3);
+renderer.domElement.addEventListener('pointerdown', e => { dragging = true; px = e.clientX; py = e.clientY; });
+addEventListener('pointerup', () => dragging = false);
+addEventListener('pointermove', e => {
+  if (!dragging) return;
+  az -= (e.clientX - px) * 0.005; pol = THREE.MathUtils.clamp(pol - (e.clientY - py) * 0.005, 0.25, 1.52);
+  px = e.clientX; py = e.clientY;
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- legendas + velocímetro ----------
+const capEl = document.getElementById('cap'), spdEl = document.getElementById('speedo'),
+  spdNum = document.getElementById('spd');
+const LINES = [
+  [0, 'E se tu tivesse andando por São Paulo e, <span class="hl">do nada…</span>'],
+  [2.2, '<span class="hl">…um ar-condicionado</span> caísse na tua cabeça?'],
+  [5.5, 'O Vitor só tava <span class="hl">passando na calçada</span>.'],
+  [8.5, '<span class="hl">Dez andares acima</span>, dois caras faziam a manutenção.'],
+  [12.5, 'Daí o <span class="hl">suporte soltou</span> da parede.'],
+  [15.5, '<span class="hl">35 quilos</span> no ar.'],
+  [17.5, 'No primeiro segundo, ela já tá a <span class="hl">35 por hora!</span>'],
+];
+const SPEED = [[17.5, 26], [18.1, 33], [18.6, 35], [19.2, 48], [20, 62]];
+function speedAt(t) {
+  for (let i = 0; i < SPEED.length - 1; i++) {
+    const [t0, v0] = SPEED[i], [t1, v1] = SPEED[i + 1];
+    if (t >= t0 && t <= t1) return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+  }
+  return 62;
+}
+function poseWalk(c, phase, phoneArm) {
+  const s = Math.sin(phase);
+  c.legL.hipJ.rotation.x = s * 0.55;
+  c.legR.hipJ.rotation.x = -s * 0.55;
+  c.legL.kn.rotation.x = Math.max(0, Math.sin(phase + 2.1)) * 0.6;
+  c.legR.kn.rotation.x = Math.max(0, Math.sin(phase + Math.PI + 2.1)) * 0.6;
+  c.armL.sh.rotation.x = -s * 0.45;
+  if (phoneArm) { c.armR.sh.rotation.x = -0.65; c.armR.el.rotation.x = -1.85; }
+  else c.armR.sh.rotation.x = s * 0.45;
+  c.torso.rotation.x = 0.08;
+  c.g.position.y = Math.abs(Math.sin(phase)) * 0.035;
+}
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime() % 20;
+  // Vitor caminha em direção à câmera e volta (loop de apresentação)
+  const vz = -6.8 + (t % 10) * 1.1;
+  vitor.g.position.set(1.6, 0, vz);
+  vitor.g.rotation.y = (t % 10) < 5 ? 0 : Math.PI;
+  poseWalk(vitor, vz * 2.55 + 0.7, true);
+  ped.g.position.z = -2 - (t % 14) * 0.9;
+  ped.g.rotation.y = Math.PI;
+  poseWalk(ped, ped.g.position.z * 2.4, false);
+  // ônibus cruza a avenida
+  bus.position.z = -18 + (t % 16) * 1.6;
+  // técnicos: trabalho -> susto aos 15,5s
+  const startled = THREE.MathUtils.clamp((t - 15.5) / 0.8, 0, 1);
+  for (const [tech] of [[tech1], [tech2]]) {
+    tech.armL.sh.rotation.x = THREE.MathUtils.lerp(-1.05, -2.35, startled);
+    tech.armR.sh.rotation.x = THREE.MathUtils.lerp(-1.05, -2.55, startled);
+    tech.armL.el.rotation.x = THREE.MathUtils.lerp(-0.55, -0.25, startled);
+    tech.armR.el.rotation.x = THREE.MathUtils.lerp(-0.55, -0.20, startled);
+    tech.headG.rotation.y = THREE.MathUtils.lerp(0, -0.85, startled);
+  }
+  balancim.position.x = THREE.MathUtils.lerp(3.55, 2.7, startled * startled);
+  // unidade: montada -> balança (12,5s) -> cai (15,5s) -> tracking
+  let uy = 27.5, rx = 0;
+  if (t > 12.5 && t <= 15.5) { const u = (t - 12.5) / 3; uy = 27.5 - 0.5 * u * u; rx = 0.3 * u; }
+  else if (t > 15.5) { const u = Math.min(1, (t - 15.5) / 2.2); uy = 27.0 - 20 * u * u; rx = 0.66 * u + u * u * 2.0; }
+  acUnit.position.set(4.15, uy, -3);
+  acUnit.rotation.z = rx;
+  const cp = [];
+  for (let i = 0; i <= 10; i++) {
+    const u = i / 10;
+    cp.push(new THREE.Vector3(
+      acUnit.position.x + 0.1 + u * 0.3 + Math.sin(t * 9 + u * 5) * 0.06 * (t > 15.5 ? 1 : 0.2),
+      uy - 0.3 - u * 1.1, -2.7 + u * 0.5));
+  }
+  cableGeo.setFromPoints(cp);
+  // câmera
+  const focus = (t < 8.5) ? target0
+    : (t < 12.5) ? new THREE.Vector3(4.0, 18 + (t - 8.5) * 2.6, -3)
+    : (t < 15.5) ? new THREE.Vector3(4.2, 27.6, -3)
+    : new THREE.Vector3(4.0, Math.max(8, uy), -3);
+  const autoAz = az + Math.sin(t * 0.09) * 0.14;
+  camera.position.set(
+    focus.x + dist * Math.sin(pol) * Math.sin(autoAz),
+    focus.y + dist * Math.cos(pol) * 0.55,
+    focus.z + dist * Math.sin(pol) * Math.cos(autoAz));
+  camera.lookAt(focus);
+  // legenda + velocímetro
+  let html = '';
+  for (const [tt, h] of LINES) if (t >= tt) html = h;
+  if (capEl.innerHTML !== html) capEl.innerHTML = html;
+  if (t >= 17.5) { spdEl.style.display = 'block'; spdNum.textContent = Math.round(speedAt(t)); }
+  else spdEl.style.display = 'none';
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

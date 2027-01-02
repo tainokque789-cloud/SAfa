@@ -1,0 +1,13 @@
+.venv/
+bin/
+models/
+node_modules/
+__pycache__/
+*.pyc
+renders/
+frames_preview/
+audio/*.wav
+audio/*.mp3
+!audio/words.json
+web/scene3d.bundle.js
+tmp/

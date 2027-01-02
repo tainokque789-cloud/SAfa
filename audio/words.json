@@ -1,0 +1,382 @@
+{
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 2.15
+  },
+  {
+   "start": 2.15,
+   "end": 5.5
+  },
+  {
+   "start": 5.5,
+   "end": 8.5
+  },
+  {
+   "start": 8.5,
+   "end": 12.5
+  },
+  {
+   "start": 12.5,
+   "end": 15.5
+  },
+  {
+   "start": 15.5,
+   "end": 17.5
+  },
+  {
+   "start": 17.5,
+   "end": 20.0
+  }
+ ],
+ "words": [
+  {
+   "seg": 1,
+   "word": "E",
+   "start": 0.08,
+   "end": 0.157
+  },
+  {
+   "seg": 1,
+   "word": "se",
+   "start": 0.157,
+   "end": 0.272
+  },
+  {
+   "seg": 1,
+   "word": "tu",
+   "start": 0.272,
+   "end": 0.388
+  },
+  {
+   "seg": 1,
+   "word": "tivesse",
+   "start": 0.388,
+   "end": 0.696
+  },
+  {
+   "seg": 1,
+   "word": "andando",
+   "start": 0.696,
+   "end": 1.003
+  },
+  {
+   "seg": 1,
+   "word": "por",
+   "start": 1.003,
+   "end": 1.157
+  },
+  {
+   "seg": 1,
+   "word": "São",
+   "start": 1.157,
+   "end": 1.311
+  },
+  {
+   "seg": 1,
+   "word": "Paulo",
+   "start": 1.311,
+   "end": 1.542
+  },
+  {
+   "seg": 1,
+   "word": "e",
+   "start": 1.542,
+   "end": 1.619
+  },
+  {
+   "seg": 1,
+   "word": "do",
+   "start": 1.619,
+   "end": 1.734
+  },
+  {
+   "seg": 1,
+   "word": "nada",
+   "start": 1.734,
+   "end": 1.927
+  },
+  {
+   "seg": 2,
+   "word": "um",
+   "start": 2.23,
+   "end": 2.388
+  },
+  {
+   "seg": 2,
+   "word": "ar-condicionado",
+   "start": 2.388,
+   "end": 3.231
+  },
+  {
+   "seg": 2,
+   "word": "caísse",
+   "start": 3.231,
+   "end": 3.6
+  },
+  {
+   "seg": 2,
+   "word": "na",
+   "start": 3.6,
+   "end": 3.758
+  },
+  {
+   "seg": 2,
+   "word": "tua",
+   "start": 3.758,
+   "end": 3.968
+  },
+  {
+   "seg": 2,
+   "word": "cabeça",
+   "start": 3.968,
+   "end": 4.337
+  },
+  {
+   "seg": 3,
+   "word": "O",
+   "start": 5.58,
+   "end": 5.695
+  },
+  {
+   "seg": 3,
+   "word": "Vitor",
+   "start": 5.695,
+   "end": 6.038
+  },
+  {
+   "seg": 3,
+   "word": "só",
+   "start": 6.038,
+   "end": 6.21
+  },
+  {
+   "seg": 3,
+   "word": "tava",
+   "start": 6.21,
+   "end": 6.497
+  },
+  {
+   "seg": 3,
+   "word": "passando",
+   "start": 6.497,
+   "end": 7.012
+  },
+  {
+   "seg": 3,
+   "word": "na",
+   "start": 7.012,
+   "end": 7.184
+  },
+  {
+   "seg": 3,
+   "word": "calçada",
+   "start": 7.184,
+   "end": 7.642
+  },
+  {
+   "seg": 4,
+   "word": "Dez",
+   "start": 8.58,
+   "end": 8.797
+  },
+  {
+   "seg": 4,
+   "word": "andares",
+   "start": 8.797,
+   "end": 9.23
+  },
+  {
+   "seg": 4,
+   "word": "acima",
+   "start": 9.23,
+   "end": 9.555
+  },
+  {
+   "seg": 4,
+   "word": "dois",
+   "start": 9.555,
+   "end": 9.826
+  },
+  {
+   "seg": 4,
+   "word": "caras",
+   "start": 9.826,
+   "end": 10.151
+  },
+  {
+   "seg": 4,
+   "word": "faziam",
+   "start": 10.151,
+   "end": 10.531
+  },
+  {
+   "seg": 4,
+   "word": "a",
+   "start": 10.531,
+   "end": 10.639
+  },
+  {
+   "seg": 4,
+   "word": "manutenção",
+   "start": 10.639,
+   "end": 11.235
+  },
+  {
+   "seg": 4,
+   "word": "da",
+   "start": 11.235,
+   "end": 11.397
+  },
+  {
+   "seg": 4,
+   "word": "máquina",
+   "start": 11.397,
+   "end": 11.831
+  },
+  {
+   "seg": 5,
+   "word": "Daí",
+   "start": 12.58,
+   "end": 12.803
+  },
+  {
+   "seg": 5,
+   "word": "o",
+   "start": 12.803,
+   "end": 12.914
+  },
+  {
+   "seg": 5,
+   "word": "suporte",
+   "start": 12.914,
+   "end": 13.36
+  },
+  {
+   "seg": 5,
+   "word": "soltou",
+   "start": 13.36,
+   "end": 13.75
+  },
+  {
+   "seg": 5,
+   "word": "da",
+   "start": 13.75,
+   "end": 13.917
+  },
+  {
+   "seg": 5,
+   "word": "parede",
+   "start": 13.917,
+   "end": 14.307
+  },
+  {
+   "seg": 6,
+   "word": "Trinta",
+   "start": 15.58,
+   "end": 15.972
+  },
+  {
+   "seg": 6,
+   "word": "e",
+   "start": 15.972,
+   "end": 16.084
+  },
+  {
+   "seg": 6,
+   "word": "cinco",
+   "start": 16.084,
+   "end": 16.419
+  },
+  {
+   "seg": 6,
+   "word": "quilos",
+   "start": 16.419,
+   "end": 16.811
+  },
+  {
+   "seg": 6,
+   "word": "no",
+   "start": 16.811,
+   "end": 16.979
+  },
+  {
+   "seg": 6,
+   "word": "ar",
+   "start": 16.979,
+   "end": 17.147
+  },
+  {
+   "seg": 7,
+   "word": "No",
+   "start": 17.58,
+   "end": 17.698
+  },
+  {
+   "seg": 7,
+   "word": "primeiro",
+   "start": 17.698,
+   "end": 18.051
+  },
+  {
+   "seg": 7,
+   "word": "segundo",
+   "start": 18.051,
+   "end": 18.365
+  },
+  {
+   "seg": 7,
+   "word": "ela",
+   "start": 18.365,
+   "end": 18.522
+  },
+  {
+   "seg": 7,
+   "word": "já",
+   "start": 18.522,
+   "end": 18.639
+  },
+  {
+   "seg": 7,
+   "word": "tá",
+   "start": 18.639,
+   "end": 18.757
+  },
+  {
+   "seg": 7,
+   "word": "a",
+   "start": 18.757,
+   "end": 18.835
+  },
+  {
+   "seg": 7,
+   "word": "trinta",
+   "start": 18.835,
+   "end": 19.11
+  },
+  {
+   "seg": 7,
+   "word": "e",
+   "start": 19.11,
+   "end": 19.189
+  },
+  {
+   "seg": 7,
+   "word": "cinco",
+   "start": 19.189,
+   "end": 19.424
+  },
+  {
+   "seg": 7,
+   "word": "por",
+   "start": 19.424,
+   "end": 19.581
+  },
+  {
+   "seg": 7,
+   "word": "hora",
+   "start": 19.581,
+   "end": 19.777
+  }
+ ]
+}
