@@ -2,10 +2,10 @@
  "segments": [
   {
    "start": 0.0,
-   "end": 2.15
+   "end": 2.35
   },
   {
-   "start": 2.15,
+   "start": 2.35,
    "end": 5.5
   },
   {
@@ -34,277 +34,289 @@
    "seg": 1,
    "word": "E",
    "start": 0.08,
-   "end": 0.157
+   "end": 0.154
   },
   {
    "seg": 1,
    "word": "se",
-   "start": 0.157,
-   "end": 0.272
+   "start": 0.154,
+   "end": 0.266
   },
   {
    "seg": 1,
    "word": "tu",
-   "start": 0.272,
-   "end": 0.388
+   "start": 0.266,
+   "end": 0.377
   },
   {
    "seg": 1,
    "word": "tivesse",
-   "start": 0.388,
-   "end": 0.696
+   "start": 0.377,
+   "end": 0.675
   },
   {
    "seg": 1,
    "word": "andando",
-   "start": 0.696,
-   "end": 1.003
+   "start": 0.675,
+   "end": 0.972
   },
   {
    "seg": 1,
-   "word": "por",
-   "start": 1.003,
-   "end": 1.157
+   "word": "pelas",
+   "start": 0.972,
+   "end": 1.195
+  },
+  {
+   "seg": 1,
+   "word": "ruas",
+   "start": 1.195,
+   "end": 1.381
+  },
+  {
+   "seg": 1,
+   "word": "de",
+   "start": 1.381,
+   "end": 1.492
   },
   {
    "seg": 1,
    "word": "São",
-   "start": 1.157,
-   "end": 1.311
+   "start": 1.492,
+   "end": 1.641
   },
   {
    "seg": 1,
    "word": "Paulo",
-   "start": 1.311,
-   "end": 1.542
+   "start": 1.641,
+   "end": 1.864
   },
   {
    "seg": 1,
    "word": "e",
-   "start": 1.542,
-   "end": 1.619
+   "start": 1.864,
+   "end": 1.938
   },
   {
    "seg": 1,
    "word": "do",
-   "start": 1.619,
-   "end": 1.734
+   "start": 1.938,
+   "end": 2.05
   },
   {
    "seg": 1,
    "word": "nada",
-   "start": 1.734,
-   "end": 1.927
+   "start": 2.05,
+   "end": 2.236
   },
   {
    "seg": 2,
    "word": "um",
-   "start": 2.23,
-   "end": 2.388
+   "start": 2.43,
+   "end": 2.59
   },
   {
    "seg": 2,
    "word": "ar-condicionado",
-   "start": 2.388,
-   "end": 3.231
+   "start": 2.59,
+   "end": 3.441
   },
   {
    "seg": 2,
    "word": "caísse",
-   "start": 3.231,
-   "end": 3.6
+   "start": 3.441,
+   "end": 3.813
   },
   {
    "seg": 2,
    "word": "na",
-   "start": 3.6,
-   "end": 3.758
+   "start": 3.813,
+   "end": 3.972
   },
   {
    "seg": 2,
    "word": "tua",
-   "start": 3.758,
-   "end": 3.968
+   "start": 3.972,
+   "end": 4.185
   },
   {
    "seg": 2,
    "word": "cabeça",
-   "start": 3.968,
-   "end": 4.337
+   "start": 4.185,
+   "end": 4.557
   },
   {
    "seg": 3,
    "word": "O",
    "start": 5.58,
-   "end": 5.695
+   "end": 5.693
   },
   {
    "seg": 3,
    "word": "Vitor",
-   "start": 5.695,
-   "end": 6.038
+   "start": 5.693,
+   "end": 6.032
   },
   {
    "seg": 3,
    "word": "só",
-   "start": 6.038,
-   "end": 6.21
+   "start": 6.032,
+   "end": 6.201
   },
   {
    "seg": 3,
    "word": "tava",
-   "start": 6.21,
-   "end": 6.497
+   "start": 6.201,
+   "end": 6.484
   },
   {
    "seg": 3,
    "word": "passando",
-   "start": 6.497,
-   "end": 7.012
+   "start": 6.484,
+   "end": 6.992
   },
   {
    "seg": 3,
    "word": "na",
-   "start": 7.012,
-   "end": 7.184
+   "start": 6.992,
+   "end": 7.161
   },
   {
    "seg": 3,
    "word": "calçada",
-   "start": 7.184,
-   "end": 7.642
+   "start": 7.161,
+   "end": 7.613
   },
   {
    "seg": 4,
    "word": "Dez",
    "start": 8.58,
-   "end": 8.797
+   "end": 8.8
   },
   {
    "seg": 4,
    "word": "andares",
-   "start": 8.797,
-   "end": 9.23
+   "start": 8.8,
+   "end": 9.241
   },
   {
    "seg": 4,
    "word": "acima",
-   "start": 9.23,
-   "end": 9.555
+   "start": 9.241,
+   "end": 9.571
   },
   {
    "seg": 4,
    "word": "dois",
-   "start": 9.555,
-   "end": 9.826
+   "start": 9.571,
+   "end": 9.847
   },
   {
    "seg": 4,
    "word": "caras",
-   "start": 9.826,
-   "end": 10.151
+   "start": 9.847,
+   "end": 10.177
   },
   {
    "seg": 4,
    "word": "faziam",
-   "start": 10.151,
-   "end": 10.531
+   "start": 10.177,
+   "end": 10.563
   },
   {
    "seg": 4,
    "word": "a",
-   "start": 10.531,
-   "end": 10.639
+   "start": 10.563,
+   "end": 10.673
   },
   {
    "seg": 4,
    "word": "manutenção",
-   "start": 10.639,
-   "end": 11.235
+   "start": 10.673,
+   "end": 11.278
   },
   {
    "seg": 4,
    "word": "da",
-   "start": 11.235,
-   "end": 11.397
+   "start": 11.278,
+   "end": 11.444
   },
   {
    "seg": 4,
    "word": "máquina",
-   "start": 11.397,
-   "end": 11.831
+   "start": 11.444,
+   "end": 11.884
   },
   {
    "seg": 5,
    "word": "Daí",
    "start": 12.58,
-   "end": 12.803
+   "end": 12.8
   },
   {
    "seg": 5,
    "word": "o",
-   "start": 12.803,
-   "end": 12.914
+   "start": 12.8,
+   "end": 12.91
   },
   {
    "seg": 5,
    "word": "suporte",
-   "start": 12.914,
-   "end": 13.36
+   "start": 12.91,
+   "end": 13.35
   },
   {
    "seg": 5,
    "word": "soltou",
-   "start": 13.36,
-   "end": 13.75
+   "start": 13.35,
+   "end": 13.735
   },
   {
    "seg": 5,
    "word": "da",
-   "start": 13.75,
-   "end": 13.917
+   "start": 13.735,
+   "end": 13.9
   },
   {
    "seg": 5,
    "word": "parede",
-   "start": 13.917,
-   "end": 14.307
+   "start": 13.9,
+   "end": 14.285
   },
   {
    "seg": 6,
    "word": "Trinta",
    "start": 15.58,
-   "end": 15.972
+   "end": 15.984
   },
   {
    "seg": 6,
    "word": "e",
-   "start": 15.972,
-   "end": 16.084
+   "start": 15.984,
+   "end": 16.1
   },
   {
    "seg": 6,
    "word": "cinco",
-   "start": 16.084,
-   "end": 16.419
+   "start": 16.1,
+   "end": 16.447
   },
   {
    "seg": 6,
    "word": "quilos",
-   "start": 16.419,
-   "end": 16.811
+   "start": 16.447,
+   "end": 16.851
   },
   {
    "seg": 6,
    "word": "no",
-   "start": 16.811,
-   "end": 16.979
+   "start": 16.851,
+   "end": 17.024
   },
   {
    "seg": 6,
    "word": "ar",
-   "start": 16.979,
-   "end": 17.147
+   "start": 17.024,
+   "end": 17.198
   },
   {
    "seg": 7,
@@ -316,67 +328,67 @@
    "seg": 7,
    "word": "primeiro",
    "start": 17.698,
-   "end": 18.051
+   "end": 18.054
   },
   {
    "seg": 7,
    "word": "segundo",
-   "start": 18.051,
-   "end": 18.365
+   "start": 18.054,
+   "end": 18.369
   },
   {
    "seg": 7,
    "word": "ela",
-   "start": 18.365,
-   "end": 18.522
+   "start": 18.369,
+   "end": 18.527
   },
   {
    "seg": 7,
    "word": "já",
-   "start": 18.522,
-   "end": 18.639
+   "start": 18.527,
+   "end": 18.646
   },
   {
    "seg": 7,
    "word": "tá",
-   "start": 18.639,
-   "end": 18.757
+   "start": 18.646,
+   "end": 18.764
   },
   {
    "seg": 7,
    "word": "a",
-   "start": 18.757,
-   "end": 18.835
+   "start": 18.764,
+   "end": 18.843
   },
   {
    "seg": 7,
    "word": "trinta",
-   "start": 18.835,
-   "end": 19.11
+   "start": 18.843,
+   "end": 19.119
   },
   {
    "seg": 7,
    "word": "e",
-   "start": 19.11,
-   "end": 19.189
+   "start": 19.119,
+   "end": 19.198
   },
   {
    "seg": 7,
    "word": "cinco",
-   "start": 19.189,
-   "end": 19.424
+   "start": 19.198,
+   "end": 19.435
   },
   {
    "seg": 7,
    "word": "por",
-   "start": 19.424,
-   "end": 19.581
+   "start": 19.435,
+   "end": 19.593
   },
   {
    "seg": 7,
    "word": "hora",
-   "start": 19.581,
-   "end": 19.777
+   "start": 19.593,
+   "end": 19.79
   }
  ]
 }

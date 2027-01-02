@@ -33,3 +33,10 @@ Data: 2027-01-02 (UTC). Ambiente: 2 vCPU, 3,8 GB RAM, Python 3.11.2, Node v22.22
 - **Método D (renderizador próprio): PASS** — preview 540x960 em ~22s; final 1080x1920/24fps (480 frames) em ~68s.
 - **Gauntlet:** contact_sheet 25 frames inspecionado (7 cenas na ordem, zero pretos/congelados); `ffmpeg -i`: 1080x1920 H.264 High yuv420p 24fps + AAC LC 44100 estéreo, 20,00s, 4786 kb/s, 11.966.853 bytes; `volumedetect`: mean -18,6 dB, **max -4,4 dB**; loudnorm: **-14,75 LUFS**, TP -4,41 dB; `blackdetect`: nenhuma ocorrência; diff 1/s entre frames: menor = 7,58 (nada congelado).
 - **Servidor:** `python3 -m http.server 8080 --bind 0.0.0.0` em `web/` — curl: `/` 200, `/video_final.mp4` 200, `/contact_sheet.jpg` 200, `/scene3d.html` 200.
+
+
+## V2 final (2027-01-02, sessão #2) — acabamento elevado ENTREGUE
+- Áudio v2 regenerado (fala completa Cena 1, 60 palavras, sem overlaps): loudnorm final -14,74 LUFS, true-peak -4,22 dB.
+- Renderer v2: texturas ray-mapped (pedra portuguesa torcida + concreto fractal c/ fog dourado), AC detalhado (grade circular c/ pás/anéis, aletas, rótulo com depth-bias), ônibus/banca/árvores detalhados, stickman polido sem clipping, sombras blob suaves, legendas via subtitles.py (espaço validado), HUD com linha-guia.
+- Gauntlet 3 rodadas/cena: contact_sheet (25 frames) + debug_cena_1..7 full-size inspecionados; defeitos corrigidos sem regressão (calçada-xadrez, placa da banca ocluída, barras do balancim na Cena 5, mancha-placa, cabeças cortadas C6, rótulo C7, bug da janela de olhar).
+- Final: web/video_final.mp4 24.191.085 bytes, 1080x1920 H.264 High 9510 kb/s + AAC 159 kb/s, 20,00 s, 9676 kb/s total; blackdetect limpo; diff 1s mínimo 10,96 (sem congelados).

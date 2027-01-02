@@ -11,3 +11,13 @@
 - [x] T9 Render final 1080x1920 H.264/AAC 20s + metadados + frame-black check.
 - [x] T10 Site web/index.html + servidor porta 8080 + curl 200 (página e mp4).
 - [x] T11 Revisão AC-1..AC-8 com dados reais; aprendizados em learned-rules.md.
+
+
+## Rodada v2 (acabamento)
+- [x] V2-T1 Spec AC-1..AC-9 + regras contrastivas registradas.
+- [x] V2-T2 `src/textures.py` (pedra portuguesa, concreto) + `src/subtitles.py` (layout validado).
+- [x] V2-T3 Áudio v2: fala completa da Cena 1 (janela 2,35s), SFX retiming.
+- [x] V2-T4 Modelos v2: AC detalhado, ônibus, banca, árvores, stickman sem clipping, sombras suaves.
+- [x] V2-T5 Câmeras v2: hook próximo, C3 três-quartos/phone, C5 limpo+mão, C7 frontal-baixa.
+- [x] V2-T6 Gauntlet: contact_sheet + debug_cena_1..7 full-size inspecionados (máx 3 rodadas/cena).
+- [x] V2-T7 Final 1080p + métricas + site c/ galeria debug + servidor 200.

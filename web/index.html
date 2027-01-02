@@ -36,7 +36,8 @@
   ul.lessons{margin:0;padding-left:20px}
   ul.lessons li{margin:6px 0}
   footer{color:var(--mut);text-align:center;padding:0 20px 30px;font-size:13px}
-</style>
+.gal{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.gal figure{margin:0;text-align:center}.gal img{width:148px;border-radius:10px;display:block}.gal figcaption{font-size:11px;color:#9fb4c7;margin-top:4px}
+  </style>
 </head>
 <body>
 <header>
@@ -55,7 +56,7 @@
         <a class="btn" href="video_final.mp4" download="video_final.mp4">⬇ Baixar video_final.mp4 (1080×1920)</a>
         <a class="btn ghost" href="scene3d.html">🧍 Abrir cena Three.js no navegador</a>
       </div>
-      <p class="mut" style="text-align:center;margin-top:10px">Arquivo: <code>web/video_final.mp4</code> · 11.4 MB · H.264/AAC</p>
+      <p class="mut" style="text-align:center;margin-top:10px">Arquivo: <code>web/video_final.mp4</code> · 23.1 MB · H.264/AAC</p>
     </section>
     <section>
       <div class="card">
@@ -73,14 +74,27 @@
       <div class="card">
         <h2><span class="tag">✓</span> Métricas reais (ffmpeg -i / volumedetect / loudnorm)</h2>
         <table>
-          <tr><td>Vídeo</td><td>H.264 High, yuv420p, <b>1080×1920</b>, 24 fps, 4620 kb/s</td></tr>
+          <tr><td>Vídeo</td><td>H.264 High, yuv420p, <b>1080×1920</b>, 24 fps, 9510 kb/s</td></tr>
           <tr><td>Áudio</td><td>AAC LC, 44100 Hz, estéreo, 159 kb/s</td></tr>
-          <tr><td>Duração</td><td><b>20,00 s</b> (bitrate total 4786 kb/s)</td></tr>
-          <tr><td>Volume</td><td>mean −18,6 dB · <b>pico −4,4 dB</b> (≤ −1 dB ✔)</td></tr>
-          <tr><td>Loudness</td><td>integrado <b>−14,75 LUFS</b> · true-peak −4,41 dB · LRA 3,5</td></tr>
-          <tr><td>Frames pretos/congelados</td><td><span class="pass">nenhum</span> (blackdetect + diff entre frames 1/s: menor diff = 7,58)</td></tr>
+          <tr><td>Duração</td><td><b>20,00 s</b> (bitrate total 9676 kb/s)</td></tr>
+          <tr><td>Volume</td><td>mean −18,4 dB · <b>pico −4,2 dB</b> (≤ −1 dB ✔)</td></tr>
+          <tr><td>Loudness</td><td>integrado <b>−14,74 LUFS</b> · true-peak −4,22 dB · LRA 3,0</td></tr>
+          <tr><td>Frames pretos/congelados</td><td><span class="pass">nenhum</span> (blackdetect + diff entre frames 1/s: menor diff = 10,96)</td></tr>
           <tr><td>Voz</td><td>Piper VITS neural, voz masculina <code>pt_BR-faber-medium</code> (sem espeak como sintetizador)</td></tr>
         </table>
+      </div>
+      <div class="card">
+        <h2><span class="tag">▦</span> Galeria do gauntlet — debug_cena_1..7 (1080×1920, frames do vídeo final)</h2>
+        <div class="gal">
+          <figure><img src="debug_cena_1.png" alt="Cena 1 hook"><figcaption>C1 · Hook</figcaption></figure>
+          <figure><img src="debug_cena_2.png" alt="Cena 2 zenital"><figcaption>C2 · Zenital</figcaption></figure>
+          <figure><img src="debug_cena_3.png" alt="Cena 3 banca"><figcaption>C3 · Banca</figcaption></figure>
+          <figure><img src="debug_cena_4.png" alt="Cena 4 balancim"><figcaption>C4 · Balancim</figcaption></figure>
+          <figure><img src="debug_cena_5.png" alt="Cena 5 suporte"><figcaption>C5 · Suporte</figcaption></figure>
+          <figure><img src="debug_cena_6.png" alt="Cena 6 ruptura"><figcaption>C6 · Ruptura</figcaption></figure>
+          <figure><img src="debug_cena_7.png" alt="Cena 7 queda"><figcaption>C7 · Queda</figcaption></figure>
+        </div>
+        <p class="mut">Frames full-size extraídos do MP4 final para inspeção (clipping de membros/roupas, textura esticada, placas fora do lugar, olhares, legendas).</p>
       </div>
       <div class="card">
         <h2><span class="tag">▦</span> Folha de contato (25 frames)</h2>

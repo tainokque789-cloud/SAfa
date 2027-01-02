@@ -24,8 +24,8 @@ DUR = 20.0
 # Nota: seg1 encurtado ("pelas ruas de" removido) + ritmo mais rápido p/ caber no hook de 2s
 # sem atropelar o seg2; seg2 começa em 2.15s (whip tilt). Resto conforme spec.
 SEGMENTS = [
-    (0.0,  2.15, "E se tu tivesse andando por São Paulo e, do nada...", "E se tu tivesse andando por São Paulo e do nada", 0.85),
-    (2.15, 5.5,  "...um ar-condicionado caísse na tua cabeça?", "um ar-condicionado caísse na tua cabeça", 1.02),
+    (0.0,  2.35, "E se tu tivesse andando pelas ruas de São Paulo e, do nada...", "E se tu tivesse andando pelas ruas de São Paulo e do nada", 0.88),
+    (2.35, 5.5,  "...um ar-condicionado caísse na tua cabeça?", "um ar-condicionado caísse na tua cabeça", 1.02),
     (5.5,  8.5,  "O Vitor só tava passando na calçada.", "O Vitor só tava passando na calçada", 0.95),
     (8.5,  12.5, "Dez andares acima, dois caras faziam a manutenção da máquina.", "Dez andares acima dois caras faziam a manutenção da máquina", 0.95),
     (12.5, 15.5, "Daí o suporte soltou da parede.", "Daí o suporte soltou da parede", 0.95),
@@ -119,11 +119,11 @@ def make_sfx():
         env = np.sin(np.linspace(0, math.pi, L))**2
         sfx[i0:i0+L] += brown_noise(L, rng) * env * 0.10
     # whoosh whip-tilt (2.05–2.75s)
-    i0, L = int(2.05*SR), int(0.7*SR)
+    i0, L = int(2.3*SR), int(0.75*SR)
     env = np.sin(np.linspace(0, math.pi, L))**1.5
     sfx[i0:i0+L] += bandpass_noise(L, SR, rng, 500, 3200) * env * 0.55
     # whoosh curto no corte zenital (3.4s)
-    i0, L = int(3.35*SR), int(0.35*SR)
+    i0, L = int(3.55*SR), int(0.35*SR)
     env = np.sin(np.linspace(0, math.pi, L))**2
     sfx[i0:i0+L] += bandpass_noise(L, SR, rng, 900, 2400) * env * 0.30
     # estalos metálicos do suporte: 12.65, 13.9, 15.15 (crackle crescente)
